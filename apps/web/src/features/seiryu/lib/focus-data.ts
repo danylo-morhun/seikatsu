@@ -14,11 +14,13 @@ import {
 	seiryuProjects,
 } from "@seikatsu/db";
 import { requireWorkspace } from "@/features/seiryu/actions/guard";
+import type { Assignee } from "@/features/seiryu/lib/assignee";
 import { buildFocus, type FocusCard } from "@/features/seiryu/lib/focus";
 import { shortTime } from "@/features/seiryu/lib/reminder";
 import { getUserToday } from "@/lib/timezone";
 
-export async function getFocus() {
+/** The user's Focus, or Claude's (`claude`: its whole open queue, not only what's dated). */
+export async function getFocus(assignee: Assignee = "me") {
 	const workspace = await requireWorkspace();
 	const [columns, cards, items, today] = await Promise.all([
 		db
@@ -48,6 +50,7 @@ export async function getFocus() {
 				blockedById: seiryuCards.blockedById,
 				repeatUnit: seiryuCards.repeatUnit,
 				movedAt: seiryuCards.movedAt,
+				assignee: seiryuCards.assignee,
 			})
 			.from(seiryuCards)
 			.innerJoin(seiryuProjects, eq(seiryuProjects.id, seiryuCards.projectId))
@@ -90,15 +93,20 @@ export async function getFocus() {
 
 	// A card waits while the card it names is still open (in this list).
 	const openTitles = new Map(cards.map((c) => [c.id, c.title]));
-	const rows: FocusCard[] = cards.map(({ repeatUnit, movedAt, dueTime, blockedById, ...c }) => ({
-		...c,
-		waitingOn: blockedById ? (openTitles.get(blockedById) ?? null) : null,
-		dueTime: shortTime(dueTime),
-		repeats: repeatUnit !== null,
-		movedAt: movedAt.toISOString(),
-		started: firstOpen.get(c.projectId) !== c.columnId,
-		checklist: checklist.get(c.id) ?? null,
-		doneColumnId: firstDone.get(c.projectId) ?? null,
-	}));
-	return { today, sections: buildFocus(rows, today) };
+	const rows: FocusCard[] = cards
+		.filter((c) => c.assignee === assignee)
+		.map(({ repeatUnit, movedAt, dueTime, blockedById, assignee: _, ...c }) => ({
+			...c,
+			waitingOn: blockedById ? (openTitles.get(blockedById) ?? null) : null,
+			dueTime: shortTime(dueTime),
+			repeats: repeatUnit !== null,
+			movedAt: movedAt.toISOString(),
+			started: firstOpen.get(c.projectId) !== c.columnId,
+			checklist: checklist.get(c.id) ?? null,
+			doneColumnId: firstDone.get(c.projectId) ?? null,
+		}));
+	const queued = assignee === "claude";
+	// The other side's open cards, for the link between the two lists.
+	const others = cards.filter((c) => c.assignee !== assignee).length;
+	return { today, sections: buildFocus(rows, today, { queued }), others };
 }

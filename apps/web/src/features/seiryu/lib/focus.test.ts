@@ -60,4 +60,19 @@ describe("buildFocus", () => {
 		);
 		expect(today?.cards.map((c) => c.id)).toEqual(["early", "urgent", "low"]);
 	});
+
+	it("lists the undated rest as Queued only when asked (Claude's queue)", () => {
+		const cards = [
+			card("now", { dueDate: TODAY }),
+			card("someday"),
+			card("hidden", { startOn: "2026-11-23" }),
+			card("waiting", { waitingOn: "Other" }),
+		];
+		expect(buildFocus(cards, TODAY).map((s) => s.key)).toEqual(["today"]);
+		const queue = buildFocus(cards, TODAY, { queued: true });
+		expect(queue.map((s) => [s.key, s.cards.map((c) => c.id)])).toEqual([
+			["today", ["now"]],
+			["queued", ["someday"]],
+		]);
+	});
 });
