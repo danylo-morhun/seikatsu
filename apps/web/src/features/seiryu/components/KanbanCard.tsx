@@ -153,7 +153,9 @@ const CardBody = memo(
 		const total = card.checklistItems.length;
 		const done = card.checklistItems.filter((i) => i.isCompleted).length;
 		const later = card.startOn && card.startOn > today ? card.startOn : null;
+		const byClaude = card.assignee === "claude";
 		const hasMeta =
+			byClaude ||
 			card.priority ||
 			card.dueDate ||
 			later ||
@@ -167,6 +169,7 @@ const CardBody = memo(
 				<span id={id && `${id}-meta`} className="sr-only">
 					{[
 						group && `In ${group}.`,
+						byClaude && "Claude's card.",
 						waitingOn && `Waiting on ${waitingOn}.`,
 						card.labels.length > 0 && `Labels: ${card.labels.map((l) => l.name).join(", ")}.`,
 						card.priority && `${PRIORITY_CONFIG[card.priority].label} priority.`,
@@ -225,6 +228,7 @@ const CardBody = memo(
 
 				{hasMeta && (
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+						{byClaude && <ClaudeSeal />}
 						{card.priority && <PriorityBadge priority={card.priority} />}
 						{card.dueDate && (
 							<DueDateChip dueDate={card.dueDate} dueTime={card.dueTime} today={today} />
@@ -318,6 +322,7 @@ function sameCard(
 		a.title === b.title &&
 		a.hasDescription === b.hasDescription &&
 		a.priority === b.priority &&
+		a.assignee === b.assignee &&
 		a.dueDate === b.dueDate &&
 		a.dueTime === b.dueTime &&
 		a.startOn === b.startOn &&
@@ -331,5 +336,21 @@ function sameCard(
 		) &&
 		a.checklistItems.length === b.checklistItems.length &&
 		a.checklistItems.every((c, i) => c.isCompleted === b.checklistItems[i]?.isCompleted)
+	);
+}
+
+/** Marks a card Claude does: a small seal, read by the card's description for screen readers. */
+export function ClaudeSeal({ className }: { className?: string }) {
+	return (
+		<span
+			aria-hidden
+			title="Claude's card"
+			className={cn(
+				"inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[10px] leading-none font-semibold text-muted-foreground",
+				className,
+			)}
+		>
+			C
+		</span>
 	);
 }
