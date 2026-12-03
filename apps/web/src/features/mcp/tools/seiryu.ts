@@ -12,6 +12,7 @@ import { createChecklistItem, toggleChecklistItem } from "@/features/seiryu/acti
 import { copyGroup, createGroup, deleteGroup, updateGroup } from "@/features/seiryu/actions/groups";
 import { createLabel, setCardLabels } from "@/features/seiryu/actions/labels";
 import { getOpenCardCounts, getProjects } from "@/features/seiryu/actions/projects";
+import { ASSIGNEES } from "@/features/seiryu/lib/assignee";
 import { getFocus } from "@/features/seiryu/lib/focus-data";
 import { repeatLabel } from "@/features/seiryu/lib/repeat";
 import { day } from "./shell";
@@ -39,6 +40,7 @@ const cardLine = (c: Board["cards"][number], board: Board) => ({
 	column: board.columns.find((col) => col.id === c.columnId)?.name,
 	group: board.groups.find((g) => g.id === c.groupId)?.name,
 	priority: c.priority,
+	assignee: c.assignee === "claude" ? "claude" : undefined,
 	due: c.dueDate,
 	dueTime: c.dueTime ?? undefined,
 	hiddenUntil: c.startOn ?? undefined,
@@ -129,10 +131,10 @@ export const seiryuTools = [
 		name: "seiryu_focus",
 		title: "Seiryu focus",
 		description:
-			"What to work on across every project, as Seiryu's Focus page shows it: overdue, due today, in progress (past the first column), and due in the next 7 days. Each card once, with project, group, due, priority, checklist.",
-		input: {},
-		run: async () => {
-			const { today, sections } = await getFocus();
+			"What to work on across every project, as Seiryu's Focus page shows it: overdue, due today, in progress (past the first column), and due in the next 7 days. Each card once, with project, group, due, priority, checklist. `assignee: \"claude\"` = Claude's own queue: the open cards assigned to Claude, plus a Queued section with the undated rest (hidden-until-later and waiting cards left out). The user's Focus (default) never lists Claude's cards.",
+		input: { assignee: z.enum(ASSIGNEES).optional() },
+		run: async ({ assignee }) => {
+			const { today, sections } = await getFocus(assignee);
 			return {
 				today,
 				sections: sections.map((s) => ({
@@ -156,7 +158,7 @@ export const seiryuTools = [
 		name: "seiryu_create_card",
 		title: "Create a Seiryu card",
 		description:
-			"Add a card at the end of a column (ids from seiryu_board), then optionally set group, labels, due date (and time + reminder), priority, description and checklist items. The title is read like the app's: a leading `Group name: …`, `#label` / `#group` words and `!1`–`!4` (low → urgent) sort the card and leave the title — only names that exist in the project. Keep the title short; put steps in `checklist`. Pass a fresh `requestId` (uuid) so a retry never adds it twice.",
+			"Add a card at the end of a column (ids from seiryu_board), then optionally set group, labels, due date (and time + reminder), priority, description and checklist items. The title is read like the app's: a leading `Group name: …`, `#label` / `#group` words and `!1`–`!4` (low → urgent) sort the card and leave the title — only names that exist in the project. Keep the title short; put steps in `checklist`. `assignee: \"claude\"` (or `@claude` in the title) makes it Claude's: on the board and in Claude's queue, off the user's Today, pushes, reminders, Week and Google. Pass a fresh `requestId` (uuid) so a retry never adds it twice.",
 		input: {
 			projectId: id,
 			columnId: id,
@@ -169,6 +171,7 @@ export const seiryuTools = [
 			labelIds: z.array(id).max(20).optional().describe("Labels of the project"),
 			description: z.string().max(5000).optional(),
 			checklist: z.array(z.string().min(1).max(500)).max(30).optional(),
+			assignee: z.enum(ASSIGNEES).optional(),
 			requestId: id.optional(),
 		},
 		write: true,
@@ -185,6 +188,7 @@ export const seiryuTools = [
 			labelIds,
 			description,
 			checklist,
+			assignee,
 			requestId,
 		}) => {
 			const created = await createCard({
@@ -195,6 +199,7 @@ export const seiryuTools = [
 				groupId,
 				labelIds,
 				priority,
+				assignee,
 			});
 			if ("error" in created) return created;
 			const cardId = created.data.id;
@@ -219,7 +224,7 @@ export const seiryuTools = [
 		name: "seiryu_update_card",
 		title: "Update a Seiryu card",
 		description:
-			'Change only the given fields. `groupId` moves it into a group of its project (null = none). `startOn` hides it (board, Focus, Today) until that day — "later"; null brings it back. `blockedById` = another card (any project) it waits on: shown as waiting and left out of Focus until that one is done; null frees it. `dueDate`/`dueTime`/`remindMinutes`/`priority`/`description` = null clears it; clearing the date clears its time and reminder. Setting a first time turns a reminder on at that time unless `remindMinutes` is given. `repeatEvery` + `repeatUnit` make it repeat: finishing it creates the next card, due one step later (from its due date, or from the day it\'s done with `repeatFromDone`); null stops it.',
+			'Change only the given fields. `groupId` moves it into a group of its project (null = none). `startOn` hides it (board, Focus, Today) until that day — "later"; null brings it back. `blockedById` = another card (any project) it waits on: shown as waiting and left out of Focus until that one is done; null frees it. `dueDate`/`dueTime`/`remindMinutes`/`priority`/`description` = null clears it; clearing the date clears its time and reminder. Setting a first time turns a reminder on at that time unless `remindMinutes` is given. `assignee` hands it over: "me" puts it on the user\'s day (Today, pushes), "claude" takes it off. `repeatEvery` + `repeatUnit` make it repeat: finishing it creates the next card, due one step later (from its due date, or from the day it\'s done with `repeatFromDone`); null stops it.',
 		input: {
 			cardId: id,
 			title: z.string().min(1).max(500).optional(),
@@ -234,6 +239,7 @@ export const seiryuTools = [
 			groupId: id.nullable().optional(),
 			startOn: day.nullable().optional(),
 			blockedById: id.nullable().optional(),
+			assignee: z.enum(ASSIGNEES).optional(),
 		},
 		write: true,
 		idempotent: true,
