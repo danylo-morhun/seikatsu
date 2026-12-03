@@ -80,6 +80,7 @@ export async function readNextSteps(
 					inArray(seiryuCards.projectId, projectIds),
 					isNull(seiryuCards.archivedAt),
 					eq(seiryuColumns.isDone, false),
+					eq(seiryuCards.assignee, "me"),
 				),
 			)
 			.orderBy(asc(seiryuColumns.position), asc(seiryuCards.position)),

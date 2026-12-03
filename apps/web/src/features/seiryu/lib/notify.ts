@@ -44,6 +44,7 @@ export const notifySeiryu: Notifier = async ({ workspaceId, prefs, clock }) => {
 				eq(seiryuColumns.isDone, false),
 				lte(seiryuCards.remindAt, now),
 				gt(seiryuCards.remindAt, since),
+				eq(seiryuCards.assignee, "me"),
 			),
 		);
 

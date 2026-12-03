@@ -196,6 +196,8 @@ export async function getCardsDue(ws: Workspace, today: string): Promise<CardTod
 				eq(seiryuColumns.isDone, false),
 				isNotNull(seiryuCards.dueDate),
 				lte(seiryuCards.dueDate, today),
+				// Claude's cards are picked up through MCP, never the user's day.
+				eq(seiryuCards.assignee, "me"),
 			),
 		)
 		.orderBy(asc(seiryuCards.dueDate), asc(seiryuCards.dueTime));
