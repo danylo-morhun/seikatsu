@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWeek, type WeekData, weekOf } from "./week";
+import { buildWeek, type WeekData, weekLine, weekOf } from "./week";
 
 const TODAY = "2026-11-04"; // a Wednesday
 const WEEK = weekOf(TODAY);
@@ -89,6 +89,22 @@ describe("buildWeek", () => {
 		expect(days[5].plan[0].note).toBe("2400 PLN · recurring");
 	});
 
+	it("folds Claude's done cards into one line, apart from the user's", () => {
+		const claude = [
+			{ date: "2026-11-03", id: "k1", title: "Fix title", projectId: "p" },
+			{ date: "2026-11-03", id: "k2", title: "Retry post", projectId: "p" },
+		];
+		const built = buildWeek({ ...data, claudeDone: claude }, TODAY, WEEK, money);
+		expect(built.days[1].done.map((e) => e.title)).toEqual([
+			"Merge PRs",
+			"Claude: 2 cards done",
+			"20 pages read",
+			"Hat",
+		]);
+		expect(built.totals).toMatchObject({ cardsDone: 1, claudeDone: 2 });
+		expect(weekLine(built.totals, money)).toContain("Claude did 2");
+	});
+
 	it("folds a day of many alike events into one line", () => {
 		const { days: busy } = buildWeek(
 			{
@@ -124,6 +140,7 @@ describe("buildWeek", () => {
 			expected: 3,
 			pages: 20,
 			cardsDone: 1,
+			claudeDone: 0,
 			km: 0,
 			applied: 1,
 		});
