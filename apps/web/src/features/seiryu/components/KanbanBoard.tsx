@@ -347,6 +347,7 @@ export function KanbanBoard({
 				description: null,
 				hasDescription: false,
 				priority: sort.priority,
+				assignee: sort.assignee ?? "me",
 				...(parsed
 					? newCardDue(parsed.dueDate, parsed.dueTime)
 					: { dueDate: null, dueTime: null, remindMinutes: null }),

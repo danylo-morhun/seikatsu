@@ -180,6 +180,28 @@ describe("sorting and clearing", () => {
 		expect(labels).toHaveLength(1);
 	});
 
+	it("@claude in the title makes it Claude's; Who hands it back", async () => {
+		const { todo } = await seed();
+		const made = await createCard({
+			projectId: todo.projectId,
+			columnId: todo.id,
+			title: "Fix feed titles @claude",
+		});
+		if ("error" in made) throw new Error(made.error);
+		const read = async () => (await testDb.select().from(C).where(ops.eq(C.id, made.data.id)))[0];
+		expect(await read()).toMatchObject({ title: "Fix feed titles", assignee: "claude" });
+		expect(await updateCard({ cardId: made.data.id, assignee: "me" })).toEqual({ success: true });
+		expect((await read())?.assignee).toBe("me");
+	});
+
+	it("a repeating card's next one keeps its assignee", async () => {
+		const { card, done } = await seed({ assignee: "claude" });
+		await moveCard({ cardId: card.id, newColumnId: done.id });
+		const rows = await testDb.select().from(C).where(ops.eq(C.title, "Accounting"));
+		expect(rows).toHaveLength(2);
+		expect(rows.every((r) => r.assignee === "claude")).toBe(true);
+	});
+
 	it("a card waits on another, never on itself or in a loop", async () => {
 		const { card, todo } = await seed({ repeatEvery: null, repeatUnit: null });
 		const [other] = await testDb

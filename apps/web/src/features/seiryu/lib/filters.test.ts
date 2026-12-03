@@ -9,6 +9,7 @@ const card = (over: Partial<CardData>): CardData => ({
 	groupId: null,
 	startOn: null,
 	blockedById: null,
+	assignee: "me",
 	title: "t",
 	description: null,
 	hasDescription: false,
@@ -71,6 +72,18 @@ describe("seiryu filters", () => {
 		expect(applyFilters(cards, none, "2026-11-09")).toHaveLength(2);
 	});
 
+	it("keeps the user's cards or Claude's", () => {
+		const cards = [card({ id: "mine" }), card({ id: "theirs", assignee: "claude" })];
+		const ids = (assignee: "" | "me" | "claude") =>
+			applyFilters(cards, { ...none, assignee }, "2026-11-06").map((c) => c.id);
+		expect(ids("")).toEqual(["mine", "theirs"]);
+		expect(ids("me")).toEqual(["mine"]);
+		expect(ids("claude")).toEqual(["theirs"]);
+		const params = writeFilters(new URLSearchParams(), { ...none, assignee: "claude" });
+		expect(params.get("assignee")).toBe("claude");
+		expect(readFilters(new URLSearchParams("assignee=bob")).assignee).toBe("");
+	});
+
 	it("keeps one group, or the cards in none", () => {
 		const cards = [card({ id: "a", groupId: "g" }), card({ id: "b" })];
 		const ids = (group: string) =>
@@ -92,6 +105,7 @@ describe("seiryu filters", () => {
 			labelIds: ["a", "b"],
 			due: "week",
 			group: "",
+			assignee: "",
 			later: false,
 		});
 		expect(readFilters(new URLSearchParams("due=soon")).due).toBe("");

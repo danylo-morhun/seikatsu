@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ASSIGNEES } from "@/features/seiryu/lib/assignee";
 
 // ─── Projects ────────────────────────────────────────────────────────────────
 
@@ -87,6 +88,8 @@ export const createCardSchema = z.object({
 	groupId: z.string().uuid().optional(),
 	labelIds: z.array(z.string().uuid()).max(20).optional(),
 	priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
+	/** Who does it; absent = `@claude` in the title, else the user. */
+	assignee: z.enum(ASSIGNEES).optional(),
 });
 
 export const updateCardSchema = z.object({
@@ -113,6 +116,7 @@ export const updateCardSchema = z.object({
 	startOn: z.iso.date().nullable().optional(),
 	/** Another card of the workspace it waits on; null = none. */
 	blockedById: z.string().uuid().nullable().optional(),
+	assignee: z.enum(ASSIGNEES).optional(),
 });
 
 export const snoozeCardSchema = z.object({

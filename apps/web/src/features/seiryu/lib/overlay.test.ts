@@ -15,6 +15,7 @@ const card = (id: string, columnId: string, position: string): CardData => ({
 	groupId: null,
 	startOn: null,
 	blockedById: null,
+	assignee: "me",
 	title: id,
 	description: null,
 	hasDescription: false,

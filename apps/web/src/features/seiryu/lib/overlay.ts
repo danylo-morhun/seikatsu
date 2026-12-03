@@ -72,6 +72,7 @@ export function overlayCards(cards: CardData[], ops: Op[], projectId: string): C
 					description: null,
 					hasDescription: false,
 					priority: a.priority ?? null,
+					assignee: a.assignee ?? "me",
 					...(a.dueDate
 						? newCardDue(a.dueDate, a.dueTime)
 						: { dueDate: null, dueTime: null, remindMinutes: null }),

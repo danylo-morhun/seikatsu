@@ -175,6 +175,7 @@ export async function copyGroup(
 					title: card.title,
 					description: card.description,
 					priority: card.priority,
+					assignee: card.assignee,
 					...due,
 					// A reminder already past would go off at once: none for those.
 					remindAt: futureOnly(reminderAt(due, timeZone)),
