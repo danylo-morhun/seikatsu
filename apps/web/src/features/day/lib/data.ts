@@ -94,6 +94,7 @@ export function readCardsOn(workspaceId: string, day: string) {
 				isNull(seiryuCards.archivedAt),
 				eq(seiryuColumns.isDone, false),
 				eq(seiryuCards.dueDate, day),
+				eq(seiryuCards.assignee, "me"),
 			),
 		)
 		.orderBy(asc(seiryuCards.dueTime));

@@ -59,6 +59,7 @@ export async function readFeed(token: string) {
 				isNull(seiryuCards.archivedAt),
 				eq(seiryuColumns.isDone, false),
 				isNotNull(seiryuCards.dueDate),
+				eq(seiryuCards.assignee, "me"),
 			),
 		)
 		.orderBy(asc(seiryuCards.dueDate));
