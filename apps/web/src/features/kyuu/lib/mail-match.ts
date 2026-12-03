@@ -93,6 +93,62 @@ const LEGAL = new Set([
 	"the",
 ]);
 
+/**
+ * Words ordinary mail is full of ("reply to this email", "the next step", "our team"). A company
+ * named by these alone (Reply, Next, Stay Group) is matched in the sender and subject only,
+ * never in the text.
+ */
+const PLAIN = new Set([
+	"reply",
+	"next",
+	"stay",
+	"team",
+	"apply",
+	"hello",
+	"thanks",
+	"job",
+	"jobs",
+	"work",
+	"career",
+	"careers",
+	"talent",
+	"people",
+	"hire",
+	"hiring",
+	"interview",
+	"offer",
+	"update",
+	"news",
+	"digital",
+	"tech",
+	"technology",
+	"software",
+	"solutions",
+	"global",
+	"data",
+	"cloud",
+	"labs",
+	"studio",
+	"international",
+	"services",
+	"systems",
+	"partners",
+	"consulting",
+	"agency",
+	"media",
+	"group",
+	"one",
+	"first",
+	"best",
+	"smart",
+	"open",
+	"link",
+	"meet",
+	"time",
+	"day",
+	"today",
+]);
+
 /** Lower case, no accents, words split on anything but letters and digits. */
 function words(text: string): string[] {
 	return text
@@ -159,7 +215,8 @@ export function mailCandidates<T extends MailCandidate>(mail: MailMessage, apps:
 		if (host && (domain === host || domain.endsWith(`.${host}`))) return true;
 		const name = companyWords(app.company);
 		if (name.join("").length < 3) return false;
-		if (containsRun(head, name) || containsRun(body, name)) return true;
+		if (containsRun(head, name)) return true;
+		if (!name.every((w) => PLAIN.has(w)) && containsRun(body, name)) return true;
 		// "Acme Labs" mailing from acmelabs.io.
 		return name.join("").length >= 5 && glued.includes(name.join(""));
 	});
