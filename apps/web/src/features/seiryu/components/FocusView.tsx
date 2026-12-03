@@ -11,6 +11,7 @@ import { startNavigationProgress } from "@/components/NavigationProgress";
 import { openCapture } from "@/features/capture/lib/key";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
+import type { Assignee } from "@/features/seiryu/lib/assignee";
 import { addDays } from "@/features/seiryu/lib/filters";
 import { finishCard } from "@/features/seiryu/lib/finish";
 import type { FocusCard, FocusSection } from "@/features/seiryu/lib/focus";
@@ -24,18 +25,32 @@ interface Props {
 	today: string;
 	/** Projects exist: an empty Focus says the work is planned out, not that there is none. */
 	projectCount: number;
+	/** Whose list: the user's Focus, or Claude's whole open queue. */
+	assignee?: Assignee;
+	/** The other side's open cards: the link between the two lists. */
+	others?: number;
 }
 
 /**
  * Seiryu's start page: what to work on across every project, by when — late, today, started,
  * the week ahead. Done, Today and +1 day act in place; a row opens its card.
  */
-export function FocusView({ sections: serverSections, today, projectCount }: Props) {
+export function FocusView({
+	sections: serverSections,
+	today,
+	projectCount,
+	assignee = "me",
+	others = 0,
+}: Props) {
+	const byClaude = assignee === "claude";
 	const router = useRouter();
 	// Rows change at once; fresh props from each action's re-render take over.
 	const [cards, setCards] = useState(() => serverSections.flatMap((s) => s.cards));
 	useEffect(() => setCards(serverSections.flatMap((s) => s.cards)), [serverSections]);
-	const sections = useMemo(() => buildFocus(cards, today), [cards, today]);
+	const sections = useMemo(
+		() => buildFocus(cards, today, { queued: byClaude }),
+		[cards, today, byClaude],
+	);
 	const cardsRef = useRef(cards);
 	cardsRef.current = cards;
 
@@ -134,16 +149,29 @@ export function FocusView({ sections: serverSections, today, projectCount }: Pro
 
 	return (
 		<div className="flex-1 overflow-y-auto px-4 pt-5 pb-28 [scrollbar-width:thin] sm:px-8 md:pb-12">
-			<h1 className="title-large">Focus</h1>
+			<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
 			<p className="mt-1 text-sm text-muted-foreground">
-				Every project at once: what's late, due today, started and coming up this week.
+				{byClaude
+					? "Cards Claude picks up and does. Off your day; set Who to Me to take one back."
+					: "Every project at once: what's late, due today, started and coming up this week."}{" "}
+				{(byClaude || others > 0) && (
+					<Link
+						href={byClaude ? "/seiryu" : "/seiryu?assignee=claude"}
+						prefetch
+						className="whitespace-nowrap text-foreground underline-offset-2 hover:underline"
+					>
+						{byClaude ? "Back to Focus" : `Claude's queue ${others}`}
+					</Link>
+				)}
 			</p>
 
 			{sections.length === 0 ? (
 				<p className="mt-10 text-sm text-muted-foreground">
-					{projectCount > 0
-						? "Nothing late, due or in progress. Cards with a date in the next week show up here."
-						: "No projects yet."}
+					{byClaude
+						? "Nothing for Claude. Add @claude to a card's title, or set Who to Claude."
+						: projectCount > 0
+							? "Nothing late, due or in progress. Cards with a date in the next week show up here."
+							: "No projects yet."}
 				</p>
 			) : (
 				<div className="mt-6 flex max-w-3xl flex-col gap-8">

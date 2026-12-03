@@ -30,7 +30,8 @@ export type FocusCard = {
 	doneColumnId: string | null;
 };
 
-export type FocusSectionKey = "overdue" | "today" | "doing" | "soon";
+/** `queued`: everything else that's free to start — Claude's list shows it, the user's doesn't. */
+export type FocusSectionKey = "overdue" | "today" | "doing" | "soon" | "queued";
 
 export type FocusSection = { key: FocusSectionKey; title: string; cards: FocusCard[] };
 
@@ -42,6 +43,7 @@ const TITLES: Record<FocusSectionKey, string> = {
 	today: "Today",
 	doing: "In progress",
 	soon: "Next 7 days",
+	queued: "Queued",
 };
 
 const LEVEL: Record<Priority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
@@ -52,14 +54,22 @@ const byWeight = (a: FocusCard, b: FocusCard) =>
 	a.projectName.localeCompare(b.projectName) ||
 	a.position.localeCompare(b.position);
 
-/** Each card once, in the first section it fits; empty sections are left out. */
-export function buildFocus(cards: FocusCard[], today: string): FocusSection[] {
+/**
+ * Each card once, in the first section it fits; empty sections are left out. With `queued`,
+ * the open cards that fit no other section are listed last instead of left out.
+ */
+export function buildFocus(
+	cards: FocusCard[],
+	today: string,
+	{ queued = false }: { queued?: boolean } = {},
+): FocusSection[] {
 	const soonEnd = addDays(today, SOON_DAYS);
 	const sections: Record<FocusSectionKey, FocusCard[]> = {
 		overdue: [],
 		today: [],
 		doing: [],
 		soon: [],
+		queued: [],
 	};
 	for (const card of cards) {
 		const due = card.dueDate;
@@ -69,6 +79,7 @@ export function buildFocus(cards: FocusCard[], today: string): FocusSection[] {
 		else if (due === today) sections.today.push(card);
 		else if (card.started) sections.doing.push(card);
 		else if (due && due <= soonEnd) sections.soon.push(card);
+		else if (queued) sections.queued.push(card);
 	}
 	return (Object.keys(sections) as FocusSectionKey[])
 		.map((key) => ({ key, title: TITLES[key], cards: sections[key].sort(byWeight) }))
