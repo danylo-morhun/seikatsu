@@ -14,9 +14,11 @@ import { useId, useState } from "react";
 import { QuietAdd } from "@/components/QuietAdd";
 import { ChecklistSection } from "@/features/seiryu/components/ChecklistSection";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
+import { ClaudeSeal } from "@/features/seiryu/components/KanbanCard";
 import { LabelPicker } from "@/features/seiryu/components/LabelPicker";
 import { PickerInput } from "@/features/seiryu/components/PickerInput";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
+import { isAssignee } from "@/features/seiryu/lib/assignee";
 import { PRIORITIES, PRIORITY_CONFIG, type Priority } from "@/features/seiryu/lib/constants";
 import { DAY_START, type Due, nextDue, REMIND_OPTIONS, TIME } from "@/features/seiryu/lib/reminder";
 import { REPEAT_PRESETS, type RepeatUnit, repeatLabel } from "@/features/seiryu/lib/repeat";
@@ -158,6 +160,28 @@ export function CardDetail({
 							</Select>
 						</div>
 					)}
+
+					<div className="space-y-2">
+						<Label htmlFor={`${id}-assignee`}>Who</Label>
+						<Select
+							value={card.assignee}
+							disabled={readOnly}
+							onValueChange={(v) => {
+								if (isAssignee(v) && v !== card.assignee) onSave({ assignee: v });
+							}}
+						>
+							<SelectTrigger id={`${id}-assignee`}>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="me">Me</SelectItem>
+								<SelectItem value="claude">
+									<ClaudeSeal className="mr-1.5" />
+									Claude
+								</SelectItem>
+							</SelectContent>
+						</Select>
+					</div>
 
 					<div className="space-y-2">
 						<Label htmlFor={`${id}-priority`}>Priority</Label>

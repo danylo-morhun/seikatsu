@@ -14,8 +14,10 @@ import {
 	DropdownMenuTrigger,
 } from "@seikatsu/ui";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
+import { ASSIGNEES, type Assignee } from "@/features/seiryu/lib/assignee";
 import { PRIORITIES, PRIORITY_CONFIG } from "@/features/seiryu/lib/constants";
 import {
+	ASSIGNEE_FILTERS,
 	DUE_FILTERS,
 	type DueFilter,
 	type Filters,
@@ -57,6 +59,26 @@ export function FilterMenu({ filters, labels, onChange, open, onOpenChange }: Pr
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="w-56">
+				<DropdownMenuLabel>Who</DropdownMenuLabel>
+				<DropdownMenuRadioGroup
+					value={filters.assignee || "any"}
+					onValueChange={(v) =>
+						onChange({
+							...filters,
+							assignee: ASSIGNEES.includes(v as Assignee) ? (v as Assignee) : "",
+						})
+					}
+				>
+					<DropdownMenuRadioItem value="any" onSelect={(e) => e.preventDefault()}>
+						Everyone
+					</DropdownMenuRadioItem>
+					{ASSIGNEE_FILTERS.map(({ value, label }) => (
+						<DropdownMenuRadioItem key={value} value={value} onSelect={(e) => e.preventDefault()}>
+							{label}
+						</DropdownMenuRadioItem>
+					))}
+				</DropdownMenuRadioGroup>
+				<DropdownMenuSeparator />
 				<DropdownMenuLabel>Priority</DropdownMenuLabel>
 				{PRIORITIES.map((p) => (
 					<DropdownMenuCheckboxItem
@@ -113,6 +135,15 @@ export function FilterMenu({ filters, labels, onChange, open, onOpenChange }: Pr
 /** The applied filters as removable chips, as Kuroji shows its account/tag filters. */
 export function FilterChips({ filters, labels, onChange }: Omit<Props, "open" | "onOpenChange">) {
 	const chips: { key: string; label: string; remove: () => void }[] = [
+		...(filters.assignee
+			? [
+					{
+						key: "assignee",
+						label: ASSIGNEE_FILTERS.find((a) => a.value === filters.assignee)?.label ?? "",
+						remove: () => onChange({ ...filters, assignee: "" }),
+					},
+				]
+			: []),
 		...filters.priorities.map((p) => ({
 			key: `p-${p}`,
 			label: PRIORITY_CONFIG[p as keyof typeof PRIORITY_CONFIG]?.label ?? p,
