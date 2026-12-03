@@ -407,6 +407,13 @@
 			"when": 1795794800558,
 			"tag": "0057_event_location",
 			"breakpoints": true
+		},
+		{
+			"idx": 58,
+			"version": "7",
+			"when": 1796297032739,
+			"tag": "0058_seiryu_assignee",
+			"breakpoints": true
 		}
 	]
 }

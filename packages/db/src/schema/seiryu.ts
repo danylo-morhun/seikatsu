@@ -24,6 +24,9 @@ export const seiryuCardPriorityEnum = pgEnum("seiryu_card_priority", [
 	"urgent",
 ]);
 
+/** Who does the card: the user, or Claude (picked up through MCP, kept out of the user's day). */
+export const seiryuAssigneeEnum = pgEnum("seiryu_assignee", ["me", "claude"]);
+
 export const seiryuRepeatUnitEnum = pgEnum("seiryu_repeat_unit", ["day", "week", "month", "year"]);
 
 export const seiryuProjects = pgTable(
@@ -96,6 +99,8 @@ export const seiryuCards = pgTable(
 		title: text("title").notNull(),
 		description: text("description"),
 		priority: seiryuCardPriorityEnum("priority"),
+		/** Who does it. Claude's cards stay off Today, the morning push, reminders and Google. */
+		assignee: seiryuAssigneeEnum("assignee").notNull().default("me"),
 		dueDate: date("due_date"),
 		/** Hidden until this day ("later"): off the board, Focus and Today till then. */
 		startOn: date("start_on"),
