@@ -2,6 +2,7 @@
 // BW, wears the label promo and is urgent; the title keeps only "final price list". Only
 // names that already exist in the project are read — anything else stays in the title.
 
+import type { Assignee } from "@/features/seiryu/lib/assignee";
 import type { Priority } from "@/features/seiryu/lib/constants";
 
 type Named = { id: string; name: string };
@@ -11,6 +12,8 @@ export type ParsedTitle = {
 	groupId: string | null;
 	labelIds: string[];
 	priority: Priority | null;
+	/** `@claude` (or `@me`) anywhere in the title. */
+	assignee: Assignee | null;
 };
 
 /** Case and spaces don't matter: #black-week finds "Black Week". */
@@ -41,6 +44,7 @@ export function parseTitle(
 	let groupId: string | null = null;
 	const labelIds: string[] = [];
 	let priority: Priority | null = null;
+	let assignee: Assignee | null = null;
 
 	// A leading "Name: " — the habit of writing the group in front of the title.
 	const prefix = /^([^:\s][^:]{0,40}?):\s+(?=\S)/.exec(rest);
@@ -67,6 +71,11 @@ export function parseTitle(
 			}
 			return true;
 		}
+		const who = /^@(claude|me)$/i.exec(word)?.[1]?.toLowerCase();
+		if (who && !assignee) {
+			assignee = who as Assignee;
+			return false;
+		}
 		const level = /^!(\w+)$/.exec(word)?.[1]?.toLowerCase();
 		if (level && !priority && PRIORITY_WORDS[level]) {
 			priority = PRIORITY_WORDS[level];
@@ -77,10 +86,11 @@ export function parseTitle(
 
 	const title = words.join(" ").trim();
 	// Nothing left but the tags: keep the text as typed.
-	if (!title) return { title: text.trim(), groupId: null, labelIds: [], priority: null };
-	return { title, groupId, labelIds, priority };
+	if (!title)
+		return { title: text.trim(), groupId: null, labelIds: [], priority: null, assignee: null };
+	return { title, groupId, labelIds, priority, assignee };
 }
 
 /** Whether parsing found anything to sort (the dialog shows what it read). */
 export const sortedSomething = (p: ParsedTitle) =>
-	p.groupId !== null || p.labelIds.length > 0 || p.priority !== null;
+	p.groupId !== null || p.labelIds.length > 0 || p.priority !== null || p.assignee !== null;

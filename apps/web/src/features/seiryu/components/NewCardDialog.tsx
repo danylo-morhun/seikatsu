@@ -164,6 +164,7 @@ export function NewCardDialog({
 										(l) => `#${labels.find((label) => label.id === l)?.name ?? ""}`,
 									),
 									sorted.priority && PRIORITY_CONFIG[sorted.priority].label,
+									sorted.assignee === "claude" && "For Claude",
 								]
 									.filter(Boolean)
 									.join(" · ")}
