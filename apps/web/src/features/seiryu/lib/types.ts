@@ -1,3 +1,4 @@
+import type { Assignee } from "@/features/seiryu/lib/assignee";
 import type { Priority } from "@/features/seiryu/lib/constants";
 import type { RepeatUnit } from "@/features/seiryu/lib/repeat";
 
@@ -48,6 +49,8 @@ export type CardData = {
 	/** Whether it has a description, loaded or not: the board's note marker. */
 	hasDescription: boolean;
 	priority: Priority | null;
+	/** Who does it: the user, or Claude (off the user's day, picked up through MCP). */
+	assignee: Assignee;
 	dueDate: string | null;
 	/** Hidden until this day (YYYY-MM-DD): "later". Null = on the board now. */
 	startOn: string | null;
@@ -87,6 +90,7 @@ export type CardFieldUpdates = Partial<
 		| "groupId"
 		| "startOn"
 		| "blockedById"
+		| "assignee"
 	>
 >;
 

@@ -252,6 +252,7 @@ export async function createCard(
 				groupId,
 				title: read.title,
 				priority: parsed.data.priority ?? read.priority,
+				assignee: parsed.data.assignee ?? read.assignee ?? "me",
 				position,
 				...(due && timeZone && { ...due, remindAt: reminderAt(due, timeZone) }),
 			})
@@ -475,6 +476,7 @@ async function repeatCard(cardId: string, fromColumnId: string, doneOn: string) 
 					title: card.title,
 					description: card.description,
 					priority: card.priority,
+					assignee: card.assignee,
 					...due,
 					remindAt: reminderAt(due, timeZone),
 					repeatEvery: card.repeatEvery,

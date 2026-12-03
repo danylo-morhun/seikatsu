@@ -12,6 +12,7 @@ import type { HabitPatch } from "@/features/keizoku/lib/keizoku-schemas";
 import type { TransactionInput } from "@/features/kuroji/actions/transactions";
 import type { EventInput } from "@/features/kyuu/actions/progress";
 import type { Status } from "@/features/kyuu/lib/stages";
+import type { Assignee } from "@/features/seiryu/lib/assignee";
 import type { Priority } from "@/features/seiryu/lib/constants";
 import type { CardFieldUpdates } from "@/features/seiryu/lib/types";
 import type { BookStatus } from "@/features/tsundoku/lib/constants";
@@ -53,6 +54,7 @@ export interface OfflineOps {
 		groupId?: string;
 		labelIds?: string[];
 		priority?: Priority;
+		assignee?: Assignee;
 	};
 	"seiryu.updateCard": { cardId: string } & CardFieldUpdates;
 	"seiryu.moveCard": { cardId: string; newColumnId: string; newPosition?: string };

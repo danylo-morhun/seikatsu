@@ -1,3 +1,4 @@
+import { type Assignee, isAssignee } from "@/features/seiryu/lib/assignee";
 import type { CardData } from "@/features/seiryu/lib/types";
 
 export type DueFilter = "overdue" | "today" | "week" | "none";
@@ -18,10 +19,17 @@ export type Filters = {
 	labelIds: string[];
 	due: DueFilter | "";
 	group: string;
+	/** Whose cards: the user's, Claude's, "" = everyone's. */
+	assignee?: Assignee | "";
 	later?: boolean;
 };
 
 export const NO_FILTERS: Filters = { priorities: [], labelIds: [], due: "", group: "" };
+
+export const ASSIGNEE_FILTERS: { value: Assignee; label: string }[] = [
+	{ value: "me", label: "Mine" },
+	{ value: "claude", label: "Claude's" },
+];
 
 /** Hidden until a day after `today`. */
 export const isLater = (card: { startOn: string | null }, today: string) =>
@@ -31,11 +39,13 @@ const list = (value: string | null) => (value ?? "").split(",").filter(Boolean);
 
 export function readFilters(params: URLSearchParams): Filters {
 	const due = params.get("due") ?? "";
+	const assignee = params.get("assignee");
 	return {
 		priorities: list(params.get("priority")),
 		labelIds: list(params.get("label")),
 		due: DUE_FILTERS.some((d) => d.value === due) ? (due as DueFilter) : "",
 		group: params.get("group") ?? "",
+		assignee: isAssignee(assignee) ? assignee : "",
 		later: params.get("later") === "1",
 	};
 }
@@ -48,12 +58,17 @@ export function writeFilters(params: URLSearchParams, filters: Filters) {
 	set("label", filters.labelIds.join(","));
 	set("due", filters.due);
 	set("group", filters.group);
+	set("assignee", filters.assignee ?? "");
 	set("later", filters.later ? "1" : "");
 	return next;
 }
 
 export const filterCount = (f: Filters) =>
-	f.priorities.length + f.labelIds.length + (f.due ? 1 : 0) + (f.group ? 1 : 0);
+	f.priorities.length +
+	f.labelIds.length +
+	(f.due ? 1 : 0) +
+	(f.group ? 1 : 0) +
+	(f.assignee ? 1 : 0);
 
 /** The Monday after `ymd` (a week on when it's a Monday): where "later" sends a card. */
 export function nextMonday(ymd: string) {
@@ -82,6 +97,7 @@ export function applyFilters(cards: CardData[], f: Filters, today: string): Card
 		if (f.priorities.length > 0 && !f.priorities.includes(card.priority ?? "")) return false;
 		if (f.labelIds.length > 0 && !card.labels.some((l) => f.labelIds.includes(l.id))) return false;
 		if (f.group && (card.groupId ?? "none") !== f.group) return false;
+		if (f.assignee && card.assignee !== f.assignee) return false;
 		if (!f.due) return true;
 		if (f.due === "none") return card.dueDate === null;
 		if (!card.dueDate) return false;
