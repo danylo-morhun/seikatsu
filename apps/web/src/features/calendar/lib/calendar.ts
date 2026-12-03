@@ -266,6 +266,7 @@ export function within(data: WeekData, from: string, to: string): WeekData {
 		pages: keep(data.pages),
 		driven: keep(data.driven),
 		cardsDone: keep(data.cardsDone),
+		claudeDone: keep(data.claudeDone ?? []),
 		cardsDue: keep(data.cardsDue),
 		jobs: keep(data.jobs),
 		wants: keep(data.wants),

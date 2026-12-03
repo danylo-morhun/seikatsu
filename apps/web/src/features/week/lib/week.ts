@@ -19,6 +19,8 @@ export type WeekData = {
 	/** Kilometres driven, from one odometer reading to the next. */
 	driven: { date: string; km: number }[];
 	cardsDone: { date: string; id: string; title: string; projectId: string }[];
+	/** Cards Claude finished (assignee `claude`): one folded line a day, apart from the user's. */
+	claudeDone?: { date: string; id: string; title: string; projectId: string }[];
 	cardsDue: {
 		date: string;
 		id: string;
@@ -83,6 +85,7 @@ export type WeekTotals = {
 	expected: number;
 	pages: number;
 	cardsDone: number;
+	claudeDone: number;
 	km: number;
 	applied: number;
 };
@@ -167,6 +170,15 @@ function doneOn(data: WeekData, date: string, money: Money): WeekEntry[] {
 				note: "done",
 				href: `/seiryu/${card.projectId}/${card.id}`,
 			});
+	const byClaude = on(data.claudeDone ?? [], date);
+	if (byClaude.length > 0)
+		entries.push({
+			key: `seiryu:claude:${date}`,
+			app: "/seiryu",
+			title: `Claude: ${plural(byClaude.length, "card")} done`,
+			note: listOf(byClaude.map((c) => c.title)),
+			href: "/seiryu?assignee=claude",
+		});
 	const spent = sumOf(on(data.spent, date), (r) => r.amount);
 	if (spent > 0)
 		entries.push({
@@ -327,6 +339,7 @@ export function buildWeek(
 			expected: sumOf(upTo(data.expected), (r) => r.count),
 			pages: sumOf(upTo(data.pages), (r) => r.pages),
 			cardsDone: upTo(data.cardsDone).length,
+			claudeDone: upTo(data.claudeDone ?? []).length,
 			km: sumOf(upTo(data.driven), (r) => r.km),
 			applied: upTo(data.jobs).filter((j) => j.what === "applied").length,
 		},
@@ -340,6 +353,7 @@ export function weekLine(totals: WeekTotals, money: Money): string | null {
 		totals.expected > 0 && `${totals.ticks} of ${totals.expected} habits`,
 		totals.pages > 0 && `${totals.pages} pages`,
 		totals.cardsDone > 0 && `${plural(totals.cardsDone, "card")} done`,
+		totals.claudeDone > 0 && `Claude did ${totals.claudeDone}`,
 		totals.km > 0 && `${totals.km.toLocaleString("en-US")} km`,
 		totals.applied > 0 && `${totals.applied} applied`,
 	].filter(Boolean);

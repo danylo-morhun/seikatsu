@@ -154,6 +154,7 @@ async function getCards(ws: Owner, range: Range) {
 			dueDate: seiryuCards.dueDate,
 			dueTime: seiryuCards.dueTime,
 			doneOn: seiryuCards.doneOn,
+			assignee: seiryuCards.assignee,
 			isDone: seiryuColumns.isDone,
 			archivedAt: seiryuCards.archivedAt,
 			projectArchivedAt: seiryuProjects.archivedAt,
@@ -167,14 +168,16 @@ async function getCards(ws: Owner, range: Range) {
 				or(inRange(seiryuCards.doneOn, range), inRange(seiryuCards.dueDate, range)),
 			),
 		);
+	const finished = (c: (typeof cards)[number]) =>
+		c.doneOn && c.isDone && c.doneOn >= range.from && c.doneOn <= range.to
+			? [{ date: c.doneOn, id: c.id, title: c.title, projectId: c.projectId }]
+			: [];
 	return {
-		done: cards.flatMap((c) =>
-			c.doneOn && c.isDone && c.doneOn >= range.from && c.doneOn <= range.to
-				? [{ date: c.doneOn, id: c.id, title: c.title, projectId: c.projectId }]
-				: [],
-		),
+		done: cards.flatMap((c) => (c.assignee === "me" ? finished(c) : [])),
+		claudeDone: cards.flatMap((c) => (c.assignee === "claude" ? finished(c) : [])),
 		due: cards.flatMap((c) =>
-			// As Today: an archived project's cards wait on nobody.
+			// As Today: an archived project's cards wait on nobody; Claude's aren't the user's plan.
+			c.assignee === "me" &&
 			c.dueDate &&
 			!c.isDone &&
 			!c.archivedAt &&
@@ -312,7 +315,7 @@ export async function getWeekData(
 		when("/keizoku", () => getHabits(ws, range, week), { ticks: [], expected: [], rows: [] }),
 		when("/tsundoku", () => getPages(ws, range), []),
 		when("/aisha", () => getCarWeek(ws, today, range), { driven: [], due: [] }),
-		when("/seiryu", () => getCards(ws, range), { done: [], due: [] }),
+		when("/seiryu", () => getCards(ws, range), { done: [], claudeDone: [], due: [] }),
 		when("/kyuu", () => getJobs(ws, range), []),
 		when("/hoshii", () => getWants(ws, range), []),
 		when("/kuroji", () => getBills(ws, range), []),
@@ -324,6 +327,7 @@ export async function getWeekData(
 		pages,
 		driven: car.driven,
 		cardsDone: cards.done,
+		claudeDone: cards.claudeDone,
 		cardsDue: cards.due,
 		jobs,
 		wants,
