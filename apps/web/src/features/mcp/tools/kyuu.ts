@@ -1,17 +1,27 @@
 import { z } from "zod";
 import {
+	createApplication,
 	getApplication,
 	getApplicationsPage,
 	getStats,
 	getViewCounts,
+	patchApplication,
 } from "@/features/kyuu/actions/applications";
-import { logEvent, setArchived, setStatus } from "@/features/kyuu/actions/progress";
+import { getOwnedEvent } from "@/features/kyuu/actions/guard";
+import {
+	deleteEvent,
+	logEvent,
+	setArchived,
+	setStatus,
+	updateEvent,
+} from "@/features/kyuu/actions/progress";
 import { KYUU_VIEWS } from "@/features/kyuu/lib/kyuu-schemas";
 import { EVENT_KINDS, STATUSES } from "@/features/kyuu/lib/stages";
 import { day } from "./shell";
 import { tool } from "./types";
 
 const id = z.uuid();
+const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
 
 export const kyuuTools = [
 	tool({
@@ -82,11 +92,7 @@ export const kyuuTools = [
 			applicationId: id,
 			kind: z.enum(EVENT_KINDS),
 			date: day.nullable().default(null),
-			time: z
-				.string()
-				.regex(/^\d{2}:\d{2}$/)
-				.nullable()
-				.default(null),
+			time: hhmm.nullable().default(null),
 			note: z.string().max(2000).nullable().default(null),
 			requestId: id.optional(),
 		},
@@ -103,5 +109,86 @@ export const kyuuTools = [
 		write: true,
 		idempotent: true,
 		run: ({ applicationId, archived }) => setArchived(applicationId, archived),
+	}),
+	tool({
+		name: "kyuu_create_application",
+		title: "Add an application",
+		description: `Adds a job application (one the user sent, or a new role at a company already listed: a separate row per role). Status defaults to applied; a later stage (${STATUSES.join(", ")}) is logged on its timeline. dateApplied defaults to today. Look for it with kyuu_applications first: a second call makes a second row.`,
+		input: {
+			company: z.string().min(1).max(200),
+			role: z.string().min(1).max(300),
+			status: z.enum(STATUSES).default("applied"),
+			dateApplied: day.optional(),
+			jobUrl: z.url().optional(),
+			source: z.string().max(100).optional(),
+			contact: z.string().max(500).optional(),
+			salary: z.string().max(200).optional(),
+			location: z.string().max(200).optional(),
+			notes: z.string().max(10_000).optional(),
+		},
+		write: true,
+		run: ({ dateApplied, ...data }, { today }) =>
+			createApplication({ ...data, dateApplied: dateApplied ?? today }),
+	}),
+	tool({
+		name: "kyuu_update_application",
+		title: "Change an application",
+		description:
+			"Changes an application's fields by id. Only the fields given change; null clears an optional one. Status: kyuu_set_status.",
+		input: {
+			applicationId: id,
+			company: z.string().min(1).max(200).optional(),
+			role: z.string().min(1).max(300).optional(),
+			jobUrl: z.url().nullable().optional(),
+			source: z.string().max(100).nullable().optional(),
+			dateApplied: day.optional(),
+			contact: z.string().max(500).nullable().optional(),
+			location: z.string().max(200).nullable().optional(),
+			country: z.string().length(2).nullable().optional(),
+			salary: z.string().max(200).nullable().optional(),
+			notes: z.string().max(10_000).nullable().optional(),
+		},
+		write: true,
+		idempotent: true,
+		run: ({ applicationId, ...patch }) =>
+			patchApplication(
+				applicationId,
+				Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
+			),
+	}),
+	tool({
+		name: "kyuu_update_event",
+		title: "Change an application event",
+		description:
+			"Moves an event (id from kyuu_application) to another day or time, or changes its note. Only the fields given change; null clears. Its kind stays: delete it and log another to change that.",
+		input: {
+			eventId: id,
+			date: day.nullable().optional(),
+			time: hhmm.nullable().optional(),
+			note: z.string().max(2000).nullable().optional(),
+		},
+		write: true,
+		idempotent: true,
+		run: async ({ eventId, ...patch }) => {
+			const event = await getOwnedEvent(eventId);
+			if (!event) return { error: "Event not found" };
+			const date = patch.date === undefined ? event.date : patch.date;
+			const time = patch.time === undefined ? (event.time?.slice(0, 5) ?? null) : patch.time;
+			return updateEvent(eventId, {
+				date,
+				time: date ? time : null,
+				note: patch.note === undefined ? event.note : patch.note,
+			});
+		},
+	}),
+	tool({
+		name: "kyuu_delete_event",
+		title: "Delete an application event",
+		description:
+			"Removes an event (id from kyuu_application) from its timeline, e.g. one the mail sync put on the wrong application. The status stays: set it with kyuu_set_status if it should change.",
+		input: { eventId: id },
+		write: true,
+		idempotent: true,
+		run: ({ eventId }) => deleteEvent(eventId),
 	}),
 ];

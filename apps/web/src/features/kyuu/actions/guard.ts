@@ -41,6 +41,9 @@ export async function getOwnedEvent(eventId: string) {
 			id: kyuuEvents.id,
 			applicationId: kyuuEvents.applicationId,
 			kind: kyuuEvents.kind,
+			date: kyuuEvents.date,
+			time: kyuuEvents.time,
+			note: kyuuEvents.note,
 		})
 		.from(kyuuEvents)
 		.innerJoin(kyuuApplications, eq(kyuuApplications.id, kyuuEvents.applicationId))
