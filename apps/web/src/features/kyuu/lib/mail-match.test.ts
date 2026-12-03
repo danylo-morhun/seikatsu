@@ -66,6 +66,18 @@ describe("mailCandidates", () => {
 		expect(ids(mail({ subject: "EY interview" }))).toEqual([]);
 	});
 
+	it("doesn't take a plain word in the text for a company named by it", () => {
+		const plain: MailCandidate[] = [
+			{ id: "reply", company: "Reply", role: "Frontend Developer", jobUrl: null },
+			{ id: "next", company: "Next Technology", role: "Developer", jobUrl: null },
+		];
+		const text = "If your plans change, reply to this email. The next technology round is Friday.";
+		expect(mailCandidates(mail({ body: text }), plain)).toEqual([]);
+		expect(mailCandidates(mail({ subject: "Interview at Reply" }), plain).map((a) => a.id)).toEqual(
+			["reply"],
+		);
+	});
+
 	it("matches a domain that glues the name together", () => {
 		expect(ids(mail({ from: "hr@acmesoftware.io" }))).toEqual(["acme"]);
 	});
