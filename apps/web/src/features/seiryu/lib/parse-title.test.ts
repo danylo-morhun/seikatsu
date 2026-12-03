@@ -18,6 +18,7 @@ describe("parseTitle", () => {
 			groupId: "g-bw",
 			labelIds: [],
 			priority: null,
+			assignee: null,
 		});
 		expect(p("bw: final price list").groupId).toBe("g-bw");
 	});
@@ -40,6 +41,7 @@ describe("parseTitle", () => {
 			groupId: "g-xmas",
 			labelIds: ["l-bug"],
 			priority: null,
+			assignee: null,
 		});
 		expect(p("fix #unknown thing")).toMatchObject({ title: "fix #unknown thing", labelIds: [] });
 	});
@@ -52,6 +54,21 @@ describe("parseTitle", () => {
 	});
 
 	it("keeps the text when only tags are left", () => {
-		expect(p("#bug")).toEqual({ title: "#bug", groupId: null, labelIds: [], priority: null });
+		expect(p("#bug")).toEqual({
+			title: "#bug",
+			groupId: null,
+			labelIds: [],
+			priority: null,
+			assignee: null,
+		});
+	});
+
+	it("reads @claude and @me as who does it", () => {
+		expect(p("fix feed titles @claude")).toMatchObject({
+			title: "fix feed titles",
+			assignee: "claude",
+		});
+		expect(p("@Me call the owner").assignee).toBe("me");
+		expect(p("mail me@claude.ai")).toMatchObject({ title: "mail me@claude.ai", assignee: null });
 	});
 });
