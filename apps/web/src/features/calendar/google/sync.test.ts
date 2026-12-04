@@ -98,9 +98,21 @@ const fake = {
 		if (prev) cal(id).set(eventId, { ...prev, status: "cancelled", updated: stamp() });
 	},
 };
+// A second Google account: its own calendar, and Work shared with the first.
+const HOME = "home@group.calendar.google.com";
+const second = {
+	...fake,
+	calendars: async () => [
+		{ id: HOME, summary: "Home", backgroundColor: "#0b8043", accessRole: "owner" },
+		{ id: WORK, summary: "Work", backgroundColor: "#4285f4", accessRole: "reader" },
+	],
+	createCalendar: async () => {
+		throw new Error("only the mirror account makes seikatsu's calendar");
+	},
+};
 vi.mock("@/features/calendar/google/api", () => ({
-	calendarApi: () => fake,
-	tokenFor: async () => "token",
+	calendarApi: (token: string) => (token === "other@example.com" ? second : fake),
+	tokenFor: async (account: { email: string }) => account.email,
 	GoogleError: class extends Error {
 		constructor(
 			readonly status: number,
@@ -138,6 +150,7 @@ beforeAll(async () => {
 	await testDb.insert(schema.googleAccounts).values({
 		workspaceId: ws.id,
 		email: "me@example.com",
+		mirror: true,
 		refreshToken: "r",
 		timeZone: "Europe/Warsaw",
 	});
@@ -275,5 +288,38 @@ describe("syncGoogle", () => {
 		await testDb.delete(schema.calendarEvents).where(ops.eq(schema.calendarEvents.id, eventId));
 		await syncGoogle(ws.id);
 		expect(byKey(`event:${eventId}`)).toBeUndefined();
+	});
+
+	it("pulls a second account's calendars without writing to it", async () => {
+		await testDb.insert(schema.googleAccounts).values({
+			workspaceId: ws.id,
+			email: "other@example.com",
+			refreshToken: "r2",
+			timeZone: "Europe/Warsaw",
+		});
+		cal(HOME).set("h1", {
+			id: "h1",
+			summary: "Pick up the parcel",
+			status: "confirmed",
+			start: { date: "2026-11-28" },
+			end: { date: "2026-11-29" },
+		});
+		await syncGoogle(ws.id);
+		const accounts = await testDb.select().from(schema.googleAccounts);
+		const other = accounts.find((a) => a.email === "other@example.com");
+		expect(other?.lastError).toBeNull();
+		expect(other?.ownCalendarId).toBeNull();
+		const calendars = await testDb
+			.select()
+			.from(schema.googleCalendars)
+			.where(ops.eq(schema.googleCalendars.accountId, other?.id ?? ""));
+		// Work comes through the first account already: hidden here, so it isn't shown twice.
+		expect(calendars.map((c) => [c.googleId, c.shown]).sort()).toEqual([
+			[HOME, true],
+			[WORK, false],
+		]);
+		const titles = (await testDb.select().from(schema.googleEvents)).map((e) => e.title);
+		expect(titles).toContain("Pick up the parcel");
+		expect(titles.filter((t) => t === "Standup")).toHaveLength(1);
 	});
 });

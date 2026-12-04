@@ -1,4 +1,4 @@
-import { db, googleAccounts } from "@seikatsu/db";
+import { db, eq, googleAccounts } from "@seikatsu/db";
 import * as Sentry from "@sentry/nextjs";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
@@ -42,10 +42,20 @@ export async function GET(req: NextRequest) {
 			timeZone,
 			lastError: null,
 		};
+		// The same Google account again (reconnecting) takes fresh tokens; another one is
+		// added. The first account connected holds seikatsu's own calendar.
+		const [first] = await db
+			.select({ id: googleAccounts.id })
+			.from(googleAccounts)
+			.where(eq(googleAccounts.workspaceId, workspace.id))
+			.limit(1);
 		await db
 			.insert(googleAccounts)
-			.values({ workspaceId: workspace.id, ...values })
-			.onConflictDoUpdate({ target: googleAccounts.workspaceId, set: values });
+			.values({ workspaceId: workspace.id, mirror: !first, ...values })
+			.onConflictDoUpdate({
+				target: [googleAccounts.workspaceId, googleAccounts.email],
+				set: values,
+			});
 	} catch (e) {
 		Sentry.captureException(e, { tags: { google: "callback" } });
 		return done("error=exchange");

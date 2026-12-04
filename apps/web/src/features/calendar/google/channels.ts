@@ -14,20 +14,30 @@ function hookAddress(): string | null {
 	return base?.startsWith("https://") ? `${base}/api/calendar/google/hook` : null;
 }
 
-/** Watches the shown calendars and seikatsu's own; stops watching the rest. */
+/** Watches every account's shown calendars and seikatsu's own; stops watching the rest. */
 export async function renewChannels(workspaceId: string) {
 	const address = hookAddress();
 	if (!address) return;
-	const [account] = await db
+	const accounts = await db
 		.select()
 		.from(googleAccounts)
 		.where(eq(googleAccounts.workspaceId, workspaceId));
-	if (!account) return;
+	let failed: unknown = null;
+	for (const account of accounts) {
+		// One account's trouble leaves the others watched.
+		await renewAccount(account, address).catch((e) => {
+			failed ??= e;
+		});
+	}
+	if (failed) throw failed;
+}
+
+async function renewAccount(account: typeof googleAccounts.$inferSelect, address: string) {
 	const api = calendarApi(await tokenFor(account));
 	const calendars = await db
 		.select()
 		.from(googleCalendars)
-		.where(eq(googleCalendars.workspaceId, workspaceId));
+		.where(eq(googleCalendars.accountId, account.id));
 	for (const c of calendars) {
 		const wanted = c.shown || c.own;
 		const live = c.channelExpiresAt && c.channelExpiresAt.getTime() > Date.now() + MARGIN;
@@ -64,15 +74,15 @@ export async function renewChannels(workspaceId: string) {
 	}
 }
 
-/** Stops every channel of a workspace (disconnect). Best effort. */
-export async function stopChannels(workspaceId: string, token: string) {
+/** Stops every channel of an account (disconnect). Best effort. */
+export async function stopChannels(accountId: string, token: string) {
 	const api = calendarApi(token);
 	const calendars = await db
 		.select()
 		.from(googleCalendars)
 		.where(
 			and(
-				eq(googleCalendars.workspaceId, workspaceId),
+				eq(googleCalendars.accountId, accountId),
 				or(isNotNull(googleCalendars.channelId), isNotNull(googleCalendars.channelResourceId)),
 			),
 		);
