@@ -1,5 +1,10 @@
 import { redirect } from "next/navigation";
-import { getOpenCardCounts, getProjects } from "@/features/seiryu/actions/projects";
+import { auth } from "@/auth";
+import {
+	getClaudeOpenCount,
+	getOpenCardCounts,
+	getProjects,
+} from "@/features/seiryu/actions/projects";
 import { SeiryuLayout } from "@/features/seiryu/components/SeiryuLayout";
 import { getCurrentWorkspace, requireModule } from "@/lib/session";
 
@@ -8,10 +13,16 @@ export default async function SeiryuRootLayout({ children }: { children: React.R
 	const workspace = await getCurrentWorkspace();
 	if (!workspace) redirect("/");
 
-	const [projects, cardCounts] = await Promise.all([getProjects(), getOpenCardCounts()]);
+	const [projects, cardCounts, claudeCount, session] = await Promise.all([
+		getProjects(),
+		getOpenCardCounts(),
+		getClaudeOpenCount(),
+		auth(),
+	]);
+	const user = { name: session?.user?.name ?? null, image: session?.user?.image ?? null };
 
 	return (
-		<SeiryuLayout projects={projects} cardCounts={cardCounts}>
+		<SeiryuLayout projects={projects} cardCounts={cardCounts} claudeCount={claudeCount} user={user}>
 			{children}
 		</SeiryuLayout>
 	);
