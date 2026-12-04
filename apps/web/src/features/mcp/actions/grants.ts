@@ -20,7 +20,7 @@ export async function createClaudeToken(input: unknown): Promise<Result<{ token:
 		parsed.data.name,
 		parsed.data.write ? ["read", "write"] : ["read"],
 	);
-	revalidatePath("/settings/account");
+	revalidatePath("/settings/claude");
 	return { success: true, token };
 }
 
@@ -35,6 +35,6 @@ export async function revokeClaudeAccess(grantId: string): Promise<Result> {
 		.limit(1);
 	if (!grant) return { error: "Not found" };
 	await revokeGrant(grant.id);
-	revalidatePath("/settings/account");
+	revalidatePath("/settings/claude");
 	return { success: true };
 }

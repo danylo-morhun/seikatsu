@@ -10,7 +10,7 @@ const OPTIONS: { value: Design; name: string; note: string }[] = [
 	{ value: "classic", name: "Classic", note: "Flat lacquer, ruled lists, underlined tabs" },
 ];
 
-/** Settings → Account → Appearance: the look on this device, as a radio group of previews. */
+/** Settings → Appearance: the look on this device, as a radio group of previews. */
 export function AppearancePicker() {
 	const { design, setDesign } = useDesign();
 	const refs = useRef<(HTMLButtonElement | null)[]>([]);

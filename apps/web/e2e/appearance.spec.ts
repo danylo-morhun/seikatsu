@@ -1,9 +1,9 @@
 import { expect, test } from "./fixtures";
 
-// Settings → Account → Appearance switches the look on this device, live and across reloads.
+// Settings → Appearance switches the look on this device, live and across reloads.
 test("appearance switches between Liquid Glass and Classic", async ({ page, context }) => {
 	await context.clearCookies({ name: "design" });
-	await page.goto("/settings/account");
+	await page.goto("/settings/appearance");
 	const html = page.locator("html");
 	const sidebar = page.locator('[data-slot="sidebar"]').first();
 

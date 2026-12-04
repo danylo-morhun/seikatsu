@@ -5,7 +5,7 @@
 @source "../../../../packages/ui/src";
 
 @custom-variant dark (&:is(.dark *));
-/* The Classic look (Settings → Account → Appearance): `classic:` restyles a Liquid Glass default. */
+/* The Classic look (Settings → Appearance): `classic:` restyles a Liquid Glass default. */
 @custom-variant classic (&:where([data-design="classic"], [data-design="classic"] *));
 
 @theme inline {
@@ -175,7 +175,7 @@
 
 /* ── Design tokens ─────────────────────────────────────────────────────────────
    Components read these semantic tokens; a look only sets their values. Liquid Glass
-   (macOS/iOS 26) is the default; Classic (`data-design="classic"`, Settings → Account) is the
+   (macOS/iOS 26) is the default; Classic (`data-design="classic"`, Settings → Appearance) is the
    flat Urushi look. Colours above are shared by both.
    ─────────────────────────────────────────────────────────────────────────── */
 :root {
