@@ -8,7 +8,7 @@ import { barsOf, type CalDay } from "@/features/calendar/lib/events";
 import type { Money } from "@/features/week/lib/week";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-/** Rows a cell lists before folding the rest into "n more". */
+/** Rows a cell has room for (bars, the recap, chips and "n more" all count). */
 const SHOWN = 3;
 
 /**
@@ -65,9 +65,13 @@ export function MonthGrid({
 					const plan = week?.rest[col] ?? d.plan;
 					const lanes = week?.lanes[col] ?? 0;
 					const bars = (week?.bars ?? []).filter((b) => b.col === col);
-					// The lanes count against the rows a cell has room for.
-					const room = Math.max(0, SHOWN - lanes);
 					const figs = d.date <= today ? figures.get(d.date) : undefined;
+					const recap =
+						!!figs && figs.spent + figs.ticks + figs.cardsDone + figs.pages + figs.km > 0;
+					// The lanes and the recap count against the rows a cell has room for; when the
+					// plan doesn't fit, "n more" takes the last row.
+					const free = Math.max(0, SHOWN - lanes - (recap ? 1 : 0));
+					const room = plan.length > free ? Math.max(0, free - 1) : free;
 					return (
 						<li
 							key={d.date}
@@ -122,12 +126,20 @@ export function MonthGrid({
 									{plan.slice(0, room).map((e) => (
 										<Chip key={e.key} entry={e} date={d.date} />
 									))}
-									{plan.length > room && (
-										<span className="px-1.5 text-[11px] font-medium text-muted-foreground group-hover/cell:text-foreground">
-											{plan.length - room} more
-										</span>
-									)}
 								</div>
+								{/* Outside the clipped list, so a short cell clips chips, never this. */}
+								{plan.length > room && (
+									<Link
+										href={hrefOf("day", d.date, today)}
+										prefetch={false}
+										className={cn(
+											"relative shrink-0 self-start rounded-[0.45rem] px-1.5 text-[11px] leading-4 font-medium text-muted-foreground outline-none transition-colors duration-150 ease-out hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden",
+											outside && "opacity-45",
+										)}
+									>
+										{plan.length - room} more
+									</Link>
+								)}
 							</DropDay>
 						</li>
 					);
