@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { renewChannels } from "@/features/calendar/google/channels";
 import { syncGoogle } from "@/features/calendar/google/sync";
 
-// Every 15 minutes (sk-cron-google-calendar.timer): each connected account syncs both ways and
+// Every 15 minutes (sk-cron-google-calendar.timer): each workspace's connected accounts syncs both ways and
 // its push channels are renewed before they run out. The webhook makes most changes arrive
 // sooner; this catches what it missed. Guarded by CRON_SECRET.
 export async function GET(req: NextRequest) {
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 	if (req.headers.get("authorization") !== `Bearer ${secret}`)
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	const accounts = await db
-		.select({ workspaceId: googleAccounts.workspaceId })
+		.selectDistinct({ workspaceId: googleAccounts.workspaceId })
 		.from(googleAccounts);
 	let failed = 0;
 	for (const { workspaceId } of accounts) {
