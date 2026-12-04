@@ -14,6 +14,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import { memo, useId, useState } from "react";
 import { formatShortDate } from "@/features/kuroji/lib/dates";
+import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
 import { PRIORITY_CONFIG } from "@/features/seiryu/lib/constants";
@@ -31,6 +32,10 @@ export const freshCards = new Set<string>();
 
 // Neighbours make room on the strong ease-out, a beat quicker than a page move.
 export const SORT_TRANSITION = { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+
+// Labels and the due day ride in small hairline capsules, as one row of facts.
+const PILL =
+	"inline-flex h-5 items-center gap-1 rounded-button border border-(--head-rule) px-1.5 text-[11px] leading-none text-muted-foreground";
 
 // Cards sit one tone above their lane (see --card-bg).
 const TILE =
@@ -155,7 +160,7 @@ const CardBody = memo(
 		const later = card.startOn && card.startOn > today ? card.startOn : null;
 		const byClaude = card.assignee === "claude";
 		const hasMeta =
-			byClaude ||
+			card.labels.length > 0 ||
 			card.priority ||
 			card.dueDate ||
 			later ||
@@ -186,35 +191,10 @@ const CardBody = memo(
 						.filter(Boolean)
 						.join(" ")}
 				</span>
-				{group && (
-					<span
-						aria-hidden
-						className="truncate text-[11px] leading-none font-medium tracking-wide text-muted-foreground uppercase"
-					>
-						{group}
-					</span>
-				)}
-				{card.labels.length > 0 && (
-					<ul aria-hidden className="flex flex-wrap gap-x-2.5 gap-y-1">
-						{card.labels.slice(0, MAX_LABELS).map((label) => (
-							<li
-								key={label.id}
-								className="inline-flex min-w-0 max-w-full items-center gap-1 text-[11px] leading-none font-medium text-muted-foreground"
-							>
-								<span
-									className="size-1.5 shrink-0 rounded-full"
-									style={{ backgroundColor: label.color }}
-								/>
-								<span className="truncate">{label.name}</span>
-							</li>
-						))}
-						{card.labels.length > MAX_LABELS && (
-							<li className="font-figures text-[11px] leading-none text-muted-foreground">
-								+{card.labels.length - MAX_LABELS}
-							</li>
-						)}
-					</ul>
-				)}
+				<div aria-hidden className="flex min-w-0 items-center justify-between gap-2">
+					<span className="truncate text-[11px] leading-none text-muted-foreground">{group}</span>
+					<AssigneeAvatar assignee={card.assignee} size="xs" />
+				</div>
 
 				<p id={id && `${id}-title`} className="text-sm leading-snug [overflow-wrap:anywhere]">
 					{card.title}
@@ -227,11 +207,31 @@ const CardBody = memo(
 				)}
 
 				{hasMeta && (
-					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-						{byClaude && <ClaudeSeal />}
+					<div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
 						{card.priority && <PriorityBadge priority={card.priority} />}
+						{card.labels.length > 0 && (
+							<ul aria-hidden className="contents">
+								{card.labels.slice(0, MAX_LABELS).map((label) => (
+									<li key={label.id} className={cn(PILL, "max-w-full min-w-0")}>
+										<span
+											className="size-1.5 shrink-0 rounded-full"
+											style={{ backgroundColor: label.color }}
+										/>
+										<span className="truncate">{label.name}</span>
+									</li>
+								))}
+								{card.labels.length > MAX_LABELS && (
+									<li className={cn(PILL, "font-figures")}>+{card.labels.length - MAX_LABELS}</li>
+								)}
+							</ul>
+						)}
 						{card.dueDate && (
-							<DueDateChip dueDate={card.dueDate} dueTime={card.dueTime} today={today} />
+							<DueDateChip
+								dueDate={card.dueDate}
+								dueTime={card.dueTime}
+								today={today}
+								className={PILL}
+							/>
 						)}
 						{later && (
 							<span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -336,21 +336,5 @@ function sameCard(
 		) &&
 		a.checklistItems.length === b.checklistItems.length &&
 		a.checklistItems.every((c, i) => c.isCompleted === b.checklistItems[i]?.isCompleted)
-	);
-}
-
-/** Marks a card Claude does: a small seal, read by the card's description for screen readers. */
-export function ClaudeSeal({ className }: { className?: string }) {
-	return (
-		<span
-			aria-hidden
-			title="Claude's card"
-			className={cn(
-				"inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[10px] leading-none font-semibold text-muted-foreground",
-				className,
-			)}
-		>
-			C
-		</span>
 	);
 }
