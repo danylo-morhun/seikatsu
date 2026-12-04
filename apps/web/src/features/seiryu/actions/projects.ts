@@ -64,6 +64,25 @@ export async function getOpenCardCounts(): Promise<Record<string, number>> {
 	return counts;
 }
 
+/** Claude's open cards across every project: the count beside its queue. */
+export async function getClaudeOpenCount(): Promise<number> {
+	const workspace = await requireWorkspace();
+	const [row] = await db
+		.select({ total: count() })
+		.from(seiryuCards)
+		.innerJoin(seiryuColumns, eq(seiryuCards.columnId, seiryuColumns.id))
+		.innerJoin(seiryuProjects, eq(seiryuColumns.projectId, seiryuProjects.id))
+		.where(
+			and(
+				eq(seiryuProjects.workspaceId, workspace.id),
+				isNull(seiryuCards.archivedAt),
+				eq(seiryuColumns.isDone, false),
+				eq(seiryuCards.assignee, "claude"),
+			),
+		);
+	return row?.total ?? 0;
+}
+
 export async function createProject(
 	input: unknown,
 ): Promise<{ error: string } | { success: true; data: { id: string } }> {
