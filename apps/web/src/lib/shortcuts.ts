@@ -266,6 +266,7 @@ export const APP_SHORTCUTS: Record<string, ShortcutGroup[]> = {
 			items: [
 				{ keys: ["N"], label: "New card" },
 				{ keys: ["F"], label: "Filter" },
+				{ keys: ["V"], label: "Board or list" },
 				{ keys: ["A"], label: "Archived cards (with no card in focus)" },
 				{
 					keys: ["⇧", "Click"],

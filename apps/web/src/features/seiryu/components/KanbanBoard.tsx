@@ -25,7 +25,7 @@ import {
 	SortableContext,
 	sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { Archive01Icon, Moon02Icon } from "@hugeicons/core-free-icons";
+import { Archive01Icon, KanbanIcon, ListViewIcon, Moon02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	Button,
@@ -51,6 +51,7 @@ import { deleteColumn, reorderColumns, updateColumn } from "@/features/seiryu/ac
 import { createGroup, deleteGroup, updateGroup } from "@/features/seiryu/actions/groups";
 import { setCardLabels } from "@/features/seiryu/actions/labels";
 import { AddColumnButton } from "@/features/seiryu/components/AddColumnButton";
+import { CardList } from "@/features/seiryu/components/CardList";
 import { type CardActions, CardMenuItems } from "@/features/seiryu/components/CardMenu";
 import { CardSheet } from "@/features/seiryu/components/CardSheet";
 import { CopyGroupDialog } from "@/features/seiryu/components/CopyGroupDialog";
@@ -221,6 +222,19 @@ export function KanbanBoard({
 	const filtersRef = useRef(filters);
 	filtersRef.current = filters;
 
+	// Board or list, kept in the URL beside the filters (V switches).
+	const view = searchParams.get("view") === "list" ? "list" : "board";
+	function setView(next: "board" | "list") {
+		const params = new URLSearchParams(searchParams.toString());
+		if (next === "list") params.set("view", "list");
+		else params.delete("view");
+		const query = params.toString();
+		startFilter(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
+	}
+
+	const toggleViewRef = useRef(() => {});
+	toggleViewRef.current = () => setView(view === "list" ? "board" : "list");
+
 	function setFilters(next: Filters) {
 		setLocalFilters(next);
 		const query = writeFilters(searchParams, next).toString();
@@ -255,7 +269,8 @@ export function KanbanBoard({
 		[cards, selectedCardId],
 	);
 
-	// N captures (as does the header's New Card button), F opens the filter, A the archive
+	// N captures (as does the header's New Card button), F opens the filter, V switches board
+	// and list, A the archive
 	// (or archives the card in focus), "," the settings.
 	// A card in focus, or else under the pointer, takes the card keys (the "?" sheet lists them).
 	useEffect(() => {
@@ -268,6 +283,7 @@ export function KanbanBoard({
 			}
 			if (k === "n") setCapture({ open: true, instant: true });
 			else if (k === "f") setFilterOpen(true);
+			else if (k === "v") toggleViewRef.current();
 			// A archives the card in focus or under the pointer; with none, opens the archive.
 			else if (k === "a") {
 				if (!cardKeyRef.current(k)) setArchiveOpen(true);
@@ -1071,6 +1087,35 @@ export function KanbanBoard({
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-5 pb-4 sm:px-8">
 				<h1 className="min-w-0 max-w-full truncate title-large">{project.name}</h1>
 				<div className="flex items-center gap-1.5">
+					<div
+						role="group"
+						aria-label="View"
+						className="flex items-center rounded-button border border-(--head-rule) p-0.5"
+					>
+						{(
+							[
+								["board", "Board", KanbanIcon],
+								["list", "List", ListViewIcon],
+							] as const
+						).map(([value, label, icon]) => (
+							<button
+								key={value}
+								type="button"
+								aria-pressed={view === value}
+								aria-keyshortcuts="V"
+								onClick={() => setView(value)}
+								className={cn(
+									"inline-flex h-9 items-center gap-1.5 rounded-button px-2.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring md:h-7",
+									view === value
+										? "bg-surface-2 text-foreground"
+										: "text-muted-foreground hover:text-foreground",
+								)}
+							>
+								<HugeiconsIcon icon={icon} className="size-3.5" />
+								{label}
+							</button>
+						))}
+					</div>
 					<FilterMenu
 						filters={filters}
 						labels={projectLabels}
@@ -1141,7 +1186,15 @@ export function KanbanBoard({
 				</p>
 			)}
 
-			{sortedColumns.length === 0 ? (
+			{view === "list" && sortedColumns.length > 0 ? (
+				<CardList
+					columns={sortedColumns}
+					cardsByColumn={cardsByColumn}
+					groupNames={groupNames}
+					today={today}
+					onOpen={handleCardOpen}
+				/>
+			) : sortedColumns.length === 0 ? (
 				<div className="flex flex-col items-start gap-4 px-4 py-16 sm:px-8">
 					<div>
 						<p className="font-medium">No columns yet</p>
