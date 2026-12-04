@@ -22,7 +22,7 @@ export default async function AppsSettingsPage({
 			: null;
 
 	return (
-		<SettingsPage title="Apps">
+		<SettingsPage title="Apps and rhythm">
 			{asked && (
 				<p className="rounded-group bg-surface px-[var(--group-px)] py-3 text-sm">
 					{asked} is off. Turn it on below to open it.
