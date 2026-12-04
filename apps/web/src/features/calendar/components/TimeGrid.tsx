@@ -222,10 +222,18 @@ export function TimeGrid({
 												<Kanji app={p.entry.app} color={p.entry.color} className="text-[10px]" />
 												{p.entry.end ? `${p.entry.time}–${p.entry.end}` : p.entry.time}
 											</span>
-											<span className="line-clamp-2 font-semibold">{p.entry.title}</span>
+											{/* An hour holds the time and one line; from 1.5 h the title wraps and the note fits. */}
+											<span
+												className={cn(
+													"font-semibold",
+													p.end - p.start >= 90 ? "line-clamp-2" : "truncate",
+												)}
+											>
+												{p.entry.title}
+											</span>
 										</>
 									)}
-									{p.entry.note && cols === 1 && (
+									{p.entry.note && cols === 1 && p.end - p.start >= 90 && (
 										<span className="truncate text-muted-foreground">{p.entry.note}</span>
 									)}
 									{(() => {
