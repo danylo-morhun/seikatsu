@@ -1,9 +1,18 @@
 "use server";
 
-// The connected Google account, from Settings and the calendar: show or hide its calendars,
-// sync now, disconnect; change or delete an event in one of its calendars (online only).
+// The connected Google accounts, from Settings and the calendar: show or hide their calendars,
+// sync now, disconnect one; change or delete an event in one of their calendars (online only).
 
-import { and, db, eq, googleAccounts, googleCalendars, googleEvents } from "@seikatsu/db";
+import {
+	and,
+	asc,
+	db,
+	eq,
+	googleAccounts,
+	googleCalendars,
+	googleEvents,
+	googleMirror,
+} from "@seikatsu/db";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
@@ -18,11 +27,11 @@ import { getUserTimeZone } from "@/lib/timezone";
 
 type Result = { error: string } | { success: true };
 
-async function accountOf(workspaceId: string) {
+async function accountOf(workspaceId: string, id: string) {
 	const [account] = await db
 		.select()
 		.from(googleAccounts)
-		.where(eq(googleAccounts.workspaceId, workspaceId));
+		.where(and(eq(googleAccounts.id, id), eq(googleAccounts.workspaceId, workspaceId)));
 	return account ?? null;
 }
 
@@ -31,19 +40,23 @@ function refresh() {
 	revalidatePath("/");
 }
 
-/** Reads Google now (and notes the zone the user is in). */
+/** Reads every account's Google now (and notes the zone the user is in). */
 export async function syncNow(): Promise<Result> {
 	const ws = await requireWorkspace();
-	const account = await accountOf(ws.id);
-	if (!account) return { error: "No Google account connected" };
-	await db
+	const linked = await db
 		.update(googleAccounts)
 		.set({ timeZone: await getUserTimeZone() })
-		.where(eq(googleAccounts.workspaceId, ws.id));
+		.where(eq(googleAccounts.workspaceId, ws.id))
+		.returning({ id: googleAccounts.id });
+	if (linked.length === 0) return { error: "No Google account connected" };
 	await syncGoogle(ws.id);
-	const latest = await accountOf(ws.id);
+	const failed = await db
+		.select({ email: googleAccounts.email, error: googleAccounts.lastError })
+		.from(googleAccounts)
+		.where(eq(googleAccounts.workspaceId, ws.id));
 	refresh();
-	return latest?.lastError ? { error: latest.lastError } : { success: true };
+	const bad = failed.find((a) => a.error);
+	return bad ? { error: `${bad.email}: ${bad.error}` } : { success: true };
 }
 
 const shownSchema = z.object({ id: z.uuid(), shown: z.boolean() });
@@ -74,19 +87,44 @@ export async function setCalendarShown(input: z.input<typeof shownSchema>): Prom
 	return { success: true };
 }
 
-/** Lets the account go: Google's grant revoked, everything kept from it deleted. The
- * "seikatsu" calendar stays in Google with what's in it. */
-export async function disconnectGoogle(): Promise<Result> {
+const accountSchema = z.object({ id: z.uuid() });
+
+/**
+ * Lets one account go: Google's grant revoked, everything kept from it deleted. Its
+ * "seikatsu" calendar stays in Google with what's in it; when it held seikatsu's rows, the
+ * oldest account left takes them over (a "seikatsu" calendar is made there on the next sync).
+ */
+export async function disconnectGoogle(input: z.input<typeof accountSchema>): Promise<Result> {
 	const ws = await requireWorkspace();
-	const account = await accountOf(ws.id);
+	const parsed = accountSchema.safeParse(input);
+	if (!parsed.success) return { error: "Account not found" };
+	const account = await accountOf(ws.id, parsed.data.id);
 	if (!account) return { success: true };
 	try {
-		await stopChannels(ws.id, await tokenFor(account));
+		await stopChannels(account.id, await tokenFor(account));
 	} catch {
 		// The grant may be gone already.
 	}
 	await revoke(unseal(account.refreshToken));
-	await db.delete(googleAccounts).where(eq(googleAccounts.workspaceId, ws.id));
+	const heir = await db.transaction(async (tx) => {
+		await tx.delete(googleAccounts).where(eq(googleAccounts.id, account.id));
+		if (!account.mirror) return null;
+		await tx.delete(googleMirror).where(eq(googleMirror.workspaceId, ws.id));
+		const [next] = await tx
+			.select({ id: googleAccounts.id })
+			.from(googleAccounts)
+			.where(eq(googleAccounts.workspaceId, ws.id))
+			.orderBy(asc(googleAccounts.createdAt))
+			.limit(1);
+		if (next)
+			await tx.update(googleAccounts).set({ mirror: true }).where(eq(googleAccounts.id, next.id));
+		return next ?? null;
+	});
+	if (heir)
+		after(async () => {
+			await syncGoogle(ws.id);
+			await renewChannels(ws.id).catch(() => undefined);
+		});
 	refresh();
 	revalidateShell();
 	return { success: true };
@@ -105,12 +143,14 @@ const googleEventSchema = z.object({
 	note: z.string().max(8000).nullable(),
 });
 
+/** A calendar of the user's they can change, with the account it comes through. */
 async function writableCalendar(workspaceId: string, id: string) {
-	const [c] = await db
-		.select()
+	const [row] = await db
+		.select({ calendar: googleCalendars, account: googleAccounts })
 		.from(googleCalendars)
+		.innerJoin(googleAccounts, eq(googleAccounts.id, googleCalendars.accountId))
 		.where(and(eq(googleCalendars.id, id), eq(googleCalendars.workspaceId, workspaceId)));
-	return c?.writable ? c : null;
+	return row?.calendar.writable ? row : null;
 }
 
 const hourAfter = (t: string) => {
@@ -130,11 +170,9 @@ export async function saveGoogleEvent(input: z.input<typeof googleEventSchema>):
 	const parsed = googleEventSchema.safeParse(input);
 	if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Can't save that" };
 	const e = parsed.data;
-	const [calendar, account] = await Promise.all([
-		writableCalendar(ws.id, e.calendarId),
-		accountOf(ws.id),
-	]);
-	if (!calendar || !account) return { error: "That calendar can't be changed from here" };
+	const found = await writableCalendar(ws.id, e.calendarId);
+	if (!found) return { error: "That calendar can't be changed from here" };
+	const { calendar, account } = found;
 	const last = e.endDate && e.endDate > e.date ? e.endDate : e.date;
 	const tz = account.timeZone;
 	try {
@@ -173,11 +211,9 @@ export async function deleteGoogleEvent(input: z.input<typeof deleteSchema>): Pr
 	const ws = await requireWorkspace();
 	const parsed = deleteSchema.safeParse(input);
 	if (!parsed.success) return { error: "Event not found" };
-	const [calendar, account] = await Promise.all([
-		writableCalendar(ws.id, parsed.data.calendarId),
-		accountOf(ws.id),
-	]);
-	if (!calendar || !account) return { error: "That calendar can't be changed from here" };
+	const found = await writableCalendar(ws.id, parsed.data.calendarId);
+	if (!found) return { error: "That calendar can't be changed from here" };
+	const { calendar, account } = found;
 	try {
 		const api = calendarApi(await tokenFor(account));
 		await api.remove(calendar.googleId, parsed.data.googleId);
