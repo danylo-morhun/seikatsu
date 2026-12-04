@@ -1,5 +1,8 @@
 // Server-only: two-way sync with the user's Google Calendar.
 //
+// Several Google accounts can be connected; each one's shown calendars are pulled, and one of
+// them (`mirror`) holds seikatsu's own calendar.
+//
 // Pull: every shown calendar's events in a window around today land in google_events, on the
 // user's clock. Mirror: seikatsu's own rows (events, cards due, booked calls, the car, bills)
 // are written to a calendar of their own ("seikatsu") and remembered in google_mirror; an edit
@@ -10,6 +13,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
 	and,
+	asc,
 	db,
 	eq,
 	googleAccounts,
@@ -19,6 +23,7 @@ import {
 	gte,
 	inArray,
 	lte,
+	ne,
 	or,
 	workspaces,
 } from "@seikatsu/db";
@@ -95,22 +100,34 @@ export function syncGoogle(workspaceId: string, { pull = true }: { pull?: boolea
 	return state.done;
 }
 
+type Account = typeof googleAccounts.$inferSelect;
+
 async function syncOnce(workspaceId: string, pull: boolean) {
-	const [account] = await db
+	const accounts = await db
 		.select()
 		.from(googleAccounts)
-		.where(eq(googleAccounts.workspaceId, workspaceId));
-	if (!account) return;
+		.where(eq(googleAccounts.workspaceId, workspaceId))
+		.orderBy(asc(googleAccounts.createdAt));
+	// One account's trouble (a revoked grant) leaves the others syncing.
+	for (const account of accounts) {
+		// Without a pull only seikatsu's rows go out: that's the mirror account's job alone.
+		if (pull || account.mirror) await syncAccount(account, pull);
+	}
+}
+
+async function syncAccount(account: Account, pull: boolean) {
 	try {
 		const api = calendarApi(await tokenFor(account));
 		const ownId =
-			pull || !account.ownCalendarId ? await syncCalendars(api, account) : account.ownCalendarId;
-		if (pull) await pullShown(api, workspaceId, account.timeZone);
-		await mirror(api, workspaceId, ownId, account.timeZone);
+			pull || (account.mirror && !account.ownCalendarId)
+				? await syncCalendars(api, account)
+				: account.ownCalendarId;
+		if (pull) await pullShown(api, account);
+		if (account.mirror && ownId) await mirror(api, account.workspaceId, ownId, account.timeZone);
 		await db
 			.update(googleAccounts)
 			.set({ ...(pull ? { lastSyncedAt: new Date() } : {}), lastError: null })
-			.where(eq(googleAccounts.workspaceId, workspaceId));
+			.where(eq(googleAccounts.id, account.id));
 	} catch (e) {
 		// Google slow or down for a moment: noted on the account, the next run (15 min) retries.
 		const passing = e instanceof GoogleError && (e.status === 0 || e.status >= 500);
@@ -118,55 +135,51 @@ async function syncOnce(workspaceId: string, pull: boolean) {
 		await db
 			.update(googleAccounts)
 			.set({ lastError: e instanceof Error ? e.message.slice(0, 300) : "Sync failed" })
-			.where(eq(googleAccounts.workspaceId, workspaceId));
+			.where(eq(googleAccounts.id, account.id));
 	}
 }
 
-/** The account's calendars, kept in step; seikatsu's own made when it's missing. */
-async function syncCalendars(
-	api: CalendarApi,
-	account: typeof googleAccounts.$inferSelect,
-): Promise<string> {
+/**
+ * The account's calendars, kept in step; on the mirror account seikatsu's own is made when
+ * it's missing. Returns its id (null on the other accounts).
+ */
+async function syncCalendars(api: CalendarApi, account: Account): Promise<string | null> {
 	let list = await api.calendars();
-	let ownId = account.ownCalendarId;
-	// Not noted yet (a first sync cut short after Google made it): the user's own "seikatsu"
-	// calendar is ours, instead of making a second one.
-	if (!ownId || !list.some((c) => c.id === ownId)) {
-		const made = list.find((c) => c.summary === OWN_CALENDAR && c.accessRole === "owner");
-		if (made) {
-			ownId = made.id;
+	const ownId = account.mirror ? await ownCalendar(api, account, list) : null;
+	if (ownId && !list.some((c) => c.id === ownId)) list = await api.calendars();
+	// A calendar another account already brings (one shared with both) starts hidden here,
+	// so its events don't show twice.
+	const elsewhere = new Set(
+		(
 			await db
-				.update(googleAccounts)
-				.set({ ownCalendarId: ownId })
-				.where(eq(googleAccounts.workspaceId, account.workspaceId));
-		}
-	}
-	if (!ownId || !list.some((c) => c.id === ownId)) {
-		ownId = (await api.createCalendar(OWN_CALENDAR, account.timeZone)).id;
-		await db
-			.update(googleAccounts)
-			.set({ ownCalendarId: ownId })
-			.where(eq(googleAccounts.workspaceId, account.workspaceId));
-		// A new calendar: what was written to the old one is gone with it.
-		await db.delete(googleMirror).where(eq(googleMirror.workspaceId, account.workspaceId));
-		list = await api.calendars();
-	}
+				.select({ googleId: googleCalendars.googleId })
+				.from(googleCalendars)
+				.where(
+					and(
+						eq(googleCalendars.workspaceId, account.workspaceId),
+						ne(googleCalendars.accountId, account.id),
+					),
+				)
+		).map((c) => c.googleId),
+	);
 	for (const c of list) {
 		const own = c.id === ownId;
 		await db
 			.insert(googleCalendars)
 			.values({
+				accountId: account.id,
 				workspaceId: account.workspaceId,
 				googleId: c.id,
 				name: own ? OWN_CALENDAR : (c.summaryOverride ?? c.summary),
 				color: c.backgroundColor ?? null,
 				writable: c.accessRole === "owner" || c.accessRole === "writer",
 				own,
-				// Calendars hidden in Google start hidden here too.
-				shown: !own && !c.hidden,
+				// Calendars hidden in Google start hidden here too, and so does a "seikatsu"
+				// calendar that isn't the one written to now (it holds the same rows).
+				shown: !own && !c.hidden && !elsewhere.has(c.id) && c.summary !== OWN_CALENDAR,
 			})
 			.onConflictDoUpdate({
-				target: [googleCalendars.workspaceId, googleCalendars.googleId],
+				target: [googleCalendars.accountId, googleCalendars.googleId],
 				set: {
 					name: own ? OWN_CALENDAR : (c.summaryOverride ?? c.summary),
 					color: c.backgroundColor ?? null,
@@ -179,23 +192,55 @@ async function syncCalendars(
 	const rows = await db
 		.select({ id: googleCalendars.id, googleId: googleCalendars.googleId })
 		.from(googleCalendars)
-		.where(eq(googleCalendars.workspaceId, account.workspaceId));
+		.where(eq(googleCalendars.accountId, account.id));
 	const gone = rows.filter((r) => !ids.includes(r.googleId)).map((r) => r.id);
 	if (gone.length > 0) await db.delete(googleCalendars).where(inArray(googleCalendars.id, gone));
 	return ownId;
 }
 
+/** seikatsu's own calendar in the mirror account: found, taken up, or made. */
+async function ownCalendar(
+	api: CalendarApi,
+	account: Account,
+	list: Awaited<ReturnType<CalendarApi["calendars"]>>,
+): Promise<string> {
+	let ownId = account.ownCalendarId;
+	// Not noted yet (a first sync cut short after Google made it): the user's own "seikatsu"
+	// calendar is ours, instead of making a second one.
+	if (!ownId || !list.some((c) => c.id === ownId)) {
+		const made = list.find((c) => c.summary === OWN_CALENDAR && c.accessRole === "owner");
+		if (made) {
+			ownId = made.id;
+			await db
+				.update(googleAccounts)
+				.set({ ownCalendarId: ownId })
+				.where(eq(googleAccounts.id, account.id));
+		}
+	}
+	if (!ownId || !list.some((c) => c.id === ownId)) {
+		ownId = (await api.createCalendar(OWN_CALENDAR, account.timeZone)).id;
+		await db
+			.update(googleAccounts)
+			.set({ ownCalendarId: ownId })
+			.where(eq(googleAccounts.id, account.id));
+		// A new calendar: what was written to the old one is gone with it.
+		await db.delete(googleMirror).where(eq(googleMirror.workspaceId, account.workspaceId));
+	}
+	return ownId;
+}
+
 const instant = (day: string) => `${day}T00:00:00Z`;
 
-/** Every shown calendar's events in the window, replacing what was kept. */
-async function pullShown(api: CalendarApi, workspaceId: string, timeZone: string) {
+/** The account's shown calendars' events in the window, replacing what was kept. */
+async function pullShown(api: CalendarApi, account: Account) {
+	const { workspaceId, timeZone } = account;
 	const today = dayIn(timeZone);
 	const calendars = await db
 		.select()
 		.from(googleCalendars)
 		.where(
 			and(
-				eq(googleCalendars.workspaceId, workspaceId),
+				eq(googleCalendars.accountId, account.id),
 				eq(googleCalendars.shown, true),
 				eq(googleCalendars.own, false),
 			),
@@ -219,7 +264,7 @@ async function pullShown(api: CalendarApi, workspaceId: string, timeZone: string
 	const hidden = await db
 		.select({ id: googleCalendars.id })
 		.from(googleCalendars)
-		.where(and(eq(googleCalendars.workspaceId, workspaceId), eq(googleCalendars.shown, false)));
+		.where(and(eq(googleCalendars.accountId, account.id), eq(googleCalendars.shown, false)));
 	if (hidden.length > 0)
 		await db.delete(googleEvents).where(
 			inArray(

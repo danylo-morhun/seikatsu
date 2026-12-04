@@ -18,7 +18,7 @@ export function pushToGoogleSoon(workspaceId: string) {
 			const { inSync, syncGoogle } = await import("@/features/calendar/google/sync");
 			if (inSync()) return;
 			const [linked] = await db
-				.select({ id: googleAccounts.workspaceId })
+				.select({ id: googleAccounts.id })
 				.from(googleAccounts)
 				.where(eq(googleAccounts.workspaceId, workspaceId));
 			if (linked) await syncGoogle(workspaceId, { pull: false });
