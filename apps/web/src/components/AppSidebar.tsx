@@ -223,7 +223,7 @@ export function AppSidebar({ workspaceName, user }: Props) {
 								<DropdownMenuItem asChild>
 									<Link href="/settings">
 										<HugeiconsIcon icon={UserCircleIcon} className="h-4 w-4" />
-										Account settings
+										Settings
 									</Link>
 								</DropdownMenuItem>
 								{/* Phones have no keyboard to speak of. */}
