@@ -1,4 +1,4 @@
-// Reads for Settings → Account → Claude. Plain module; the page passes its own workspace.
+// Reads for Settings → Claude. Plain module; the page passes its own workspace.
 
 import { and, db, desc, eq, inArray, isNull, mcpCalls, mcpGrants } from "@seikatsu/db";
 
