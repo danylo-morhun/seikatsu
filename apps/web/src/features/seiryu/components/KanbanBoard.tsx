@@ -61,6 +61,7 @@ import { KanbanColumn, KanbanColumnOverlay } from "@/features/seiryu/components/
 import { NewCardDialog } from "@/features/seiryu/components/NewCardDialog";
 import { SelectionBar } from "@/features/seiryu/components/SelectionBar";
 import { SettingsArchive } from "@/features/seiryu/components/SettingsArchive";
+import { WhoTabs } from "@/features/seiryu/components/WhoTabs";
 import type { ArchivedCardRow } from "@/features/seiryu/lib/archive";
 import { PRIORITIES } from "@/features/seiryu/lib/constants";
 import { NEW_CARD_EVENT, OPEN_ARCHIVE_EVENT } from "@/features/seiryu/lib/events";
@@ -228,6 +229,12 @@ export function KanbanBoard({
 
 	const filteredCards = useMemo(() => applyFilters(cards, filters, today), [cards, filters, today]);
 	const laterCount = useMemo(() => cards.filter((c) => isLater(c, today)).length, [cards, today]);
+	// The tabs count under every other filter, so a tab says what it will show.
+	const whoCounts = useMemo(() => {
+		const rest = applyFilters(cards, { ...filters, assignee: "" }, today);
+		const mine = rest.filter((c) => c.assignee === "me").length;
+		return { "": rest.length, me: mine, claude: rest.length - mine };
+	}, [cards, filters, today]);
 
 	const cardsByColumn = useMemo(() => groupByColumn(filteredCards), [filteredCards]);
 	const totalsByColumn = useMemo(() => {
@@ -1099,7 +1106,14 @@ export function KanbanBoard({
 						</Button>
 					)}
 				</div>
-				<FilterChips filters={filters} labels={projectLabels} onChange={setFilters} />
+				<div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-2">
+					<WhoTabs
+						value={filters.assignee ?? ""}
+						counts={whoCounts}
+						onChange={(assignee) => setFilters({ ...filters, assignee })}
+					/>
+					<FilterChips filters={filters} labels={projectLabels} onChange={setFilters} />
+				</div>
 				<div className="basis-full">
 					<GroupStrip
 						groups={sortedGroups}
