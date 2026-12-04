@@ -199,7 +199,8 @@ export async function CalendarView({
 							<div className="max-lg:hidden">
 								<TimeGrid days={days} today={today} figures={figures} money={fmt} strip={false} />
 							</div>
-							<div className="min-w-0 space-y-6">
+							{/* As tall as the hours beside it on a desktop; a long day scrolls inside. */}
+							<div className="min-w-0 space-y-6 lg:max-h-[max(24rem,calc(100dvh-13rem))] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-color:var(--rule)_transparent] lg:[scrollbar-width:thin]">
 								{myDay?.plan?.plannedAt && myDay.picks.length > 0 ? (
 									<MyDay day={today} picks={myDay.picks} />
 								) : (
