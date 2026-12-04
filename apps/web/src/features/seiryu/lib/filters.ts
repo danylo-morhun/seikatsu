@@ -26,11 +26,6 @@ export type Filters = {
 
 export const NO_FILTERS: Filters = { priorities: [], labelIds: [], due: "", group: "" };
 
-export const ASSIGNEE_FILTERS: { value: Assignee; label: string }[] = [
-	{ value: "me", label: "Mine" },
-	{ value: "claude", label: "Claude's" },
-];
-
 /** Hidden until a day after `today`. */
 export const isLater = (card: { startOn: string | null }, today: string) =>
 	card.startOn !== null && card.startOn > today;
