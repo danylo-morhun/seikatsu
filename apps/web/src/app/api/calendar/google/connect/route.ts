@@ -5,7 +5,10 @@ import { consentUrl } from "@/features/calendar/google/api";
 
 const STATE_COOKIE = "gcal_state";
 
-/** Starts connecting a Google account's calendars: off to Google's consent, then back. */
+/**
+ * Starts connecting a Google account's calendars: off to Google's consent, then back.
+ * `?add` (another account) lets the user pick which Google account instead of suggesting theirs.
+ */
 export async function GET(req: NextRequest) {
 	const session = await auth();
 	if (!session?.user?.id) return NextResponse.redirect(new URL("/", req.url));
@@ -13,7 +16,9 @@ export async function GET(req: NextRequest) {
 	const state = randomBytes(24).toString("base64url");
 	let url: string;
 	try {
-		url = consentUrl(origin, state, session.user.email ?? undefined);
+		url = req.nextUrl.searchParams.has("add")
+			? consentUrl(origin, state, { pick: true })
+			: consentUrl(origin, state, { loginHint: session.user.email ?? undefined });
 	} catch {
 		return NextResponse.redirect(new URL("/settings/calendar?error=config", origin));
 	}

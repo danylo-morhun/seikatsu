@@ -71,7 +71,12 @@ function client() {
 /** Where the consent screen returns to. */
 export const redirectUri = (origin: string) => `${origin}/api/calendar/google/callback`;
 
-export function consentUrl(origin: string, state: string, loginHint?: string): string {
+/** Google's consent; `pick` asks which Google account first (adding another one). */
+export function consentUrl(
+	origin: string,
+	state: string,
+	{ loginHint, pick = false }: { loginHint?: string; pick?: boolean } = {},
+): string {
 	const params = new URLSearchParams({
 		client_id: client().id,
 		redirect_uri: redirectUri(origin),
@@ -79,7 +84,7 @@ export function consentUrl(origin: string, state: string, loginHint?: string): s
 		scope: SCOPES.join(" "),
 		access_type: "offline",
 		// Always ask: Google only sends a refresh token on a fresh consent.
-		prompt: "consent",
+		prompt: pick ? "select_account consent" : "consent",
 		include_granted_scopes: "true",
 		state,
 	});
@@ -146,7 +151,7 @@ export async function tokenFor(account: Account): Promise<string> {
 			accessToken: seal(tokens.access_token),
 			accessExpiresAt: new Date(Date.now() + tokens.expires_in * 1000),
 		})
-		.where(eq(googleAccounts.workspaceId, account.workspaceId));
+		.where(eq(googleAccounts.id, account.id));
 	return tokens.access_token;
 }
 

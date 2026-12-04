@@ -21,7 +21,7 @@ export async function followZone(zone: string): Promise<void> {
 		.update(googleAccounts)
 		.set({ timeZone: zone })
 		.where(and(eq(googleAccounts.workspaceId, ws.id), ne(googleAccounts.timeZone, zone)))
-		.returning({ workspaceId: googleAccounts.workspaceId });
+		.returning({ id: googleAccounts.id });
 	// Google's events were laid out on the old clock: read again on the new one.
 	if (moved.length > 0) after(() => syncGoogle(ws.id, { pull: true }));
 }
