@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { openCapture } from "@/features/capture/lib/key";
+import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
 import type { Assignee } from "@/features/seiryu/lib/assignee";
@@ -149,20 +150,43 @@ export function FocusView({
 
 	return (
 		<div className="flex-1 overflow-y-auto px-4 pt-5 pb-28 [scrollbar-width:thin] sm:px-8 md:pb-12">
-			<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
+				<nav
+					aria-label="Whose list"
+					className="flex items-center rounded-button border border-(--head-rule) p-0.5"
+				>
+					{(
+						[
+							["me", "Mine", "/seiryu"],
+							["claude", "Claude's", "/seiryu?assignee=claude"],
+						] as const
+					).map(([who, label, href]) => (
+						<Link
+							key={who}
+							href={href}
+							prefetch
+							aria-current={assignee === who ? "page" : undefined}
+							className={cn(
+								"inline-flex h-9 items-center gap-1.5 rounded-button px-2.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring md:h-7",
+								assignee === who
+									? "bg-surface-2 text-foreground"
+									: "text-muted-foreground hover:text-foreground",
+							)}
+						>
+							<AssigneeAvatar assignee={who} size="xs" />
+							{label}
+							{assignee !== who && others > 0 && (
+								<span className="font-figures tabular-nums text-muted-foreground">{others}</span>
+							)}
+						</Link>
+					))}
+				</nav>
+			</div>
 			<p className="mt-1 text-sm text-muted-foreground">
 				{byClaude
-					? "Cards Claude picks up and does. Off your day; set Who to Me to take one back."
-					: "Every project at once: what's late, due today, started and coming up this week."}{" "}
-				{(byClaude || others > 0) && (
-					<Link
-						href={byClaude ? "/seiryu" : "/seiryu?assignee=claude"}
-						prefetch
-						className="whitespace-nowrap text-foreground underline-offset-2 hover:underline"
-					>
-						{byClaude ? "Back to Focus" : `Claude's queue ${others}`}
-					</Link>
-				)}
+					? "Cards Claude picks up and does, at 08:00 and 14:00. Off your day; set Who to Me to take one back."
+					: "Every project at once: what's late, due today, started and coming up this week."}
 			</p>
 
 			{sections.length === 0 ? (
@@ -205,7 +229,13 @@ export function FocusView({
 							</h2>
 							<ol className="inset-group">
 								{section.cards.map((card) => (
-									<FocusRow key={card.id} card={card} today={today} onFinish={() => finish(card)} />
+									<FocusRow
+										key={card.id}
+										card={card}
+										today={today}
+										assignee={assignee}
+										onFinish={() => finish(card)}
+									/>
 								))}
 							</ol>
 						</section>
@@ -219,10 +249,12 @@ export function FocusView({
 function FocusRow({
 	card,
 	today,
+	assignee,
 	onFinish,
 }: {
 	card: FocusCard;
 	today: string;
+	assignee: Assignee;
 	onFinish: () => void;
 }) {
 	const stuck = card.started ? stuckDays(card.movedAt) : null;
@@ -313,6 +345,7 @@ function FocusRow({
 				</span>
 			</Link>
 			{card.priority && <PriorityBadge priority={card.priority} className="shrink-0" />}
+			<AssigneeAvatar assignee={assignee} />
 		</li>
 	);
 }
