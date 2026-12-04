@@ -62,7 +62,12 @@ export const PLACES: Place[] = [
 	{ href: "/week", name: "Week" },
 	{ href: "/goals", name: "Goals" },
 	{ href: "/settings", name: "Settings" },
+	{ href: "/settings/account", name: "Settings · Account" },
+	{ href: "/settings/appearance", name: "Settings · Appearance" },
+	{ href: "/settings/notifications", name: "Settings · Notifications" },
 	{ href: "/settings/apps", name: "Settings · Apps" },
+	{ href: "/settings/calendar", name: "Settings · Calendar" },
+	{ href: "/settings/claude", name: "Settings · Claude" },
 	...(
 		Object.entries(APPS_CONFIG) as [
 			keyof typeof APPS_CONFIG,

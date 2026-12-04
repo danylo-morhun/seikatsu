@@ -97,7 +97,7 @@ export function ConsentCard({
 					</Button>
 				</form>
 				<p className="text-muted-foreground text-center text-xs">
-					You can disconnect it any time in Settings → Account → Claude.
+					You can disconnect it any time in Settings → Claude.
 				</p>
 			</CardContent>
 		</Card>
