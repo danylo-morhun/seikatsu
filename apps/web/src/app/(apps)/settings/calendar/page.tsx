@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { SettingsPage, SettingsSection } from "@/components/SettingsSection";
-import { ConnectGoogle, GoogleAccount } from "@/features/calendar/components/GoogleSettings";
+import { SettingsPage } from "@/components/SettingsSection";
+import { ConnectGoogle, GoogleAccounts } from "@/features/calendar/components/GoogleSettings";
 import { readGoogleSettings } from "@/features/calendar/google/settings";
 import { getCurrentWorkspace } from "@/lib/session";
 
@@ -20,20 +20,16 @@ export default async function CalendarSettingsPage({
 }) {
 	const workspace = await getCurrentWorkspace();
 	if (!workspace) redirect("/");
-	const [{ error }, settings] = await Promise.all([searchParams, readGoogleSettings(workspace.id)]);
+	const [{ error }, accounts] = await Promise.all([searchParams, readGoogleSettings(workspace.id)]);
+	const message = error ? (ERRORS[error] ?? ERRORS.exchange) : undefined;
 
 	return (
 		<SettingsPage title="Calendar">
-			<SettingsSection
-				title="Google Calendar"
-				description="Both ways: Google's events on the home calendar, seikatsu's rows in Google."
-			>
-				{settings ? (
-					<GoogleAccount settings={settings} />
-				) : (
-					<ConnectGoogle error={error ? (ERRORS[error] ?? ERRORS.exchange) : undefined} />
-				)}
-			</SettingsSection>
+			{accounts.length > 0 ? (
+				<GoogleAccounts accounts={accounts} error={message} />
+			) : (
+				<ConnectGoogle error={message} />
+			)}
 		</SettingsPage>
 	);
 }
