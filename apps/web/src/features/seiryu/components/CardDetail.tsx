@@ -12,9 +12,9 @@ import {
 } from "@seikatsu/ui";
 import { useId, useState } from "react";
 import { QuietAdd } from "@/components/QuietAdd";
+import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { ChecklistSection } from "@/features/seiryu/components/ChecklistSection";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
-import { ClaudeSeal } from "@/features/seiryu/components/KanbanCard";
 import { LabelPicker } from "@/features/seiryu/components/LabelPicker";
 import { PickerInput } from "@/features/seiryu/components/PickerInput";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
@@ -174,9 +174,12 @@ export function CardDetail({
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="me">Me</SelectItem>
+								<SelectItem value="me">
+									<AssigneeAvatar assignee="me" size="xs" />
+									Me
+								</SelectItem>
 								<SelectItem value="claude">
-									<ClaudeSeal className="mr-1.5" />
+									<AssigneeAvatar assignee="claude" size="xs" />
 									Claude
 								</SelectItem>
 							</SelectContent>
