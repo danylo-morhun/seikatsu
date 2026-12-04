@@ -6,8 +6,8 @@ import {
 	Home01Icon,
 	KeyboardIcon,
 	Logout01Icon,
+	Settings02Icon,
 	Target02Icon,
-	UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -222,7 +222,7 @@ export function AppSidebar({ workspaceName, user }: Props) {
 								<DropdownMenuSeparator />
 								<DropdownMenuItem asChild>
 									<Link href="/settings">
-										<HugeiconsIcon icon={UserCircleIcon} className="h-4 w-4" />
+										<HugeiconsIcon icon={Settings02Icon} className="h-4 w-4" />
 										Settings
 									</Link>
 								</DropdownMenuItem>
