@@ -242,7 +242,7 @@ test("a repeating card, finished, comes back due a step later; Undo takes it bac
 	await page.goto(`/seiryu/${projectId}`);
 	await page.getByRole("button", { name: "Write tests" }).click();
 	const sheet = page.getByRole("dialog");
-	await sheet.getByLabel("Due date").fill("2026-11-06");
+	await sheet.getByLabel("Due date").fill("2030-11-06");
 	await sheet.getByLabel("Repeat").click();
 	await page.getByRole("option", { name: "Every month" }).click();
 	await expect
