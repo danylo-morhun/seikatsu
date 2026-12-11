@@ -4,7 +4,7 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
-import { GlassPane } from "../lib/glass-pane";
+import { GLASS_DIM, GLASS_MOTION, GlassPane } from "../lib/glass-pane";
 import { useLook } from "../lib/look";
 import { cn } from "../lib/utils";
 
@@ -20,7 +20,10 @@ const DialogOverlay = React.forwardRef<
 	<DialogPrimitive.Overlay
 		ref={ref}
 		className={cn(
-			"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50 duration-250 ease-out supports-backdrop-filter:backdrop-blur-[2px] data-[state=closed]:duration-150",
+			"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 duration-250 ease-out data-[state=closed]:duration-150",
+			useLook() === "glass"
+				? GLASS_DIM
+				: "bg-black/50 supports-backdrop-filter:backdrop-blur-[2px]",
 			className,
 		)}
 		{...props}
@@ -28,9 +31,13 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
-/** Where it sits and how it comes and goes, in both looks (phones: a sheet under the status bar). */
+/** Classic's way in and out. Liquid Glass: the kit's (`GLASS_MOTION`). */
+const CLASSIC_MOTION =
+	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.94] data-[state=open]:slide-in-from-bottom-2 data-[state=open]:blur-in-[6px] data-[state=closed]:blur-out-[2px] duration-250 ease-out data-[state=closed]:duration-150";
+
+/** Where it sits, in both looks (phones: a sheet under the status bar, sliding up). */
 const DIALOG_FRAME =
-	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.94] data-[state=open]:slide-in-from-bottom-2 data-[state=open]:blur-in-[6px] data-[state=closed]:blur-out-[2px] fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-overlay outline-none duration-250 ease-out data-[state=closed]:duration-150 max-sm:duration-450 max-sm:ease-drawer max-sm:data-[state=closed]:duration-250 max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:fade-in-100 max-sm:data-[state=closed]:fade-out-100 max-sm:data-[state=open]:blur-in-0 max-sm:data-[state=closed]:blur-out-0 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[calc(env(safe-area-inset-top)+var(--sheet-top-gap))] max-sm:left-0 max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-sheet max-sm:rounded-b-none";
+	"fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-overlay outline-none max-sm:duration-450 max-sm:data-[state=open]:duration-450 max-sm:data-[state=open]:ease-drawer max-sm:data-[state=closed]:ease-drawer max-sm:ease-drawer max-sm:data-[state=closed]:duration-250 max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:fade-in-100 max-sm:data-[state=closed]:fade-out-100 max-sm:data-[state=open]:blur-in-0 max-sm:data-[state=closed]:blur-out-0 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-[calc(env(safe-area-inset-top)+var(--sheet-top-gap))] max-sm:left-0 max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-sheet max-sm:rounded-b-none";
 
 /** The body's layout: a grid of sections, scrolling when taller than the frame. */
 const DIALOG_BODY =
@@ -54,8 +61,15 @@ const DialogContent = React.forwardRef<
 	const glass = useLook() === "glass";
 	const split = splitClasses(className);
 	const close = (
-		// Phones: close is a glass circle.
-		<DialogClose className="ring-offset-background focus:ring-ring absolute top-6 right-6 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none max-sm:glass max-sm:top-4 max-sm:right-4 max-sm:flex max-sm:size-9 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:opacity-100">
+		// Liquid Glass: a soft circle of the pane's ink (an iOS 26 sheet's close). Classic phones: a glass circle.
+		<DialogClose
+			className={cn(
+				"ring-offset-background focus:ring-ring absolute rounded-sm focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none",
+				glass
+					? "top-4 right-4 flex size-9 items-center justify-center rounded-full bg-current/10 transition-colors hover:bg-current/15"
+					: "top-6 right-6 opacity-70 transition-opacity hover:opacity-100 max-sm:glass max-sm:top-4 max-sm:right-4 max-sm:flex max-sm:size-9 max-sm:items-center max-sm:justify-center max-sm:rounded-full max-sm:opacity-100",
+			)}
+		>
 			<HugeiconsIcon icon={Cancel01Icon} className="size-4" />
 			<span className="sr-only">Close</span>
 		</DialogClose>
@@ -66,8 +80,14 @@ const DialogContent = React.forwardRef<
 			{glass ? (
 				// The kit's pane never scrolls (its glass would scroll away): the body does, inside it.
 				<DialogPrimitive.Content ref={ref} asChild {...props}>
-					<GlassPane className={cn(DIALOG_FRAME, "flex flex-col text-foreground", split.frame)}>
-						<div className={cn(DIALOG_BODY, "min-h-0 flex-1", split.body)}>{children}</div>
+					<GlassPane
+						modal
+						className={cn(GLASS_MOTION, DIALOG_FRAME, "flex flex-col text-foreground", split.frame)}
+					>
+						{/* Apple's pane: 22 px in from the edge. */}
+						<div className={cn(DIALOG_BODY, "min-h-0 flex-1 sm:p-[22px]", split.body)}>
+							{children}
+						</div>
 						{close}
 					</GlassPane>
 				</DialogPrimitive.Content>
@@ -75,6 +95,7 @@ const DialogContent = React.forwardRef<
 				<DialogPrimitive.Content
 					ref={ref}
 					className={cn(
+						CLASSIC_MOTION,
 						DIALOG_FRAME,
 						DIALOG_BODY,
 						"bg-background border shadow-lg max-sm:border-x-0 max-sm:border-b-0",

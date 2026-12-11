@@ -222,7 +222,8 @@
 	--design-radius-field: 0.75rem;
 	--design-radius-group: 1rem;
 	--design-radius-menu: 0.75rem;
-	--design-radius-overlay: 1.5rem;
+	/* Apple's alert and dialog corners (the kit measured 14 + 24 px). */
+	--design-radius-overlay: 2.375rem;
 	--design-radius-sheet: 1.75rem;
 	/* Inset grouped content: rounded groups on a lighter tone. */
 	--group-bg: var(--surface);
