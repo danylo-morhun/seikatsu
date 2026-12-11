@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { GlassPane } from "../lib/glass-pane";
 import { cn } from "../lib/utils";
 
 // The dropdown menu's twin, opened by right-click (or the menu key) at the pointer.
@@ -17,7 +18,7 @@ const ContextMenuSub = ContextMenuPrimitive.Sub;
 const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 
 const CONTENT =
-	"z-50 min-w-[8rem] overflow-hidden glass glass-thick rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-150 ease-out data-[state=closed]:duration-100";
+	"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-150 ease-out data-[state=closed]:duration-100";
 
 const ITEM =
 	"relative flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors focus:bg-foreground/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
@@ -40,17 +41,19 @@ ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName;
 const ContextMenuSubContent = React.forwardRef<
 	React.ComponentRef<typeof ContextMenuPrimitive.SubContent>,
 	React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
 	<ContextMenuPrimitive.Portal>
-		<ContextMenuPrimitive.SubContent
-			ref={ref}
-			className={cn(
-				CONTENT,
-				"shadow-lg origin-(--radix-context-menu-content-transform-origin)",
-				className,
-			)}
-			{...props}
-		/>
+		<ContextMenuPrimitive.SubContent ref={ref} asChild {...props}>
+			<GlassPane
+				className={cn(
+					CONTENT,
+					"shadow-lg origin-(--radix-context-menu-content-transform-origin)",
+					className,
+				)}
+			>
+				{children}
+			</GlassPane>
+		</ContextMenuPrimitive.SubContent>
 	</ContextMenuPrimitive.Portal>
 ));
 ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
@@ -58,17 +61,19 @@ ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 const ContextMenuContent = React.forwardRef<
 	React.ComponentRef<typeof ContextMenuPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
 	<ContextMenuPrimitive.Portal>
-		<ContextMenuPrimitive.Content
-			ref={ref}
-			className={cn(
-				CONTENT,
-				"shadow-md origin-(--radix-context-menu-content-transform-origin)",
-				className,
-			)}
-			{...props}
-		/>
+		<ContextMenuPrimitive.Content ref={ref} asChild {...props}>
+			<GlassPane
+				className={cn(
+					CONTENT,
+					"shadow-md origin-(--radix-context-menu-content-transform-origin)",
+					className,
+				)}
+			>
+				{children}
+			</GlassPane>
+		</ContextMenuPrimitive.Content>
 	</ContextMenuPrimitive.Portal>
 ));
 ContextMenuContent.displayName = ContextMenuPrimitive.Content.displayName;
