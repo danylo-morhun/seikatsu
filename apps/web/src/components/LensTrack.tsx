@@ -30,14 +30,18 @@ export function LensTrack({
 	);
 }
 
-/** The flat mark of the selected tab; its colour and corners are the lens's. */
+/**
+ * The flat mark of the selected tab; its colour and corners are the lens's. Opaque: the lens takes
+ * the colour without its alpha, so a see-through mark would land as a white lens. White on a light
+ * page, a warm grey on a dark one (the kit's GlassTabs: white / neutral-700, warmed to the theme).
+ */
 export function LensMark({ className }: { className?: string }) {
 	return (
 		<span
 			aria-hidden
 			data-glass-highlight=""
 			className={cn(
-				"pointer-events-none absolute inset-0 rounded-[inherit] bg-(--glass-lens) [[data-glass-moving]_&]:opacity-0",
+				"pointer-events-none absolute inset-0 rounded-[inherit] bg-white [[data-glass-moving]_&]:opacity-0 dark:bg-[#3b3633]",
 				className,
 			)}
 		/>
