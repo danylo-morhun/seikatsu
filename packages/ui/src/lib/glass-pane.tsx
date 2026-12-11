@@ -24,6 +24,27 @@ const PANE: GlassOptics = {
 	dark: { tintColor: "#000000", borderColor: "#ffffff", borderAlpha: 0.79 },
 };
 
+/**
+ * Apple's modal, as the kit's GlassDialogContent draws it. The page behind dims to 30% black and
+ * stays sharp (no blur: the pane's own frost is the only one).
+ */
+export const GLASS_DIM = "bg-black/30";
+/**
+ * Its way in and out: up from 92% on the kit's spring (omega 16, zeta 0.6, over 0.6 s), so it
+ * lands a little past its size and settles; out to 97% in 150 ms. Phones keep their sheet slide.
+ */
+export const GLASS_MOTION =
+	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-[0.92] data-[state=closed]:zoom-out-[0.97] data-[state=open]:duration-600 data-[state=open]:ease-[linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] data-[state=closed]:duration-150 data-[state=closed]:ease-out motion-reduce:data-[state=open]:zoom-in-100";
+/** The shadow under a modal pane (the kit's): deeper than a card's, so it stands off the page. */
+function PaneShadow() {
+	return (
+		<span
+			aria-hidden
+			className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)] dark:shadow-[0_28px_70px_rgb(0_0_0/0.5)]"
+		/>
+	);
+}
+
 const InPane = createContext(false);
 
 /**
@@ -44,7 +65,14 @@ export function useInPane() {
  * The pane must not scroll (the glass would scroll away with it): put a long body in a child
  * with `overflow-y-auto` (see `PaneScroll`).
  */
-export function GlassPane({ className, children, ...props }: ComponentProps<"div">) {
+export function GlassPane({
+	className,
+	children,
+	modal = false,
+	...props
+}: ComponentProps<"div"> & {
+	/** A dialog's pane: the kit's deep shadow under it. */ modal?: boolean;
+}) {
 	if (useLook() !== "glass") {
 		return (
 			<div className={`glass glass-thick ${className ?? ""}`} {...props}>
@@ -61,6 +89,7 @@ export function GlassPane({ className, children, ...props }: ComponentProps<"div
 			className={className}
 			{...props}
 		>
+			{modal && <PaneShadow />}
 			<InPane.Provider value={true}>{children}</InPane.Provider>
 		</GlassCard>
 	);

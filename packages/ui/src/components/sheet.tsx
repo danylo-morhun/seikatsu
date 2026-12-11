@@ -4,7 +4,8 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import type * as React from "react";
-import { GlassPane } from "../lib/glass-pane";
+import { GLASS_DIM, GlassPane } from "../lib/glass-pane";
+import { useLook } from "../lib/look";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 
@@ -32,7 +33,8 @@ function SheetOverlay({
 		<SheetPrimitive.Overlay
 			data-slot="sheet-overlay"
 			className={cn(
-				"fixed inset-0 z-50 bg-black/80 duration-300 ease-drawer data-closed:duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+				"fixed inset-0 z-50 duration-300 ease-drawer data-closed:duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+				useLook() === "glass" ? GLASS_DIM : "bg-black/80 supports-backdrop-filter:backdrop-blur-xs",
 				className,
 			)}
 			{...props}
@@ -55,6 +57,7 @@ function SheetContent({
 			<SheetOverlay />
 			<SheetPrimitive.Content data-slot="sheet-content" data-side={side} asChild {...props}>
 				<GlassPane
+					modal
 					data-slot="sheet-content"
 					data-side={side}
 					className={cn(
