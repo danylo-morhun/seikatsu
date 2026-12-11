@@ -75,7 +75,8 @@
 			"!**/e2e/.auth",
 			"!**/.local",
 			"!**/*.md",
-			"!**/shadcn.css"
+			"!**/shadcn.css",
+			"!packages/ui/src/liquid-glass"
 		]
 	},
 	"vcs": {
