@@ -3,11 +3,10 @@
 import {
 	ArrowUpDownIcon,
 	Calendar03Icon,
-	Home01Icon,
+	DashboardSquare01Icon,
 	KeyboardIcon,
 	Logout01Icon,
 	Settings02Icon,
-	Target02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -32,12 +31,12 @@ import {
 	SidebarMenuItem,
 } from "@seikatsu/ui";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useDesign } from "@/components/DesignProvider";
 import { useModules } from "@/components/ModulesProvider";
 import { signOutAction } from "@/features/auth/actions/auth";
 import { APPS_CONFIG } from "@/lib/app-themes";
-import { type AppHref, pathIsOn } from "@/lib/modules";
+import type { AppHref } from "@/lib/modules";
 
 const isAppHref = (m: string): m is AppHref => m in APPS_CONFIG;
 
@@ -56,37 +55,35 @@ interface Props {
 }
 
 /**
- * The shell's places, in the order of the phone's bar. `href` names the module (Week can be
- * off); `to` is where the link goes — Week is the home calendar's week view; `match` gets the
- * path and the home's `v`.
+ * The shell's own places, in the order of the phone's bar: the calendar (the home), every app's
+ * widgets, settings. Each app is reached from Apps (and the sidebar); none has a place here.
  */
 export const SHELL = [
 	{
-		href: "/",
 		to: "/",
-		label: "Home",
-		icon: Home01Icon,
-		match: (p: string, v: string | null) => p === "/" && v !== "week",
-	},
-	{
-		href: "/week",
-		to: "/?v=week",
-		label: "Week",
+		label: "Calendar",
 		icon: Calendar03Icon,
-		match: (p: string, v: string | null) => p.startsWith("/week") || (p === "/" && v === "week"),
+		match: (p: string) => p === "/",
 	},
 	{
-		href: "/goals",
-		to: "/goals",
-		label: "Goals",
-		icon: Target02Icon,
-		match: (p: string) => p === "/goals",
+		to: "/apps",
+		label: "Apps",
+		icon: DashboardSquare01Icon,
+		match: (p: string) => p === "/apps",
+	},
+	{
+		to: "/settings",
+		label: "Settings",
+		icon: Settings02Icon,
+		match: (p: string) => p === "/settings" || p.startsWith("/settings/"),
 	},
 ] as const;
 
+/** The sidebar keeps Settings in its user menu, at the foot. */
+const SIDEBAR_PLACES = SHELL.filter((s) => s.to !== "/settings");
+
 export function AppSidebar({ workspaceName, user }: Props) {
 	const pathname = usePathname();
-	const view = useSearchParams().get("v");
 	const { design } = useDesign();
 	const on = useModules();
 
@@ -96,7 +93,7 @@ export function AppSidebar({ workspaceName, user }: Props) {
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						{/* The mark opens Today, the home: every app's state on one page. */}
+						{/* The mark opens the home: the calendar. */}
 						<SidebarMenuButton
 							asChild
 							size="lg"
@@ -123,13 +120,13 @@ export function AppSidebar({ workspaceName, user }: Props) {
 			<SidebarContent>
 				<SidebarGroup>
 					<SidebarGroupContent>
-						{/* The shell's own places: Home (the dashboard), and Week and Goals when they're on. */}
+						{/* The shell's own places: the calendar and the apps' widgets. */}
 						<SidebarMenu>
-							{SHELL.filter((s) => pathIsOn(s.href, on)).map(({ href, to, label, icon, match }) => (
-								<SidebarMenuItem key={href}>
+							{SIDEBAR_PLACES.map(({ to, label, icon, match }) => (
+								<SidebarMenuItem key={to}>
 									<SidebarMenuButton
 										asChild
-										isActive={match(pathname, view)}
+										isActive={match(pathname)}
 										tooltip={label}
 										className="h-10 gap-2.5 data-active:bg-sidebar-accent data-active:font-semibold"
 									>

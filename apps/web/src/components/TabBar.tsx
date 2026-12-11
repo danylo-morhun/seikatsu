@@ -27,8 +27,10 @@ interface Props {
 	/** Index of the lit tab; -1 lights nothing. */
 	active: number;
 	/** The app's capture (a `TabBarAction`). Classic puts it in the middle of the bar; Liquid
-	 * Glass keeps the bar to tabs and captures from the header instead. */
+	 * Glass keeps the bar to tabs and captures from the header instead, unless `besideBar`. */
 	action?: ReactNode;
+	/** Liquid Glass: the action floats beside the bar on its own (iOS 26's detached button). */
+	besideBar?: boolean;
 }
 
 /** Phones: the app's bottom navigation, in the current look. */
@@ -40,7 +42,7 @@ export function TabBar(props: Props) {
  * iOS-style liquid glass tab bar: a floating glass capsule of tabs with a lens that slides to
  * the lit one.
  */
-function GlassBar({ label, items, active }: Props) {
+function GlassBar({ label, items, active, action, besideBar }: Props) {
 	return (
 		<nav aria-label={label} className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
 			{/* Scroll edge: content softens under the bar instead of colliding with it. */}
@@ -76,6 +78,9 @@ function GlassBar({ label, items, active }: Props) {
 						</Tab>
 					))}
 				</div>
+				{besideBar && action && (
+					<div className="pointer-events-auto ml-3 flex shrink-0 items-center">{action}</div>
+				)}
 			</div>
 		</nav>
 	);
