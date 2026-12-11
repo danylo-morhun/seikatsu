@@ -163,9 +163,6 @@ export async function CalendarView({
 									{VIEW_KEYS[v].name}
 								</PageTab>
 							))}
-							<PageTab href={hrefOf("widgets")} current={false}>
-								Widgets
-							</PageTab>
 						</PageTabs>
 					</div>
 				</header>

@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { openCapture } from "@/features/capture/lib/key";
 import { type AppHref, LineAction } from "@/features/home/components/Line";
-import { greeting } from "@/features/home/lib/format";
 import type { BookToday, HabitToday } from "@/features/home/lib/today";
 import { CheckButton } from "@/features/keizoku/components/HabitRow";
 import { tickDay } from "@/features/keizoku/lib/offline";
@@ -27,13 +26,6 @@ const loadProgress = () =>
 	import("@/features/tsundoku/components/ProgressDialog").then((m) => m.ProgressDialog);
 const ReadingDialog = dynamic(loadReading, { ssr: false });
 const ProgressDialog = dynamic(loadProgress, { ssr: false });
-
-/** "Good morning, Ann. " — by the reader's clock, which the server doesn't know. */
-export function Greeting({ firstName }: { firstName: string | null }) {
-	const [hour, setHour] = useState<number | null>(null);
-	useEffect(() => setHour(new Date().getHours()), []);
-	return hour != null && firstName ? `${greeting(hour)}, ${firstName}. ` : null;
-}
 
 /** 1–7 open the apps in sidebar order (set-aside ones skipped). P and M belong to the evening;
  * N captures, as on every app's own page it makes that app's new thing. */

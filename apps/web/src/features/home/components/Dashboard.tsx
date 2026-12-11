@@ -61,8 +61,8 @@ export function Dashboard({
 }: {
 	/** The page's title, with Edit beside it. */
 	header: ReactNode;
-	/** Between the title and the grid (the capture line). */
-	children: ReactNode;
+	/** Between the title and the grid, if anything. */
+	children?: ReactNode;
 	slots: Slot[];
 	/** Each visible widget, rendered on the server at its saved size. */
 	widgets: Partial<Record<WidgetId, ReactNode>>;
@@ -141,7 +141,7 @@ export function Dashboard({
 					Drag to reorder, pick a size, hide what you don't need.
 				</p>
 			) : (
-				<div className="animate-rise [--i:1]">{children}</div>
+				children && <div className="animate-rise [--i:1]">{children}</div>
 			)}
 			<section aria-label="Dashboard" className="animate-rise space-y-3 [--i:2]">
 				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

@@ -7,14 +7,9 @@ import type { WeekData } from "@/features/week/lib/week";
 
 export const CALENDAR_VIEWS = ["month", "week", "day", "list"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
-/** What the home shows: one of the calendar's views, or the dashboard of widgets. */
-export type HomeView = CalendarView | "widgets";
-
-/** The home view last used on this device. */
+/** The calendar view last used on this device. */
 export const HOME_COOKIE = "home";
-export const DEFAULT_HOME: HomeView = "week";
-/** The calendar view last used here: where C goes back to from the widgets. */
-export const CALENDAR_COOKIE = "cal";
+export const DEFAULT_HOME: CalendarView = "week";
 
 /** The view key on the home (M, W, D, L) and its name. */
 export const VIEW_KEYS: Record<CalendarView, { key: string; name: string }> = {
@@ -27,21 +22,14 @@ export const VIEW_KEYS: Record<CalendarView, { key: string; name: string }> = {
 /** How many days the list view runs from its first day. */
 export const LIST_DAYS = 14;
 
-const isView = (v: string | undefined): v is HomeView =>
-	v === "widgets" || (CALENDAR_VIEWS as readonly string[]).includes(v ?? "");
+export const isView = (v: string | undefined): v is CalendarView =>
+	(CALENDAR_VIEWS as readonly string[]).includes(v ?? "");
 
 /** The URL's view wins, then the one last used here, then the week. */
-export function homeViewOf(param?: string, cookie?: string): HomeView {
+export function homeViewOf(param?: string, cookie?: string): CalendarView {
 	if (isView(param)) return param;
 	if (isView(cookie)) return cookie;
 	return DEFAULT_HOME;
-}
-
-/** The calendar view to go back to: the one last used, else the week. */
-export function calendarViewOf(cookie?: string): CalendarView {
-	return (CALENDAR_VIEWS as readonly string[]).includes(cookie ?? "")
-		? (cookie as CalendarView)
-		: "week";
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -103,15 +91,15 @@ export const showsToday = (view: CalendarView, anchor: string, today: string) =>
 	(view !== "month" || anchor.slice(0, 7) === today.slice(0, 7));
 
 /** The home's link to a view on a day; today's is left out of the URL. */
-export function hrefOf(view: HomeView, anchor?: string, today?: string): string {
+export function hrefOf(view: CalendarView, anchor?: string, today?: string): string {
 	const params = new URLSearchParams({ v: view });
-	if (view !== "widgets" && anchor && anchor !== today) params.set("d", anchor);
+	if (anchor && anchor !== today) params.set("d", anchor);
 	return `/?${params}`;
 }
 
-/** The home keys' targets from `anchor`: M W D L each view on that day, C the widgets. */
+/** The calendar keys' targets from `anchor`: M W D L each view on that day, C the apps. */
 export function viewKeyHrefs(anchor: string, today: string): Record<string, string> {
-	const out: Record<string, string> = { c: hrefOf("widgets") };
+	const out: Record<string, string> = { c: "/apps" };
 	for (const v of CALENDAR_VIEWS) out[VIEW_KEYS[v].key] = hrefOf(v, anchor, today);
 	return out;
 }

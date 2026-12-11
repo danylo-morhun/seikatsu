@@ -5,8 +5,8 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CarLine, Habits, ReadingLine } from "@/features/home/components/AppsView";
 import { LineSkeleton, Seal } from "@/features/home/components/Line";
-import { CarLine, Habits, ReadingLine } from "@/features/home/components/TodayView";
 import { plural } from "@/features/home/lib/format";
 
 export function EveningLog({ today, payments }: { today: string; payments: number }) {
