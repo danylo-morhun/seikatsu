@@ -23,12 +23,12 @@ export function widgetsOn(on: readonly ModuleHref[]): WidgetId[] {
 
 /**
  * The first look: the first two apps as medium tiles with their rows, the rest small. To do
- * repeats what the app tiles already show, so it starts hidden unless Day plans around it.
+ * repeats what the app tiles already show, so it starts hidden.
  */
 export function defaultSlots(on: readonly ModuleHref[]): Slot[] {
 	const apps = widgetsOn(on).filter((id) => id !== "today");
 	const slots: Slot[] = apps.map((id, i) => ({ id, size: i < 2 ? "m" : "s", hidden: false }));
-	return [...slots, { id: "today", size: "l", hidden: !on.includes("/day") }];
+	return [...slots, { id: "today", size: "l", hidden: true }];
 }
 
 /** The saved layout made safe: unknown, repeated and switched-off widgets dropped; the missing

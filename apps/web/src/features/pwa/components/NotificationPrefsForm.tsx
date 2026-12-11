@@ -27,15 +27,6 @@ interface Row {
 // One row per notifier the cron actually runs (app/api/cron/notify/route.ts).
 const ROWS: Row[] = [
 	{
-		key: "eveningClose",
-		module: "/day",
-		app: "生 Today",
-		label: "Evening: close the day",
-		detail:
-			"What's left of the day's picks, habits still open, payments to add. Today turns to the close from this time.",
-		time: "eveningTime",
-	},
-	{
 		key: "keizokuEnabled",
 		module: "/keizoku",
 		app: "継 Keizoku",
@@ -84,13 +75,6 @@ const ROWS: Row[] = [
 		app: "黒 Kuroji",
 		label: "Budget alerts",
 		detail: "When a category passes 80% and 100% of its monthly budget. Daytime only.",
-	},
-	{
-		key: "weekRecap",
-		module: "/week",
-		app: "週 Week",
-		label: "Week in one line",
-		detail: "Sunday at 18:00: what the week held across the apps, spending included.",
 	},
 ];
 

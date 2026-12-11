@@ -2,35 +2,28 @@
 
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button, Checkbox, cn, Input, Label } from "@seikatsu/ui";
+import { Button, cn, Input, Label } from "@seikatsu/ui";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { Spinner } from "@/components/Spinner";
-import { Steps, StepTitle } from "@/features/day/components/Steps";
 import { CURRENCIES, type Currency } from "@/features/kuroji/lib/constants";
 import { completeWelcome } from "@/features/welcome/actions/welcome";
-import { detailsFor, offFor } from "@/features/welcome/lib/welcome";
+import { Steps, StepTitle } from "@/features/welcome/components/Steps";
+import { detailsFor } from "@/features/welcome/lib/welcome";
 import { APPS_CONFIG } from "@/lib/app-themes";
 import { pageKey } from "@/lib/capture-shortcut";
-import {
-	APP_HREFS,
-	type AppHref,
-	FEATURE_HREFS,
-	FEATURES,
-	type FeatureHref,
-	modulesOn,
-} from "@/lib/modules";
+import { APP_HREFS, type AppHref } from "@/lib/modules";
 
-type Step = "apps" | "rhythm" | "details";
+type Step = "apps" | "details";
 
 const toggled = <T,>(list: T[], item: T) =>
 	list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
 
 /**
- * The first run: the apps to keep, how to plan across them, then the few details those apps
- * need (the main currency, a first board). The rest is switched off and stays out of the way;
+ * The first run: the apps to keep, then the few details those apps need (the main currency, a
+ * first board). The rest is switched off and stays out of the way;
  * Settings → Apps brings any of it back.
  */
 export function WelcomeFlow({
@@ -44,7 +37,7 @@ export function WelcomeFlow({
 	firstName: string | null;
 	/** Setting up again from Settings: the current choice, and back to Settings after. */
 	again: boolean;
-	start: { apps: AppHref[]; features: FeatureHref[] };
+	start: { apps: AppHref[] };
 	currency: string;
 	canSetCurrency: boolean;
 	noBoards: boolean;
@@ -53,7 +46,6 @@ export function WelcomeFlow({
 	const id = useId();
 	const [step, setStep] = useState<Step>("apps");
 	const [apps, setApps] = useState<AppHref[]>(start.apps);
-	const [features, setFeatures] = useState<FeatureHref[]>(start.features);
 	const [currency, setCurrency] = useState<Currency>(
 		(CURRENCIES as readonly string[]).includes(savedCurrency) ? (savedCurrency as Currency) : "EUR",
 	);
@@ -62,11 +54,9 @@ export function WelcomeFlow({
 
 	const details = detailsFor(apps, canSetCurrency, noBoards);
 	const hasDetails = details.currency || details.board;
-	const steps: Step[] = hasDetails ? ["apps", "rhythm", "details"] : ["apps", "rhythm"];
+	const steps: Step[] = hasDetails ? ["apps", "details"] : ["apps"];
 	const index = steps.indexOf(step);
 	const last = index === steps.length - 1;
-	// What the chosen features still lack: Week plan without Week.
-	const on = modulesOn(offFor(apps, features));
 
 	function next() {
 		if (step === "apps" && apps.length === 0) {
@@ -85,7 +75,6 @@ export function WelcomeFlow({
 		startSaving(async () => {
 			const result = await completeWelcome({
 				apps,
-				features: features.filter((f) => on.includes(f)),
 				currency: details.currency ? currency : null,
 				board: details.board && board.trim() ? board.trim() : null,
 			}).catch(() => ({ error: "Couldn't save. Check your connection." }));
@@ -113,9 +102,6 @@ export function WelcomeFlow({
 				if (step === "apps" && APP_HREFS[n]) {
 					e.preventDefault();
 					setApps((prev) => toggled(prev, APP_HREFS[n] as AppHref));
-				} else if (step === "rhythm" && FEATURE_HREFS[n]) {
-					e.preventDefault();
-					setFeatures((prev) => toggled(prev, FEATURE_HREFS[n] as FeatureHref));
 				}
 			}
 		}
@@ -185,46 +171,6 @@ export function WelcomeFlow({
 											{picked && <HugeiconsIcon icon={Tick02Icon} className="size-3.5" />}
 										</span>
 									</button>
-								</li>
-							);
-						})}
-					</ul>
-				</>
-			)}
-
-			{step === "rhythm" && (
-				<>
-					<StepTitle
-						title="How do you plan?"
-						subtitle="Today always lists what's due across your apps, and Capture (⌘K) puts one line into any of them. These add a rhythm on top; skip them for a quieter start."
-					/>
-					<ul aria-label="Rhythm" className="inset-group">
-						{FEATURE_HREFS.map((href) => {
-							const feature: { name: string; kanji: string; pitch: string; needs?: string } =
-								FEATURES[href];
-							const blocked =
-								feature.needs !== undefined && !features.includes(feature.needs as FeatureHref);
-							return (
-								<li
-									key={href}
-									className={cn("flex items-start gap-3 py-3", feature.needs && "pl-6")}
-								>
-									<Checkbox
-										id={`${id}-${href}`}
-										checked={features.includes(href) && !blocked}
-										disabled={blocked}
-										onCheckedChange={() => setFeatures((prev) => toggled(prev, href))}
-										className="mt-0.5"
-									/>
-									<div className={cn("min-w-0 flex-1", blocked && "opacity-60")}>
-										<Label htmlFor={`${id}-${href}`} className="text-sm font-normal">
-											<span aria-hidden className="mr-1.5 text-muted-foreground">
-												{feature.kanji}
-											</span>
-											{feature.name}
-										</Label>
-										<p className="mt-0.5 text-sm text-muted-foreground">{feature.pitch}</p>
-									</div>
 								</li>
 							);
 						})}

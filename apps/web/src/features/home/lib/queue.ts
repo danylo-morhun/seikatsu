@@ -2,19 +2,18 @@
 // thing to do about it. Pure — the home loads each app's summary (./today) and hands them in.
 
 import type { EventToday } from "@/features/calendar/lib/agenda";
-import { type GoalPace, goalAttention } from "@/features/goals/lib/progress";
 import type { CardToday, CarToday, WantsToday } from "@/features/home/lib/today";
 import type { FundDue, MoneyAgenda } from "@/features/kuroji/lib/agenda";
 import type { JobsAgenda } from "@/features/kyuu/lib/agenda";
 import type { APPS_CONFIG } from "@/lib/app-themes";
 
 type AppHref = keyof typeof APPS_CONFIG;
-/** Where a row belongs: an app, Goals (the shell's own), or an event (own or Google's). */
-export type QueueSource = AppHref | "/goals" | "/calendar" | "/google";
+/** Where a row belongs: an app, or an event (own or Google's). */
+export type QueueSource = AppHref | "/calendar" | "/google";
 
-/** Whether a row is an app's own (not a goal's or an event's). */
+/** Whether a row is an app's own (not an event's). */
 export const isAppRow = <T extends { app: QueueSource }>(q: T): q is T & { app: AppHref } =>
-	q.app !== "/goals" && q.app !== "/calendar" && q.app !== "/google";
+	q.app !== "/calendar" && q.app !== "/google";
 
 export type QueueTone = "overdue" | "due" | "info";
 
@@ -56,8 +55,6 @@ export type QueueData = {
 	cards: CardToday[] | null;
 	jobs: JobsAgenda | null;
 	car: CarToday | null;
-	/** Absent where goals aren't read (older callers, tests). */
-	goals?: GoalPace[] | null;
 	/** Today's events, own and Google's. Absent where they aren't read. */
 	events?: EventToday[] | null;
 	/** Rows put off with "Later": each stays off the list until its day. */
@@ -238,32 +235,6 @@ function carItems(car: CarToday): QueueItem[] {
 	}));
 }
 
-const GOAL_NOTE = {
-	soon: "Its day is close",
-	behind: "Behind its pace",
-	over: "Its day has passed",
-};
-
-/** Goals that ask for attention; never "overdue", so Week doesn't carry them as late work. */
-function goalItems(goals: GoalPace[], today: string): QueueItem[] {
-	return goals.flatMap((goal) => {
-		const why = goalAttention(goal, today);
-		if (!why) return [];
-		const done = goal.ratio != null ? ` · ${Math.round(goal.ratio * 100)}%` : "";
-		return [
-			{
-				key: `goals:${goal.id}`,
-				app: "/goals" as const,
-				title: goal.name,
-				note: `${GOAL_NOTE[why]}${done}`,
-				href: "/goals",
-				tone: why === "soon" ? ("info" as const) : ("due" as const),
-				act: { kind: "open" as const },
-			},
-		];
-	});
-}
-
 /** Today's events: what's set for the day, never late, so they head nothing but the hours. */
 function eventItems(events: EventToday[], today: string): QueueItem[] {
 	return events.map((e) => ({
@@ -296,7 +267,6 @@ export function buildQueue(
 		...(data.money ? moneyItems(data.money, fmt) : []),
 		...(data.wants ? wantItems(data.wants) : []),
 		...(data.jobs ? jobItems(data.jobs, today) : []),
-		...(data.goals ? goalItems(data.goals, today) : []),
 		...(data.events ? eventItems(data.events, today) : []),
 	];
 	const later = new Set((data.snoozed ?? []).filter((s) => s.until > today).map((s) => s.key));

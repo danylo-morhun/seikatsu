@@ -8,22 +8,6 @@ import { logService } from "@/features/aisha/actions/services";
 import { documentFormSchema, serviceFormSchema } from "@/features/aisha/lib/aisha-schemas";
 import { deleteEvent, saveEvent, saveEventSet } from "@/features/calendar/actions/events";
 import { deleteEventSchema, eventSchema, eventSetSchema } from "@/features/calendar/lib/schemas";
-import {
-	closeDay,
-	dropPick,
-	savePlan,
-	snoozeRow,
-	tickPick,
-	unsnoozeRow,
-} from "@/features/day/actions/day";
-import {
-	closeSchema,
-	dropSchema,
-	planSchema,
-	snoozeSchema,
-	tickSchema,
-	unsnoozeSchema,
-} from "@/features/day/lib/schemas";
 import { buyItem, createItem, moveItem, reorderPlan } from "@/features/hoshii/actions/items";
 import {
 	buySchema,
@@ -48,6 +32,8 @@ import {
 	setStatus,
 } from "@/features/kyuu/actions/progress";
 import { EVENT_KINDS, STATUSES } from "@/features/kyuu/lib/stages";
+import { snoozeRow, unsnoozeRow } from "@/features/later/actions/later";
+import { snoozeSchema, unsnoozeSchema } from "@/features/later/lib/schemas";
 import type { OfflineOps, OpName, OpResult } from "@/features/pwa/lib/ops";
 import {
 	archiveCard,
@@ -75,8 +61,6 @@ import {
 import { setProgress, updateRating, updateStatus } from "@/features/tsundoku/actions/books";
 import { logSession } from "@/features/tsundoku/actions/sessions";
 import { bookStatusSchema } from "@/features/tsundoku/lib/tsundoku-schemas";
-import { saveWeek, tickFocus } from "@/features/week/actions/plan";
-import { weekSaveSchema, weekTickSchema } from "@/features/week/lib/plan-schemas";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -94,12 +78,6 @@ export const REGISTRY: { [N in OpName]: Entry<N> } = {
 	"calendar.saveEventSet": { schema: eventSetSchema, run: saveEventSet },
 	"day.snooze": { schema: snoozeSchema, run: snoozeRow },
 	"day.unsnooze": { schema: unsnoozeSchema, run: unsnoozeRow },
-	"day.savePlan": { schema: planSchema, run: savePlan },
-	"day.tick": { schema: tickSchema, run: tickPick },
-	"day.drop": { schema: dropSchema, run: dropPick },
-	"day.close": { schema: closeSchema, run: closeDay },
-	"week.save": { schema: weekSaveSchema, run: saveWeek },
-	"week.tick": { schema: weekTickSchema, run: tickFocus },
 	"keizoku.checkDay": {
 		schema: z.object({ habitId: z.uuid(), date: day }),
 		run: ({ habitId, date }) => checkDay(habitId, date),

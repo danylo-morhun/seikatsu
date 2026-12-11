@@ -1,6 +1,5 @@
 import { aishaTools } from "./aisha";
 import { calendarTools } from "./calendar";
-import { dayTools, weekTools } from "./day";
 import { hoshiiTools } from "./hoshii";
 import { keizokuTools } from "./keizoku";
 import { kurojiTools } from "./kuroji";
@@ -14,8 +13,6 @@ import type { ToolDef } from "./types";
 export const ALL_TOOLS: ToolDef[] = [
 	...shellTools,
 	...calendarTools,
-	...dayTools,
-	...weekTools,
 	...kurojiTools,
 	...seiryuTools,
 	...tsundokuTools,

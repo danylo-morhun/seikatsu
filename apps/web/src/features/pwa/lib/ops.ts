@@ -4,7 +4,6 @@
 // Rule for adding one: replaying it twice must land the same state (set-style updates,
 // creates with a client-made id), because a lost response gets it sent again.
 
-import type { DayPick } from "@seikatsu/db";
 import type { DocumentFormValues, ServiceFormValues } from "@/features/aisha/lib/aisha-schemas";
 import type { CalendarEventInput, EventSetInput } from "@/features/calendar/lib/schemas";
 import type { BuyValues, ItemFormValues, MoveTarget } from "@/features/hoshii/lib/hoshii-schemas";
@@ -22,14 +21,9 @@ export interface OfflineOps {
 	"calendar.saveEvent": CalendarEventInput;
 	"calendar.deleteEvent": { id: string };
 	"calendar.saveEventSet": EventSetInput;
+	/** "Later" on a row (features/later); the name is from when it was the day's. */
 	"day.snooze": { key: string; until: string };
 	"day.unsnooze": { key: string };
-	"day.savePlan": { day: string; picks: DayPick[] };
-	"day.tick": { day: string; key: string; done: boolean };
-	"day.drop": { day: string; key: string };
-	"day.close": { day: string };
-	"week.save": { weekStart: string; focus: DayPick[] };
-	"week.tick": { weekStart: string; key: string; done: boolean };
 	"keizoku.checkDay": { habitId: string; date: string };
 	"keizoku.uncheckDay": { habitId: string; date: string };
 	"keizoku.saveDayNote": { habitId: string; date: string; note: string; removePhoto: boolean };

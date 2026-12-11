@@ -1,27 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { modulesOn } from "@/lib/modules";
-import { DEFAULT_FEATURES, detailsFor, offFor, startingChoice } from "./welcome";
+import { detailsFor, offFor, startingChoice } from "./welcome";
 
 describe("offFor", () => {
 	it("switches off whatever wasn't picked", () => {
-		const off = offFor(["/kuroji", "/seiryu"], ["/week"]);
-		const on = modulesOn(off);
-		expect(on).toEqual(["/kuroji", "/seiryu", "/week"]);
-	});
-
-	it("drops Week plan along with Week", () => {
-		expect(modulesOn(offFor(["/kuroji"], ["/week/plan"]))).toEqual(["/kuroji"]);
+		expect(modulesOn(offFor(["/kuroji", "/seiryu"]))).toEqual(["/kuroji", "/seiryu"]);
 	});
 });
 
 describe("startingChoice", () => {
-	it("starts a new user with no apps and the light defaults", () => {
-		expect(startingChoice(null)).toEqual({ apps: [], features: DEFAULT_FEATURES });
+	it("starts a new user with no apps", () => {
+		expect(startingChoice(null)).toEqual({ apps: [] });
 	});
 
 	it("starts again from what's on", () => {
 		expect(startingChoice(["/kyuu", "/day"]).apps).not.toContain("/kyuu");
-		expect(startingChoice(["/kyuu", "/day"]).features).toEqual(["/week", "/week/plan", "/goals"]);
+		expect(startingChoice(["/kyuu"]).apps).toContain("/kuroji");
 	});
 });
 

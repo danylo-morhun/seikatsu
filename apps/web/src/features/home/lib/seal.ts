@@ -3,7 +3,7 @@
 
 import { APPS_CONFIG } from "@/lib/app-themes";
 
-const OWN: Record<string, string> = { "/goals": "志", "/calendar": "予", "/google": "外" };
+const OWN: Record<string, string> = { "/calendar": "予", "/google": "外" };
 
 /** `fallback`: the kanji for anything else (the user's own words on a plan). */
 export function sealOf(app: string, fallback = "志"): { theme: string; kanji: string } {

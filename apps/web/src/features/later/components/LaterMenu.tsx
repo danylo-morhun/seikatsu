@@ -14,8 +14,8 @@ import {
 	DropdownMenuTrigger,
 } from "@seikatsu/ui";
 import { useRef } from "react";
-import { laterDays } from "@/features/day/lib/day";
-import { shortDay } from "@/features/day/lib/offline";
+import { laterDays } from "@/features/later/lib/later";
+import { shortDay } from "@/features/later/lib/offline";
 
 /**
  * "Later" for any row of the day: tomorrow, the weekend, next week or a day of its own; a card

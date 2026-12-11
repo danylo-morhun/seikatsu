@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/day/lib/data", () => ({ readPlan: vi.fn() }));
 vi.mock("@/features/home/lib/agenda", () => ({ readAgenda: vi.fn() }));
 vi.mock("@/features/pwa/lib/push", () => ({ sendOnce: vi.fn() }));
 
