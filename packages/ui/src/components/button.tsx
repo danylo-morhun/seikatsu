@@ -8,11 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { useLook } from "../lib/look";
 import { cn } from "../lib/utils";
-import {
-	GlassButton,
-	type GlassButtonProps,
-	type GlassButtonSize,
-} from "../liquid-glass/glass-button";
+import { GlassLayer } from "../liquid-glass/glass-layer";
 
 const buttonVariants = cva(
 	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -53,64 +49,72 @@ export interface ButtonProps
 	asChild?: boolean;
 }
 
-/** Glass sizes: rows are 32, 40 or 48 px tall (the kit's own heights). */
-const GLASS_SIZE: Record<NonNullable<ButtonProps["size"]>, GlassButtonSize> = {
-	default: "md",
-	sm: "sm",
-	lg: "lg",
-	icon: "md",
-};
+/** Clear glass before it draws: the kit's own fallback (GlassButton's `clear`). */
+const CLEAR =
+	"border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900";
 
 /**
- * Filled buttons are tinted glass in their own colour; outline and secondary are clear glass.
- * Ghost and link stay plain: they are the quiet actions of rows and toolbars, and glass on
- * every one would melt neighbours into one body.
+ * The Liquid Glass look: the button is a glass host (`data-glass-host`) whose first child is the
+ * kit's GlassLayer, which draws it in WebGL2, swells it under the pointer and grows it on a
+ * press. Its own classes stay ours and go through `cn`, so a caller's `px-3.5`, `shrink` or
+ * `rounded-r-none` still wins (the kit's GlassButton writes its own sizes where they can't be
+ * overridden). Before the first frame, and for good without WebGL2, the CSS look below shows.
  */
-const GLASS_TONE: Partial<Record<NonNullable<ButtonProps["variant"]>, string>> = {
-	default: "bg-primary text-primary-foreground",
-	destructive: "bg-destructive text-white",
-	outline: "",
-	secondary: "",
-};
+const glassVariants = cva(
+	"inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold select-none outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	{
+		variants: {
+			variant: {
+				// Tinted glass takes the host's own background colour.
+				default: "bg-primary text-primary-foreground",
+				destructive: "bg-destructive text-white",
+				// Clear glass bends the page; its text follows the tone the glass ends up.
+				outline: CLEAR,
+				secondary: CLEAR,
+			},
+			// The kit's rows: 32, 40 and 48 px.
+			size: {
+				default: "h-10 px-5 has-[>svg:first-child]:pl-4 has-[>svg:last-child]:pr-4",
+				sm: "h-8 gap-1.5 px-4 text-[13px] has-[>svg:first-child]:pl-3 has-[>svg:last-child]:pr-3",
+				lg: "h-12 px-6 text-[15px]",
+				icon: "size-10",
+			},
+		},
+		defaultVariants: { variant: "default", size: "default" },
+	},
+);
 
 /**
- * The kit writes its own height, padding and gap after a caller's classes can reach them; the
- * caller's box classes (`lg:px-3`, `md:h-8`, `w-full`) are made `!important` so they still win.
+ * Ghost and link stay plain in both looks: they are the quiet actions of rows and toolbars, and
+ * glass on every one of them would melt neighbours into one body.
  */
-const BOX = /^(p[xlr]?|h|w|size|gap|min-w|max-w)-/;
-function insist(className: string | undefined) {
-	return className
-		?.split(/\s+/)
-		.map((token) => {
-			const cut = token.lastIndexOf(":") + 1;
-			const utility = token.slice(cut);
-			return BOX.test(utility) ? `${token.slice(0, cut)}!${utility}` : token;
-		})
-		.join(" ");
-}
+const GLASS = new Set<ButtonProps["variant"]>(["default", "destructive", "outline", "secondary"]);
+type GlassVariant = VariantProps<typeof glassVariants>["variant"];
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-	({ className, variant, size, asChild = false, ...props }, ref) => {
+	({ className, variant, size, asChild = false, children, ...props }, ref) => {
 		const look = useLook();
-		const tone = GLASS_TONE[variant ?? "default"];
-		if (look === "glass" && tone !== undefined) {
-			const tinted = variant === "default" || variant == null || variant === "destructive";
+		if (look === "glass" && GLASS.has(variant ?? "default")) {
+			const tinted = variant == null || variant === "default" || variant === "destructive";
+			const Comp = asChild ? Slot : "button";
 			return (
-				<GlassButton
+				<Comp
 					ref={ref}
-					asChild={asChild}
-					material={tinted ? "tinted" : "clear"}
-					size={GLASS_SIZE[size ?? "default"]}
-					className={cn(tone, size === "icon" && "!w-10 !px-0", insist(className))}
-					// A <button> submits by default; the kit's answers `button`. Keep the HTML default.
-					{...(props as Omit<GlassButtonProps, "type">)}
-					type={props.type ?? "submit"}
-				/>
+					data-glass-host=""
+					className={cn(glassVariants({ variant: variant as GlassVariant, size }), className)}
+					{...props}
+				>
+					{/* The glass layer must be the host's first child; with asChild, of the child's. */}
+					<GlassLayer material={tinted ? "tinted" : "clear"} />
+					{asChild ? <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable> : children}
+				</Comp>
 			);
 		}
 		const Comp = asChild ? Slot : "button";
 		return (
-			<Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+			<Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
+				{children}
+			</Comp>
 		);
 	},
 );
