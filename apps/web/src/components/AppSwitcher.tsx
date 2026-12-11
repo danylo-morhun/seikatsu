@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowDown01Icon, ArrowLeft01Icon, Home01Icon } from "@hugeicons/core-free-icons";
+import {
+	ArrowDown01Icon,
+	ArrowLeft01Icon,
+	Calendar03Icon,
+	DashboardSquare01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	Button,
@@ -12,7 +17,7 @@ import {
 	DropdownMenuTrigger,
 } from "@seikatsu/ui";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useModules } from "@/components/ModulesProvider";
 import { startNavigationProgress } from "@/components/NavigationProgress";
@@ -24,7 +29,7 @@ type AppHref = keyof typeof APPS_CONFIG;
 
 /**
  * Inside an app: its seal and name open the other apps (each at the page last visited there),
- * and Apps. The shell's way between apps, now that the sidebar lists only the shell's places.
+ * the calendar and Apps.
  */
 export function AppSwitcher({
 	current,
@@ -101,8 +106,14 @@ export function AppSwitcher({
 				<DropdownMenuSeparator />
 				<DropdownMenuItem asChild>
 					<Link href="/" prefetch>
-						<HugeiconsIcon icon={Home01Icon} className="size-4" />
-						Home
+						<HugeiconsIcon icon={Calendar03Icon} className="size-4" />
+						Calendar
+					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuItem asChild>
+					<Link href="/apps" prefetch>
+						<HugeiconsIcon icon={DashboardSquare01Icon} className="size-4" />
+						Apps
 					</Link>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
@@ -110,16 +121,19 @@ export function AppSwitcher({
 	);
 }
 
-/** Phones, inside an app or settings: back to the shell page the user came from. */
+/** Phones, inside an app: back to the shell page the user came from; a settings page goes back
+ * to Settings' list. */
 export function BackToShell({ className }: { className?: string }) {
 	const router = useRouter();
-	const [origin, setOrigin] = useState("/");
-	useEffect(() => setOrigin(shellOrigin()), []);
-	const label = origin.startsWith("/week")
-		? "Week"
-		: origin.startsWith("/goals")
-			? "Goals"
-			: "Home";
+	const pathname = usePathname();
+	const [stored, setStored] = useState("/");
+	useEffect(() => setStored(shellOrigin()), []);
+	const origin = pathname.startsWith("/settings/") ? "/settings" : stored;
+	const label = origin.startsWith("/apps")
+		? "Apps"
+		: origin.startsWith("/settings")
+			? "Settings"
+			: "Calendar";
 	return (
 		<Button
 			variant="ghost"

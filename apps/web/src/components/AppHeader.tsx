@@ -291,7 +291,8 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 									: "contents",
 							)}
 						>
-							<CaptureButton />
+							{/* Phones: the shell's bar carries capture on its own pages. */}
+							<CaptureButton className={cn(shellPage && "max-md:hidden")} />
 							<ShortcutsButton />
 							<ThemeToggle />
 						</div>
