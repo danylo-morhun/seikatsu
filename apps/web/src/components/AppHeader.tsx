@@ -2,7 +2,7 @@
 
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button, cn } from "@seikatsu/ui";
+import { Button, cn, GlassFill, useIsMobile } from "@seikatsu/ui";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -120,6 +120,8 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 							? HOSHII_TABS.map(({ value, label }) => ({ value, label, href: value }))
 							: [];
 	const glass = useDesign().design === "glass";
+	// Which capsule is drawn: the phone one holds capture too, the wide one only the quiet buttons.
+	const isMobile = useIsMobile();
 
 	// The table and Stats share their filters.
 	function kyuuTabHref(href: string) {
@@ -185,6 +187,7 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 					)}
 					{/* Liquid Glass phones: capture and theme share one glass capsule, like iOS 26 bar buttons. */}
 					<div
+						data-glass-host={glass ? "" : undefined}
 						className={cn(
 							"flex items-center",
 							glass
@@ -192,6 +195,8 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 								: "contents",
 						)}
 					>
+						{/* The capsule is one body of the kit's glass; its buttons are plain (a button group). */}
+						{glass && isMobile && <GlassFill />}
 						{isKuroji && workspaceId && baseCurrency && (
 							<LazyAddTransactionModal
 								workspaceId={workspaceId}
@@ -278,12 +283,14 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 						)}
 						{/* Wide screens: the quiet buttons share a capsule; capture stands beside it. */}
 						<div
+							data-glass-host={glass ? "" : undefined}
 							className={cn(
 								glass
 									? "max-md:contents md:glass md:flex md:items-center md:rounded-full md:p-0.5 md:[&_button]:rounded-full"
 									: "contents",
 							)}
 						>
+							{glass && !isMobile && <GlassFill />}
 							{/* Phones: the shell's bar carries capture on its own pages. */}
 							<CaptureButton className={cn(shellPage && "max-md:hidden")} />
 							<ShortcutsButton />
