@@ -6,10 +6,11 @@ import {
 	seiryuCards,
 	seiryuColumns,
 	seiryuProjects,
+	workspaces,
 } from "@seikatsu/db";
 import { expect, test, workspaceId } from "./fixtures";
 
-// The home's To do: each row's button does its app's one thing, right there.
+// Apps' To do widget: each row's button does its app's one thing, right there.
 
 const day = (offset: number) =>
 	new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -18,6 +19,11 @@ let doneColumnId: string;
 
 test.beforeEach(async () => {
 	const wsId = await workspaceId();
+	// To do starts hidden; these show it (the rest of the layout as by default).
+	await db
+		.update(workspaces)
+		.set({ dashboard: [{ id: "today", size: "l", hidden: false }] })
+		.where(eq(workspaces.id, wsId));
 	await db.delete(seiryuProjects).where(eq(seiryuProjects.workspaceId, wsId));
 	await db.delete(hoshiiItems).where(eq(hoshiiItems.workspaceId, wsId));
 	await db.delete(kyuuApplications).where(eq(kyuuApplications.workspaceId, wsId));
@@ -79,11 +85,18 @@ test.beforeEach(async () => {
 	]);
 });
 
+test.afterEach(async () => {
+	await db
+		.update(workspaces)
+		.set({ dashboard: null })
+		.where(eq(workspaces.id, await workspaceId()));
+});
+
 const todo = (page: import("@playwright/test").Page) =>
 	page.getByRole("list", { name: "Waiting today" });
 
 test("Done moves an overdue card to its project's finish column", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/apps");
 	const row = todo(page).getByRole("listitem").filter({ hasText: "E2E overdue card" });
 	await expect(row).toContainText("2 days overdue");
 
@@ -104,7 +117,7 @@ test("Done moves an overdue card to its project's finish column", async ({ page 
 });
 
 test("a cooled want is kept or let go from its row", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/apps");
 	await todo(page).getByRole("button", { name: "Keep: E2E keep me" }).click();
 	await todo(page).getByRole("button", { name: "Let go: E2E let me go" }).click();
 	await expect(todo(page)).not.toContainText("E2E keep me");
@@ -122,7 +135,7 @@ test("a cooled want is kept or let go from its row", async ({ page }) => {
 });
 
 test("Close all ghosts the quiet applications, after asking", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/apps");
 	const row = todo(page).getByRole("listitem").filter({ hasText: "with no answer" });
 	await expect(row).toContainText("2 applications with no answer");
 

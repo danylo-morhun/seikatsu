@@ -2,6 +2,7 @@ import { accounts, and, db, eq, keizokuHabits, kyuuApplications } from "@seikats
 import { expect, test, workspaceId } from "./fixtures";
 
 const ROUTES = [
+	"/apps",
 	"/kuroji",
 	"/kuroji?tab=accounts",
 	"/kuroji?tab=transactions",

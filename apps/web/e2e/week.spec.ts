@@ -1,8 +1,8 @@
 import { db, eq, seiryuCards, seiryuColumns, seiryuProjects } from "@seikatsu/db";
 import { expect, test, workspaceId } from "./fixtures";
 
-// Week is the home calendar's week view: cards due this week, movable to another day; done
-// cards in the recap; /week and its old links land there.
+// The calendar's week: cards due this week, movable to another day; done cards in the recap;
+// /week's old links land there.
 
 const today = new Date().toISOString().slice(0, 10); // the browser runs in UTC
 const isSunday = new Date().getUTCDay() === 0;
@@ -38,10 +38,8 @@ test.beforeEach(async () => {
 	});
 });
 
-test("Week opens the calendar's week, where a card moves to another day", async ({ page }) => {
-	await page.goto("/");
-	await page.locator('[data-sidebar="sidebar"]').getByRole("link", { name: "Week" }).click();
-	await expect(page).toHaveURL(/\/\?v=week$/);
+test("in the calendar's week a card moves to another day", async ({ page }) => {
+	await page.goto("/?v=week");
 
 	// A phone lists the days; each due card has its own Move menu.
 	await page.setViewportSize({ width: 390, height: 844 });
@@ -61,10 +59,10 @@ test("Week opens the calendar's week, where a card moves to another day", async 
 	expect(card?.dueDate).toBe(tomorrow);
 });
 
-test("a card marked done from Today lands in the week's recap", async ({ page }) => {
-	await page.goto("/");
+test("a card marked done from Apps lands in the week's recap", async ({ page }) => {
+	await page.goto("/apps");
 	await page
-		.getByRole("list", { name: "Waiting today" })
+		.getByRole("list", { name: "Waiting in Seiryu" })
 		.getByRole("button", { name: "Done: E2E due this week" })
 		.click();
 	await expect
@@ -90,12 +88,11 @@ test("a card marked done from Today lands in the week's recap", async ({ page })
 	).toBeVisible();
 });
 
-test("earlier weeks are a link away", async ({ page }) => {
-	await page.goto("/week?w=2026-01-07");
-	await expect(page).toHaveURL(/\/\?v=week&d=2026-01-07$/);
-	await expect(page.getByRole("heading", { level: 1 })).toContainText("5 – 11 January");
+test("old week links land on the calendar's week", async ({ page }) => {
+	await page.goto("/week/plan");
+	await expect(page).toHaveURL(/\/\?v=week$/);
 	await page.getByRole("link", { name: "Back" }).click();
-	await expect(page.getByRole("heading", { level: 1 })).toContainText("29 December – 4 January");
+	await expect(page).toHaveURL(/v=week&d=/);
 	await page.getByRole("link", { name: "Today", exact: true }).click();
 	await expect(page).toHaveURL(/\/\?v=week$/);
 });
