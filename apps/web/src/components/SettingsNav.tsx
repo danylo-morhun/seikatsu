@@ -58,9 +58,9 @@ const GROUPS: { label: string; items: Item[] }[] = [
 		items: [
 			{
 				href: "/settings/apps",
-				label: "Apps and rhythm",
+				label: "Apps",
 				icon: DashboardSquare02Icon,
-				hint: "Which apps and planning features are on",
+				hint: "Which apps are on",
 			},
 			{
 				href: "/settings/calendar",

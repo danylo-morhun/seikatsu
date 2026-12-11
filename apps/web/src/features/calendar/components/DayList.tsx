@@ -34,11 +34,8 @@ export function DayList({
 	today,
 	figures,
 	money,
-	notes,
 }: {
 	days: CalDay[];
-	/** A short note per day ("My day 2/3 · closed"). */
-	notes?: Map<string, string>;
 	today: string;
 	figures: Map<string, DayFigures>;
 	money: Money;
@@ -130,12 +127,9 @@ export function DayList({
 									Nothing planned
 								</p>
 							)}
-							{(figs || notes?.get(d.date)) && (
+							{figs && (
 								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-									{notes?.get(d.date) && (
-										<span className="text-[11px] text-muted-foreground">{notes.get(d.date)}</span>
-									)}
-									{figs && <Recap figures={figs} money={money} />}
+									<Recap figures={figs} money={money} />
 								</div>
 							)}
 						</div>

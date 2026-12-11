@@ -33,11 +33,6 @@ export const APP_SHORTCUTS: Record<string, ShortcutGroup[]> = {
 				{ keys: ["[", "]"], label: "Back / ahead a month, week or day" },
 				{ keys: ["T"], label: "Today" },
 				{
-					keys: ["O"],
-					label: "Open the morning's plan, or the evening's close, when it's due",
-					module: "/day",
-				},
-				{
 					keys: ["1", "2", "3", "4", "5", "6", "7"],
 					label: "Open the apps, in the dashboard's order (hidden ones skipped)",
 				},
@@ -65,42 +60,12 @@ export const APP_SHORTCUTS: Record<string, ShortcutGroup[]> = {
 			items: [
 				{
 					keys: ["1", "2", "3", "4", "5", "6", "7"],
-					label: "Pick or unpick that app (or feature)",
+					label: "Pick or unpick that app",
 				},
 				{ keys: ["]", "["], label: "Next / previous step" },
 			],
 		},
 	],
-	"/morning": [
-		{
-			title: "Morning",
-			items: [
-				{ keys: ["]"], label: "Next: pick today's three" },
-				{ keys: ["["], label: "Back to what's waiting" },
-				{ keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], label: "Pick or unpick that one" },
-			],
-		},
-	],
-	"/evening": [
-		{
-			title: "Evening",
-			items: [
-				{ keys: ["]", "["], label: "Next / previous step" },
-				{ keys: ["P"], label: "Log pages of the book you're reading" },
-				{ keys: ["M"], label: "Update the car's mileage" },
-			],
-		},
-	],
-	"/week": [
-		{
-			title: "Planning the week",
-			items: [
-				{ keys: ["]", "["], label: "Next / previous step" },
-				{ keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], label: "Pick or unpick that one" },
-			],
-		},
-	],
-	"/goals": [{ title: "Goals", items: [{ keys: ["N"], label: "New goal" }] }],
 	"/kuroji": [
 		{
 			title: "Kuroji",

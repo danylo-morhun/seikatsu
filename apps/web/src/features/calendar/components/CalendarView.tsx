@@ -27,17 +27,9 @@ import {
 import { readEvents } from "@/features/calendar/lib/data";
 import { type CalDay, eventRows, googleRows, withEvents } from "@/features/calendar/lib/events";
 import { searchEvents } from "@/features/calendar/lib/search";
-import { Invite } from "@/features/day/components/Invite";
-import { MyDay } from "@/features/day/components/MyDay";
-import { loadDay } from "@/features/day/lib/data";
 import { HomeKeys } from "@/features/home/components/TodayIslands";
 import { layoutOf } from "@/features/home/lib/dashboard";
 import { money } from "@/features/home/lib/format";
-import {
-	HabitWeek,
-	loadWeekRhythmParts,
-	WeekRhythmHead,
-} from "@/features/week/components/WeekRhythm";
 import { getWeekData } from "@/features/week/lib/data";
 import { loadExtras } from "@/features/week/lib/extras";
 import { buildWeek, weekLine } from "@/features/week/lib/week";
@@ -99,17 +91,6 @@ export async function CalendarView({
 		.map((s) => s.id as AppHref);
 	const line = view === "day" ? null : weekLine(totals, fmt);
 	const [main, context] = titleParts(view, anchor);
-	// The week's rhythm (plan it, its focus, each day's own plan) when Week is on.
-	const rhythm =
-		view === "week" && on.includes("/week")
-			? await loadWeekRhythmParts(ws, today, dates, fmt, on)
-			: null;
-	const notes = rhythm?.notes;
-	// Today's own plan beside its hours, when Day is on.
-	const myDay =
-		view === "day" && anchor === today && on.includes("/day")
-			? await loadDay(ws, today, fmt)
-			: null;
 	const figures = new Map(dates.map((d) => [d, figuresOf(data, d)]));
 
 	return (
@@ -179,16 +160,14 @@ export async function CalendarView({
 						/>
 					)}
 					{!found && view === "week" && (
-						<div className="space-y-6">
-							{rhythm && <WeekRhythmHead parts={rhythm} today={today} />}
+						<>
 							<div className="max-md:hidden">
-								<TimeGrid days={days} today={today} figures={figures} money={fmt} notes={notes} />
+								<TimeGrid days={days} today={today} figures={figures} money={fmt} />
 							</div>
 							<div className="md:hidden">
-								<DayList days={days} today={today} figures={figures} money={fmt} notes={notes} />
+								<DayList days={days} today={today} figures={figures} money={fmt} />
 							</div>
-							{rhythm && data.habits && <HabitWeek habits={data.habits} today={today} />}
-						</div>
+						</>
 					)}
 					{!found && view === "day" && (
 						// The hours at the left, the day's whole list (with notes) beside them.
@@ -198,19 +177,6 @@ export async function CalendarView({
 							</div>
 							{/* As tall as the hours beside it on a desktop; a long day scrolls inside. */}
 							<div className="min-w-0 space-y-6 lg:max-h-[max(24rem,calc(100dvh-13rem))] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-color:var(--rule)_transparent] lg:[scrollbar-width:thin]">
-								{myDay?.plan?.plannedAt && myDay.picks.length > 0 ? (
-									<MyDay day={today} picks={myDay.picks} />
-								) : (
-									myDay &&
-									!myDay.plan?.closedAt && (
-										<Invite
-											href="/morning"
-											eyebrow="Morning"
-											title="Plan the day"
-											note="Sort what's waiting, pick up to three."
-										/>
-									)
-								)}
 								<DayList days={days} today={today} figures={figures} money={fmt} />
 							</div>
 						</div>

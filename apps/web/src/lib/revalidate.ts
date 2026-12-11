@@ -2,9 +2,9 @@ import { revalidatePath } from "next/cache";
 import { pushToGoogleSoon } from "@/features/calendar/google/push";
 
 /**
- * The shell's pages read every app: Today (`/`), Week and Goals. Any write an app makes that
- * one of them shows calls this beside its own revalidation, so none of them goes stale (and
- * the Google calendar, when connected, gets the change).
+ * The shell's pages read every app: the calendar (`/`) and Apps. Any write an app makes that
+ * one of them shows calls this beside its own revalidation, so neither goes stale (and the
+ * Google calendar, when connected, gets the change).
  */
 export function revalidateShell(
 	/** Given by a write that seikatsu mirrors to Google (events, cards, booked calls): the
@@ -12,7 +12,6 @@ export function revalidateShell(
 	workspaceId?: string,
 ) {
 	revalidatePath("/");
-	revalidatePath("/week");
-	revalidatePath("/goals");
+	revalidatePath("/apps");
 	if (workspaceId) pushToGoogleSoon(workspaceId);
 }

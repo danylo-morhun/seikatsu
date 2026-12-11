@@ -40,7 +40,6 @@ export function TimeGrid({
 	figures,
 	money,
 	strip = true,
-	notes,
 }: {
 	days: CalDay[];
 	today: string;
@@ -48,8 +47,6 @@ export function TimeGrid({
 	money: Money;
 	/** The untimed rows above the hours; off where a list beside the grid holds them. */
 	strip?: boolean;
-	/** A short note per day under its date ("My day 2/3 · closed"). */
-	notes?: Map<string, string>;
 }) {
 	const { from } = hoursOf(days.flatMap((d) => timed(d).map((e) => e.time)));
 	const cols = days.length;
@@ -124,9 +121,6 @@ export function TimeGrid({
 										<div className="relative flex flex-col gap-0.5">
 											<Lanes n={laid.lanes[col]} bars={laid.bars.filter((b) => b.col === col)} />
 										</div>
-									)}
-									{notes?.get(d.date) && (
-										<p className="px-1 text-[11px] text-muted-foreground">{notes.get(d.date)}</p>
 									)}
 									{figs && <Recap figures={figs} money={money} className="px-1" />}
 									<div className="flex min-h-6 flex-col gap-0.5">

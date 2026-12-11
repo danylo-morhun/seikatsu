@@ -7,7 +7,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
-import { DayBody } from "@/features/day/components/DayBody";
 import { CarLine, figureOf, Habits, ReadingLine } from "@/features/home/components/AppsView";
 import { LineSkeleton } from "@/features/home/components/Line";
 import { TodayQueue } from "@/features/home/components/TodayQueue";
@@ -245,22 +244,14 @@ function FreshWidget({ href, size }: { href: AppHref; size: WidgetSize }) {
 	);
 }
 
-// ── To do across the apps (My day when Day is on) ─────────────────────────────────────────
+// ── To do across the apps ─────────────────────────────────────────────────────────────────
 
-function TodayWidget({ ws, today, on, started }: Ctx) {
-	const day = on.includes("/day");
-	const habits = on.includes("/keizoku") && started["/keizoku"] !== false;
+function TodayWidget({ ws, today }: Ctx) {
 	return (
-		<section aria-label={day ? "My day" : "To do"} className="h-full min-w-0">
-			<h2 className="mb-2 px-1 text-sm font-medium text-muted-foreground">
-				{day ? "My day" : "To do"}
-			</h2>
+		<section aria-label="To do" className="h-full min-w-0">
+			<h2 className="mb-2 px-1 text-sm font-medium text-muted-foreground">To do</h2>
 			<Suspense fallback={<RowsSkeleton group />}>
-				{day ? (
-					<DayBody ws={ws} today={today} fmt={asMoney} showHabits={habits} />
-				) : (
-					<AllRows ws={ws} today={today} />
-				)}
+				<AllRows ws={ws} today={today} />
 			</Suspense>
 		</section>
 	);

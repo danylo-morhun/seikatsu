@@ -11,8 +11,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { colorStyle } from "@/features/calendar/lib/source";
-import { LaterMenu } from "@/features/day/components/LaterMenu";
-import { clearDue, putOff } from "@/features/day/lib/offline";
 import type { QueueItem } from "@/features/home/lib/queue";
 import { sealOf } from "@/features/home/lib/seal";
 import { keepWant, releaseWant } from "@/features/hoshii/lib/decide";
@@ -20,6 +18,8 @@ import { LazyAddTransactionModal } from "@/features/kuroji/components/LazyAddTra
 import type { FundDue } from "@/features/kuroji/lib/agenda";
 import type { AddTransactionFormValues } from "@/features/kuroji/lib/transaction-schema";
 import { ghostAll, ghostedText } from "@/features/kyuu/lib/offline";
+import { LaterMenu } from "@/features/later/components/LaterMenu";
+import { clearDue, putOff } from "@/features/later/lib/offline";
 import { QUEUED_TOAST } from "@/features/pwa/lib/run";
 import { finishCard } from "@/features/seiryu/lib/finish";
 

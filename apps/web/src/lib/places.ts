@@ -58,10 +58,6 @@ const sectionsOf: Record<string, readonly { value: string; label: string }[]> = 
 export const PLACES: Place[] = [
 	{ href: "/", name: "Calendar" },
 	{ href: "/apps", name: "Apps" },
-	{ href: "/morning", name: "Morning" },
-	{ href: "/evening", name: "Evening" },
-	{ href: "/week", name: "Week" },
-	{ href: "/goals", name: "Goals" },
 	{ href: "/settings", name: "Settings" },
 	{ href: "/settings/account", name: "Settings · Account" },
 	{ href: "/settings/appearance", name: "Settings · Appearance" },
@@ -83,8 +79,6 @@ export const PLACES: Place[] = [
 					.map((t) => ({ href: t.value, name: `${app.name} · ${t.label}`, app: href }))),
 		{ href: `/settings${href}`, name: `${app.name} · Settings`, app: href },
 	]),
-	// After the apps: "plan" still means Kuroji's first.
-	{ href: "/week/plan", name: "Week · Plan" },
 ];
 
 /**

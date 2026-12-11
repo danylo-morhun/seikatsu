@@ -3,25 +3,21 @@ import * as Sentry from "@sentry/nextjs";
 import { type NextRequest, NextResponse } from "next/server";
 import { notifyAisha } from "@/features/aisha/lib/notify";
 import { notifyCalendar } from "@/features/calendar/lib/notify";
-import { notifyEvening } from "@/features/day/lib/notify";
 import { notifyToday } from "@/features/home/lib/notify";
 import { notifyKeizoku } from "@/features/keizoku/lib/notify";
 import { notifyKurojiBudget, notifyKurojiRecurring } from "@/features/kuroji/lib/notify";
 import type { Notifier } from "@/features/pwa/lib/notifiers";
 import { localClock, safeTimeZone } from "@/features/pwa/lib/schedule";
 import { notifySeiryu } from "@/features/seiryu/lib/notify";
-import { notifyWeek } from "@/features/week/lib/notify";
 import { type ModuleHref, modulesOn } from "@/lib/modules";
 
 /** Each notifier, and the module it belongs to (none: always runs). */
 const NOTIFIERS: Record<string, [Notifier, ModuleHref | null]> = {
 	today: [notifyToday, null],
-	evening: [notifyEvening, "/day"],
 	keizoku: [notifyKeizoku, "/keizoku"],
 	aisha: [notifyAisha, "/aisha"],
 	kurojiRecurring: [notifyKurojiRecurring, "/kuroji"],
 	kurojiBudget: [notifyKurojiBudget, "/kuroji"],
-	week: [notifyWeek, "/week"],
 	seiryu: [notifySeiryu, "/seiryu"],
 	calendar: [notifyCalendar, null],
 };

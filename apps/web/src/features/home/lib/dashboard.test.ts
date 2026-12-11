@@ -5,8 +5,8 @@ import { MODULE_HREFS, modulesOn } from "@/lib/modules";
 const all = MODULE_HREFS;
 
 describe("defaultSlots", () => {
-	it("makes the first two apps medium and hides To do without Day", () => {
-		const slots = defaultSlots(modulesOn(["/day", "/tsundoku"]));
+	it("makes the first two apps medium and hides To do", () => {
+		const slots = defaultSlots(modulesOn(["/tsundoku"]));
 		expect(slots.map((s) => [s.id, s.size])).toEqual([
 			["/kuroji", "m"],
 			["/seiryu", "m"],
@@ -19,8 +19,8 @@ describe("defaultSlots", () => {
 		expect(slots.at(-1)?.hidden).toBe(true);
 	});
 
-	it("shows To do when Day plans around it", () => {
-		expect(defaultSlots(all).at(-1)).toEqual({ id: "today", size: "l", hidden: false });
+	it("starts To do hidden: the app tiles already show its rows", () => {
+		expect(defaultSlots(all).at(-1)).toEqual({ id: "today", size: "l", hidden: true });
 	});
 });
 
@@ -31,7 +31,7 @@ describe("layoutOf", () => {
 				{ id: "/seiryu", size: "l" },
 				{ id: "/kuroji", size: "s", hidden: true },
 			],
-			modulesOn(["/tsundoku", "/keizoku", "/kyuu", "/aisha", "/hoshii", "/day"]),
+			modulesOn(["/tsundoku", "/keizoku", "/kyuu", "/aisha", "/hoshii"]),
 		);
 		expect(slots).toEqual([
 			{ id: "/seiryu", size: "l", hidden: false },

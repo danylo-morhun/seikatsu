@@ -1,16 +1,13 @@
-// Morning: Today's list in one push, at the user's morning time. Built from the same agenda
-// as the page (lib/agenda + lib/queue), so the push and Today never disagree. Replaces the
-// per-app morning briefs; Aisha's "tell once" alerts and the evening habits stay their own.
+// Morning: what waits today in one push, at the user's morning time; it opens the calendar's
+// day. Built from the same agenda as To do (lib/agenda + lib/queue), so they never disagree.
 
 import { db, eq, workspaces } from "@seikatsu/db";
-import { readPlan } from "@/features/day/lib/data";
 import { readAgenda } from "@/features/home/lib/agenda";
 import { money } from "@/features/home/lib/format";
 import { buildQueue, type QueueItem } from "@/features/home/lib/queue";
 import type { Notifier } from "@/features/pwa/lib/notifiers";
 import { sendOnce } from "@/features/pwa/lib/push";
 import { isTimeDue } from "@/features/pwa/lib/schedule";
-import { MODULE_HREFS } from "@/lib/modules";
 
 /** Lines named in the push; the rest are counted. */
 const SHOWN = 3;
@@ -37,18 +34,16 @@ export function morningBrief(items: QueueItem[]): { title: string; body: string 
 	return { title, body: eventLine ? `${body}\n${eventLine}` : body };
 }
 
-export const notifyToday: Notifier = async ({ workspaceId, prefs, clock, on = MODULE_HREFS }) => {
+export const notifyToday: Notifier = async ({ workspaceId, prefs, clock }) => {
 	if (!prefs.morningBrief || !isTimeDue(prefs.morningTime, clock)) return 0;
 	const [ws] = await db.select().from(workspaces).where(eq(workspaces.id, workspaceId));
 	if (!ws) return 0;
 	const items = buildQueue(await readAgenda(ws, clock.day), clock.day, money);
 	const brief = morningBrief(items);
 	if (!brief) return 0;
-	// Not planned yet: the push opens the morning's plan (with Day on).
-	const planned = !on.includes("/day") || (await readPlan(workspaceId, clock.day))?.plannedAt;
 	const sent = await sendOnce(workspaceId, `today:${clock.day}`, {
 		...brief,
-		url: planned ? "/" : "/morning",
+		url: "/?v=day",
 		tag: "today-morning",
 	});
 	return sent ? 1 : 0;

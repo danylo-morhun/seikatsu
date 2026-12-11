@@ -37,6 +37,16 @@ const nextConfig: NextConfig = {
 			},
 		];
 	},
+	async redirects() {
+		// The day, week and goal planning pages are gone; old links and pushes land on the
+		// calendar.
+		return [
+			{ source: "/week/:path*", destination: "/?v=week", permanent: false },
+			{ source: "/goals", destination: "/", permanent: false },
+			{ source: "/morning", destination: "/?v=day", permanent: false },
+			{ source: "/evening", destination: "/?v=day", permanent: false },
+		];
+	},
 	async rewrites() {
 		return [{ source: "/favicon.ico", destination: "/icons/favicon.svg" }];
 	},
