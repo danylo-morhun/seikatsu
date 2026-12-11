@@ -161,5 +161,6 @@ export {
 	TooltipTrigger,
 } from "./components/tooltip";
 export { useIsMobile } from "./hooks/use-mobile";
+export { GlassFill } from "./lib/glass-fill";
 export { type Look, LookProvider, useLook } from "./lib/look";
 export { cn } from "./lib/utils";
