@@ -6,6 +6,7 @@ const Slot = SlotPrimitive.Root;
 
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
+import { useInPane } from "../lib/glass-pane";
 import { useLook } from "../lib/look";
 import { cn } from "../lib/utils";
 import { GlassLayer } from "../liquid-glass/glass-layer";
@@ -85,6 +86,31 @@ const glassVariants = cva(
 );
 
 /**
+ * In a glass pane (a dialog, a sheet, a menu) buttons are not glass: the kit's dialog answers
+ * (glass-dialog.tsx `LOOK`): a soft capsule of the pane's ink, the main action solid.
+ */
+const paneVariants = cva(
+	"inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold select-none outline-none transition-[background-color,scale,filter] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	{
+		variants: {
+			variant: {
+				default: "bg-primary text-primary-foreground hover:brightness-95",
+				destructive: "bg-current/10 text-destructive hover:bg-current/15",
+				outline: "bg-current/10 hover:bg-current/15",
+				secondary: "bg-current/10 hover:bg-current/15",
+			},
+			size: {
+				default: "h-10 px-5 has-[>svg:first-child]:pl-4 has-[>svg:last-child]:pr-4",
+				sm: "h-8 gap-1.5 px-4 text-[13px] has-[>svg:first-child]:pl-3 has-[>svg:last-child]:pr-3",
+				lg: "h-12 px-6 text-[15px]",
+				icon: "size-10",
+			},
+		},
+		defaultVariants: { variant: "default", size: "default" },
+	},
+);
+
+/**
  * Ghost and link stay plain in both looks: they are the quiet actions of rows and toolbars, and
  * glass on every one of them would melt neighbours into one body.
  */
@@ -94,6 +120,19 @@ type GlassVariant = VariantProps<typeof glassVariants>["variant"];
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({ className, variant, size, asChild = false, children, ...props }, ref) => {
 		const look = useLook();
+		const inPane = useInPane();
+		if (look === "glass" && inPane && GLASS.has(variant ?? "default")) {
+			const Comp = asChild ? Slot : "button";
+			return (
+				<Comp
+					ref={ref}
+					className={cn(paneVariants({ variant: variant as GlassVariant, size }), className)}
+					{...props}
+				>
+					{children}
+				</Comp>
+			);
+		}
 		if (look === "glass" && GLASS.has(variant ?? "default")) {
 			const tinted = variant == null || variant === "default" || variant === "destructive";
 			const Comp = asChild ? Slot : "button";

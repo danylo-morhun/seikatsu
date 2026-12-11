@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { type ComponentProps, createContext, useContext } from "react";
 import { GlassCard } from "../liquid-glass/glass-card";
 import type { GlassOptics } from "../liquid-glass/glass-layer";
 import { useLook } from "./look";
@@ -23,6 +23,17 @@ const PANE: GlassOptics = {
 	bendCurve: 12,
 	dark: { tintColor: "#000000", borderColor: "#ffffff", borderAlpha: 0.79 },
 };
+
+const InPane = createContext(false);
+
+/**
+ * Inside a glass pane. Controls there are not glass (glass on glass reads as a smear, and clear
+ * glass pictures the page behind the pane, not the pane): they take the kit's dialog buttons'
+ * plain look (GlassDialogClose: a soft capsule of the pane's ink, a solid main action).
+ */
+export function useInPane() {
+	return useContext(InPane);
+}
 
 /**
  * A raised surface in the current look. Liquid Glass: the kit's pane, which pictures the page
@@ -50,7 +61,7 @@ export function GlassPane({ className, children, ...props }: ComponentProps<"div
 			className={className}
 			{...props}
 		>
-			{children}
+			<InPane.Provider value={true}>{children}</InPane.Provider>
 		</GlassCard>
 	);
 }
