@@ -1,7 +1,12 @@
 "use client";
 
+import { LookProvider } from "@seikatsu/ui";
+import { setGlassTempo } from "@seikatsu/ui/liquid-glass/engine";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { DESIGN_COOKIE, type Design } from "@/lib/design";
+
+// The kit's motion at Emil Kowalski's timings, as the rest of the app moves (Motion rules).
+setGlassTempo("quick");
 
 const DesignContext = createContext<{ design: Design; setDesign: (design: Design) => void }>({
 	design: "glass",
@@ -27,7 +32,12 @@ export function DesignProvider({
 		setState(next);
 	}, []);
 	const value = useMemo(() => ({ design, setDesign }), [design, setDesign]);
-	return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;
+	return (
+		<DesignContext.Provider value={value}>
+			{/* The shared components (@seikatsu/ui) draw glass or classic from this. */}
+			<LookProvider value={design}>{children}</LookProvider>
+		</DesignContext.Provider>
+	);
 }
 
 export function useDesign() {

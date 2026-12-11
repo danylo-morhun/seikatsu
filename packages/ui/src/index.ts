@@ -161,4 +161,5 @@ export {
 	TooltipTrigger,
 } from "./components/tooltip";
 export { useIsMobile } from "./hooks/use-mobile";
+export { type Look, LookProvider, useLook } from "./lib/look";
 export { cn } from "./lib/utils";
