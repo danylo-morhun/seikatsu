@@ -18,7 +18,9 @@ import {
 describe("homeViewOf", () => {
 	it("takes the URL, then the cookie, then the week", () => {
 		expect(homeViewOf("month", "day")).toBe("month");
-		expect(homeViewOf(undefined, "widgets")).toBe("widgets");
+		expect(homeViewOf(undefined, "day")).toBe("day");
+		// The old widgets view is the Apps page now: the home falls back to the week.
+		expect(homeViewOf(undefined, "widgets")).toBe("week");
 		expect(homeViewOf("nope", "nope")).toBe("week");
 	});
 });
@@ -73,7 +75,6 @@ describe("titleOf and hrefOf", () => {
 	it("leaves today out of the link", () => {
 		expect(hrefOf("week", "2026-11-25", "2026-11-25")).toBe("/?v=week");
 		expect(hrefOf("day", "2026-11-26", "2026-11-25")).toBe("/?v=day&d=2026-11-26");
-		expect(hrefOf("widgets", "2026-11-26")).toBe("/?v=widgets");
 	});
 });
 

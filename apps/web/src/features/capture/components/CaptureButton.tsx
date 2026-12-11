@@ -2,7 +2,7 @@
 
 import { QuillWrite01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@seikatsu/ui";
+import { Button, cn, Tooltip, TooltipContent, TooltipTrigger } from "@seikatsu/ui";
 import dynamic from "next/dynamic";
 import { Suspense, useEffect, useState } from "react";
 import { Kbd } from "@/components/Kbd";
@@ -17,7 +17,7 @@ const CaptureDialog = dynamic(() =>
 export const loadDialog = () => void import("@/features/capture/components/CaptureDialog");
 
 /** The header's capture: one line into any app. ⌘K / Ctrl+K opens it from anywhere. */
-export function CaptureButton() {
+export function CaptureButton({ className }: { className?: string }) {
 	const [open, setOpen] = useState(false);
 	const [mounted, setMounted] = useState(false);
 	/** A line typed elsewhere (the home's bar), read as soon as the dialog opens. */
@@ -51,7 +51,7 @@ export function CaptureButton() {
 					<Button
 						variant="ghost"
 						size="icon"
-						className="md:size-8"
+						className={cn("md:size-8", className)}
 						aria-label="Capture"
 						aria-keyshortcuts="Meta+K Control+K"
 						onPointerEnter={loadDialog}

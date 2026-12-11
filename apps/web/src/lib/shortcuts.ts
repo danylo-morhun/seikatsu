@@ -23,10 +23,15 @@ export const GENERAL_SHORTCUTS: ShortcutGroup = {
 export const APP_SHORTCUTS: Record<string, ShortcutGroup[]> = {
 	"/": [
 		{
-			title: "Home",
+			title: "Calendar",
 			items: [
 				{ keys: ["N"], label: "Capture: one line into any app" },
-				{ keys: ["E"], label: "Edit the dashboard: order, size, hide (Esc to finish)" },
+				{ keys: ["E"], label: "New event (on the day in view)" },
+				{ keys: ["/"], label: "Search events (Esc to clear)" },
+				{ keys: ["M", "W", "D", "L"], label: "Month, week, day or list" },
+				{ keys: ["C"], label: "Calendar or apps" },
+				{ keys: ["[", "]"], label: "Back / ahead a month, week or day" },
+				{ keys: ["T"], label: "Today" },
 				{
 					keys: ["O"],
 					label: "Open the morning's plan, or the evening's close, when it's due",
@@ -38,16 +43,19 @@ export const APP_SHORTCUTS: Record<string, ShortcutGroup[]> = {
 				},
 			],
 		},
+	],
+	"/apps": [
 		{
-			title: "Calendar",
+			title: "Apps",
 			items: [
-				{ keys: ["E"], label: "New event (on the day in view)" },
-				{ keys: ["/"], label: "Search events (Esc to clear)" },
-				{ keys: ["M", "W", "D", "L"], label: "Month, week, day or list" },
-				{ keys: ["C"], label: "Calendar or widgets" },
-				{ keys: ["[", "]"], label: "Back / ahead a month, week or day" },
-				{ keys: ["T"], label: "Today" },
-				{ keys: ["O"], label: "Plan the week, when it's due (week view)", module: "/week/plan" },
+				{ keys: ["N"], label: "Capture: one line into any app" },
+				{ keys: ["E"], label: "Edit the widgets: order, size, hide (Esc to finish)" },
+				{ keys: ["M", "W", "D", "L"], label: "The calendar's month, week, day or list" },
+				{ keys: ["C"], label: "Calendar or apps" },
+				{
+					keys: ["1", "2", "3", "4", "5", "6", "7"],
+					label: "Open the apps, in the dashboard's order (hidden ones skipped)",
+				},
 			],
 		},
 	],

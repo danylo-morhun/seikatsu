@@ -1,19 +1,16 @@
 "use client";
 
-// The home's working parts: the capture bar and the day's list, where each row's one action is
-// done right here, through its app's own (offline-capable) helper.
+// The day's list, where each row's one action is done right here, through its app's own
+// (offline-capable) helper.
 
-import { ArrowRight01Icon, QuillWrite01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button, cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
-import { Kbd } from "@/components/Kbd";
 import { colorStyle } from "@/features/calendar/lib/source";
-import { loadDialog } from "@/features/capture/components/CaptureButton";
-import { openCapture } from "@/features/capture/lib/key";
 import { LaterMenu } from "@/features/day/components/LaterMenu";
 import { clearDue, putOff } from "@/features/day/lib/offline";
 import type { QueueItem } from "@/features/home/lib/queue";
@@ -25,39 +22,6 @@ import type { AddTransactionFormValues } from "@/features/kuroji/lib/transaction
 import { ghostAll, ghostedText } from "@/features/kyuu/lib/offline";
 import { QUEUED_TOAST } from "@/features/pwa/lib/run";
 import { finishCard } from "@/features/seiryu/lib/finish";
-
-/** One line about anything: opens capture with it, already reading. */
-export function CaptureBar() {
-	const [text, setText] = useState("");
-	return (
-		<form
-			className="relative"
-			onSubmit={(e) => {
-				e.preventDefault();
-				openCapture(text.trim());
-				setText("");
-			}}
-		>
-			<HugeiconsIcon
-				icon={QuillWrite01Icon}
-				aria-hidden
-				className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-			<input
-				aria-label="Capture: one line about what happened"
-				autoComplete="off"
-				placeholder="Capture anything"
-				value={text}
-				onFocus={loadDialog}
-				onChange={(e) => setText(e.target.value)}
-				className="h-12 w-full rounded-field border border-[var(--search-border)] bg-[var(--search-bg)] pr-14 pl-10 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
-			/>
-			<Kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 max-sm:hidden">
-				⌘K
-			</Kbd>
-		</form>
-	);
-}
 
 /** Rows past this wait behind "Show more", so a long day stays one screen. */
 const FIRST = 6;

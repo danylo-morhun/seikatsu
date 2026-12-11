@@ -56,7 +56,8 @@ const sectionsOf: Record<string, readonly { value: string; label: string }[]> = 
 };
 
 export const PLACES: Place[] = [
-	{ href: "/", name: "Home" },
+	{ href: "/", name: "Calendar" },
+	{ href: "/apps", name: "Apps" },
 	{ href: "/morning", name: "Morning" },
 	{ href: "/evening", name: "Evening" },
 	{ href: "/week", name: "Week" },

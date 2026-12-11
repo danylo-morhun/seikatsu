@@ -1,24 +1,11 @@
-import { PageTab, PageTabs } from "@/components/PageTabs";
 import { CalendarKeys } from "@/features/calendar/components/CalendarKeys";
-import {
-	CALENDAR_VIEWS,
-	type CalendarView,
-	hrefOf,
-	VIEW_KEYS,
-	viewKeyHrefs,
-} from "@/features/calendar/lib/calendar";
+import { type CalendarView, hrefOf, viewKeyHrefs } from "@/features/calendar/lib/calendar";
 import { Dashboard } from "@/features/home/components/Dashboard";
 import { Line } from "@/features/home/components/Line";
-import {
-	Greeting,
-	HabitsToday,
-	LogMileage,
-	LogPages,
-} from "@/features/home/components/TodayIslands";
-import { CaptureBar } from "@/features/home/components/TodayQueue";
+import { HabitsToday, LogMileage, LogPages } from "@/features/home/components/TodayIslands";
 import { Widget } from "@/features/home/components/Widgets";
 import { layoutOf } from "@/features/home/lib/dashboard";
-import { km, longDate, money, plural } from "@/features/home/lib/format";
+import { km, money, plural } from "@/features/home/lib/format";
 import {
 	loadCar,
 	loadCards,
@@ -37,17 +24,15 @@ interface Props {
 	ws: Workspace;
 	today: string;
 	started: Started;
-	firstName: string | null;
-	/** The calendar view C (or the Calendar tab) goes back to. */
+	/** The calendar view C goes back to. */
 	calendar: CalendarView;
 }
 
 /**
- * The home: the date, one line to capture anything, then the user's own dashboard — a widget
- * per app that's on (its figure, what waits in it, its quick acts) and, if they want it, To do
- * across all of them. They order, size and hide the widgets (Dashboard's Edit).
+ * Apps: every app that's on as a widget (its figure, what waits in it, its quick acts) and, if
+ * they want it, To do across all of them. The user orders, sizes and hides them (Edit).
  */
-export function TodayView({ ws, today, started, firstName, calendar }: Props) {
+export function AppsView({ ws, today, started, calendar }: Props) {
 	const on = modulesOn(ws.modulesOff);
 	const slots = layoutOf(ws.dashboard, on);
 	const widgets = Object.fromEntries(
@@ -69,33 +54,12 @@ export function TodayView({ ws, today, started, firstName, calendar }: Props) {
 
 	return (
 		<div className="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 sm:px-8 md:py-8">
-			<CalendarKeys view="widgets" hrefs={{ ...viewKeyHrefs(today, today), c: hrefOf(calendar) }} />
+			<CalendarKeys hrefs={{ ...viewKeyHrefs(today, today), c: hrefOf(calendar) }} />
 			<Dashboard
 				slots={slots}
 				widgets={widgets}
-				header={
-					<header>
-						<h1 className="text-xl font-semibold tracking-tight md:text-3xl">{longDate(today)}</h1>
-						<p className="mt-1 min-h-5 text-sm text-muted-foreground">
-							<Greeting firstName={firstName} />
-						</p>
-						<div className="mt-3">
-							<PageTabs label="Home view">
-								{CALENDAR_VIEWS.map((v) => (
-									<PageTab key={v} href={hrefOf(v)} current={false}>
-										{VIEW_KEYS[v].name}
-									</PageTab>
-								))}
-								<PageTab href={hrefOf("widgets")} current>
-									Widgets
-								</PageTab>
-							</PageTabs>
-						</div>
-					</header>
-				}
-			>
-				<CaptureBar />
-			</Dashboard>
+				header={<h1 className="text-xl font-semibold tracking-tight md:text-3xl">Apps</h1>}
+			/>
 		</div>
 	);
 }
