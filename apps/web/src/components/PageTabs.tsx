@@ -3,14 +3,18 @@
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useDesign } from "@/components/DesignProvider";
+import { LensLabel, LensMark, LensTrack, lensTab } from "@/components/LensTrack";
 import { TravelUnderline } from "@/components/TravelUnderline";
 import { useIndicator } from "@/hooks/useIndicator";
 
+/** The tapped tab's href while its page loads (Liquid Glass). */
+const Shown = createContext<string | null>(null);
+
 /**
- * In-page section tabs (settings sections, Kyuu's views). Liquid Glass: a macOS segmented
- * control, a filled track whose lens slides to the current tab (content, so no glass).
+ * In-page section tabs (settings sections, Kyuu's views). Liquid Glass: a segmented
+ * control whose selection is the kit's glass lens (LensTrack).
  * Classic: a strip on a rule baseline with one travelling underline. Wide sets scroll sideways.
  */
 export function PageTabs({ label, children }: { label: string; children: React.ReactNode }) {
@@ -22,14 +26,9 @@ export function PageTabs({ label, children }: { label: string; children: React.R
 	// The tapped tab, until the URL catches up, so the indicator leaves on the tap.
 	const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
 	const target = pending?.from === location ? pending.href : null;
-	// Glass tabs carry no padding of their own (their label does), so the lens spans the whole
-	// tab; Classic measures the label, so the underline spans the word.
+	// Classic measures the label, so the underline spans the word.
 	const tab = target ? `a[href="${CSS.escape(target)}"]` : '[aria-current="page"]';
-	const indicator = useIndicator(
-		navRef,
-		glass ? tab : `${tab} > span`,
-		`${location}|${target}|${glass}`,
-	);
+	const indicator = useIndicator(navRef, `${tab} > span`, `${location}|${target}|${glass}`);
 
 	// A wide set scrolls inside its track; keep the current tab in view.
 	useEffect(() => {
@@ -38,36 +37,36 @@ export function PageTabs({ label, children }: { label: string; children: React.R
 			?.scrollIntoView({ block: "nearest", inline: "nearest" });
 	}, [location]);
 
+	const onClick = (e: React.MouseEvent) => {
+		const href = (e.target as HTMLElement).closest("a")?.getAttribute("href");
+		if (href) setPending({ href, from: location });
+	};
+
+	if (glass) {
+		return (
+			<Shown.Provider value={target}>
+				<LensTrack
+					ref={navRef as React.RefObject<HTMLDivElement | null>}
+					value={target ?? location}
+					onClick={onClick}
+					aria-label={label}
+					className="inline-flex max-w-full overflow-x-auto rounded-full bg-black/[0.05] p-0.5 [scrollbar-width:none] dark:bg-white/[0.08]"
+				>
+					{children}
+				</LensTrack>
+			</Shown.Provider>
+		);
+	}
+
 	return (
 		<nav
 			ref={navRef}
-			onClick={(e) => {
-				const href = (e.target as HTMLElement).closest("a")?.getAttribute("href");
-				if (href) setPending({ href, from: location });
-			}}
+			onClick={onClick}
 			aria-label={label}
-			className={cn(
-				"relative overflow-x-auto [scrollbar-width:none]",
-				glass
-					? "inline-flex max-w-full rounded-full bg-surface p-0.5"
-					: "-mx-4 flex border-b border-rule px-1.5 sm:-mx-3 sm:px-0",
-			)}
+			className="relative -mx-4 flex overflow-x-auto border-b border-rule px-1.5 [scrollbar-width:none] sm:-mx-3 sm:px-0"
 		>
-			{glass
-				? indicator && (
-						<span
-							aria-hidden
-							className={cn(
-								"pointer-events-none absolute inset-y-0.5 left-0 rounded-full bg-surface-2 shadow-sm",
-								indicator.moved &&
-									"transition-[transform,width] duration-300 ease-drawer motion-reduce:transition-none",
-							)}
-							style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
-						/>
-					)
-				: null}
 			{children}
-			{!glass && <TravelUnderline indicator={indicator} />}
+			<TravelUnderline indicator={indicator} />
 		</nav>
 	);
 }
@@ -83,18 +82,39 @@ export function PageTab({
 	children: React.ReactNode;
 }) {
 	const glass = useDesign().design === "glass";
+	const shown = useContext(Shown);
+	if (glass) {
+		// The tapped tab holds the mark until the URL catches up, so the lens leaves on the tap.
+		const lit = shown ? shown === href : current;
+		const tab = lensTab(lit);
+		return (
+			<Link
+				href={href}
+				prefetch
+				role={tab.role}
+				aria-selected={tab["aria-selected"]}
+				aria-current={current ? "page" : undefined}
+				className={cn(
+					tab.className,
+					"shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+				)}
+			>
+				{lit && <LensMark />}
+				<LensLabel>{children}</LensLabel>
+			</Link>
+		);
+	}
 	return (
 		<Link
 			href={href}
 			prefetch
 			aria-current={current ? "page" : undefined}
 			className={cn(
-				"relative shrink-0 text-sm whitespace-nowrap text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-				glass ? "rounded-full" : "px-2.5 py-2.5 sm:px-3",
+				"relative shrink-0 px-2.5 py-2.5 text-sm whitespace-nowrap text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-3",
 				current && "text-foreground",
 			)}
 		>
-			<span className={cn(glass && "block px-3 py-1.5")}>{children}</span>
+			<span>{children}</span>
 		</Link>
 	);
 }
