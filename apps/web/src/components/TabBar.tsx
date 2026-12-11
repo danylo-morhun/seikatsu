@@ -6,6 +6,7 @@ import { Button, cn } from "@seikatsu/ui";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { useDesign } from "@/components/DesignProvider";
+import { LensLabel, LensMark, LensTrack, lensTab } from "@/components/LensTrack";
 
 type Icon = typeof Add01Icon;
 
@@ -39,50 +40,53 @@ export function TabBar(props: Props) {
 }
 
 /**
- * iOS-style liquid glass tab bar: a floating glass capsule of tabs with a lens that slides to
- * the lit one.
+ * iOS-style liquid glass tab bar: a floating capsule of tabs whose selection is the kit's
+ * glass lens (LensTrack).
  */
 function GlassBar({ label, items, active, action, besideBar }: Props) {
 	return (
-		<nav aria-label={label} className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
+		<div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
 			{/* Scroll edge: content softens under the bar instead of colliding with it. */}
 			<div
 				aria-hidden
 				className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background/70 to-transparent"
 			/>
 			<div className="relative flex px-4 pb-[max(calc(env(safe-area-inset-bottom)-0.5rem),0.75rem)]">
-				<div className="glass pointer-events-auto relative flex h-[60px] min-w-0 flex-1 rounded-full p-1">
-					{active >= 0 && (
-						<span
-							aria-hidden
-							className="absolute inset-y-1 left-1 rounded-full bg-(--glass-lens) transition-transform duration-300 ease-drawer motion-reduce:transition-none"
-							style={{
-								width: `calc((100% - 0.5rem) / ${items.length})`,
-								transform: `translateX(${active * 100}%)`,
-							}}
-						/>
-					)}
-					{items.map((item, i) => (
-						<Tab
-							key={item.label}
-							item={item}
-							lit={i === active}
-							className="flex-1 gap-0.5 rounded-full transition-[color,transform] duration-150 ease-out active:scale-[0.96]"
-							litClass="text-primary"
-							restClass="text-foreground/80"
-						>
-							<TabIcon item={item} className="h-[22px] w-[22px]" />
-							<span className="max-w-full truncate px-1 text-[10px] leading-tight font-semibold">
-								{item.label}
-							</span>
-						</Tab>
-					))}
-				</div>
+				<LensTrack
+					value={active}
+					aria-label={label}
+					className="glass pointer-events-auto flex h-[60px] min-w-0 flex-1 rounded-full p-1"
+				>
+					{items.map((item, i) => {
+						const lit = i === active;
+						const tab = lensTab(lit);
+						return (
+							<Tab
+								key={item.label}
+								item={item}
+								lit={lit}
+								role={tab.role}
+								className={cn(
+									tab.className,
+									"flex-1 gap-0.5 rounded-full transition-[color,transform] duration-150 ease-out active:scale-[0.96]",
+								)}
+								litClass="text-primary [[data-glass-traveling]_&]:text-foreground/80"
+								restClass="text-foreground/80"
+							>
+								{lit && <LensMark />}
+								<TabIcon item={item} className="relative z-20 h-[22px] w-[22px]" />
+								<LensLabel className="max-w-full truncate px-1 text-[10px] leading-tight font-semibold">
+									{item.label}
+								</LensLabel>
+							</Tab>
+						);
+					})}
+				</LensTrack>
 				{besideBar && action && (
 					<div className="pointer-events-auto ml-3 flex shrink-0 items-center">{action}</div>
 				)}
 			</div>
-		</nav>
+		</div>
 	);
 }
 
@@ -161,6 +165,7 @@ function ClassicBar({ label, items, active, action }: Props) {
 function Tab({
 	item,
 	lit,
+	role,
 	className,
 	litClass,
 	restClass,
@@ -168,6 +173,8 @@ function Tab({
 }: {
 	item: TabBarItem;
 	lit: boolean;
+	/** `tab` on the glass bar, whose lens finds its tabs by role. */
+	role?: "tab";
 	className: string;
 	litClass: string;
 	restClass: string;
@@ -182,6 +189,8 @@ function Tab({
 		<Link
 			href={item.href}
 			prefetch
+			role={role}
+			aria-selected={role ? lit : undefined}
 			aria-current={lit ? "page" : undefined}
 			onClick={item.onClick}
 			className={classes}
@@ -192,7 +201,9 @@ function Tab({
 		<button
 			type="button"
 			aria-haspopup={item["aria-haspopup"]}
-			aria-pressed={lit}
+			role={role}
+			aria-selected={role ? lit : undefined}
+			aria-pressed={role ? undefined : lit}
 			onClick={item.onClick}
 			className={classes}
 		>
