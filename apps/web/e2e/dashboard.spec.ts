@@ -22,7 +22,7 @@ test.beforeEach(reset);
 test.afterEach(reset);
 
 test("a widget is hidden, shown again and resized in Edit", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/apps");
 	const grid = page.getByRole("region", { name: "Dashboard" });
 
 	await page.getByRole("button", { name: "Edit" }).click();
@@ -46,7 +46,7 @@ test("a widget is hidden, shown again and resized in Edit", async ({ page }) => 
 });
 
 test("widgets move with the keyboard, and the sidebar follows", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/apps");
 	const move = page.getByRole("button", { name: "Move Kuroji" });
 	// Pressed until the page (hydrated) answers it.
 	await expect(async () => {
@@ -71,8 +71,8 @@ test("widgets move with the keyboard, and the sidebar follows", async ({ page })
 	await expect(apps.first()).toContainText("Seiryu");
 });
 
-test("the old apps page leads home", async ({ page }) => {
-	await page.goto("/apps");
-	await expect(page).toHaveURL(/\/$/);
+test("the home's old widgets view leads to Apps", async ({ page }) => {
+	await page.goto("/?v=widgets");
+	await expect(page).toHaveURL(/\/apps$/);
 	await expect(page.getByRole("region", { name: "Dashboard" })).toBeVisible();
 });

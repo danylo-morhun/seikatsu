@@ -78,11 +78,8 @@ test("keys switch views and the home opens on the last one", async ({ page }) =>
 		"page",
 	);
 
-	await press("c", /v=widgets/);
-	await expect(page.getByRole("link", { name: "Widgets", exact: true })).toHaveAttribute(
-		"aria-current",
-		"page",
-	);
+	await press("c", /\/apps$/);
+	await expect(page.getByRole("region", { name: "Dashboard" })).toBeVisible();
 	await press("c", /v=month/, "Month");
 });
 

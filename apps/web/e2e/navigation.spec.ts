@@ -17,11 +17,13 @@ test("Kuroji tabs switch content", async ({ page }) => {
 	await expect(page).not.toHaveURL(/tab=/);
 });
 
-test("the sidebar lists Home and every app that's on", async ({ page }) => {
+test("the sidebar lists the calendar, Apps and every app that's on", async ({ page }) => {
 	await page.goto("/");
 	const sidebar = page.locator('[data-sidebar="sidebar"]');
-	for (const name of ["Home", "Week", "Goals"])
+	for (const name of ["Calendar", "Apps"])
 		await expect(sidebar.getByRole("link", { name, exact: true })).toBeVisible();
+	for (const name of ["Home", "Week", "Goals"])
+		await expect(sidebar.getByRole("link", { name, exact: true })).toHaveCount(0);
 
 	for (const [name, path] of [
 		["Seiryu", "/seiryu"],
@@ -36,10 +38,33 @@ test("the sidebar lists Home and every app that's on", async ({ page }) => {
 		await expect(page).toHaveURL(new RegExp(path));
 		await expect(link).toHaveAttribute("data-active", "true");
 	}
+});
 
-	// The old launcher sends old links home.
-	await page.goto("/apps");
-	await expect(page).toHaveURL(/\/$/);
+test("a phone's bar holds Calendar, Apps, Settings and Capture", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const bar = page.getByRole("navigation", { name: "seikatsu" });
+	await expect(bar.getByRole("link")).toHaveText(["Calendar", "Apps", "Settings"]);
+
+	await bar.getByRole("link", { name: "Apps" }).click();
+	await expect(page).toHaveURL(/\/apps$/);
+	await expect(page.getByRole("region", { name: "Dashboard" })).toBeVisible();
+
+	// Into an app and back to where it was opened from.
+	await page
+		.getByRole("region", { name: "Dashboard" })
+		.getByRole("link", { name: /^Kuroji/ })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/kuroji/);
+	await page.getByRole("button", { name: "Back to Apps" }).click();
+	await expect(page).toHaveURL(/\/apps$/);
+
+	await page
+		.getByRole("navigation", { name: "seikatsu" })
+		.getByRole("button", { name: "Capture" })
+		.click();
+	await expect(page.getByRole("dialog", { name: "Capture" })).toBeVisible();
 });
 
 test("the header's switcher moves between apps", async ({ page }) => {
