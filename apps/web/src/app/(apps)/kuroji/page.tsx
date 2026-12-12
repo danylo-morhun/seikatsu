@@ -7,6 +7,7 @@ import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { SectionHead } from "@/components/Section";
 import { getBalances } from "@/features/kuroji/actions/balances";
+import { getPendingCaptures } from "@/features/kuroji/actions/capture-data";
 import {
 	getAccounts,
 	getBankProblem,
@@ -19,6 +20,7 @@ import { getPlan, getPlanSuggestions } from "@/features/kuroji/actions/plan-data
 import { getMonthlyTrends } from "@/features/kuroji/actions/trends";
 import { AccountsOverview } from "@/features/kuroji/components/AccountsOverview";
 import { BankSyncNotice } from "@/features/kuroji/components/BankSyncNotice";
+import { CaptureInbox } from "@/features/kuroji/components/CaptureInbox";
 import { CategoryBreakdown } from "@/features/kuroji/components/CategoryBreakdown";
 import { ExpensesEmptyState } from "@/features/kuroji/components/ExpensesEmptyState";
 import type { KurojiTab } from "@/features/kuroji/components/KurojiNavTabs";
@@ -97,6 +99,18 @@ export default async function KurojiPage({
 	const recurringDay = await getUserToday();
 	after(() => generateDueForWorkspace(workspace, recurringDay));
 
+	// Apple Pay payments waiting to be added: on every tab, right under the title (ui-rules.md
+	// rule 13). It also opens `?capture=<id>` from a push.
+	const captures = await getPendingCaptures(workspace.id);
+	const inbox = (className?: string) => (
+		<CaptureInbox
+			workspaceId={workspace.id}
+			baseCurrency={workspace.baseCurrency}
+			captures={captures}
+			className={className}
+		/>
+	);
+
 	// ── Overview ────────────────────────────────────────────────────────────────
 	if (tab === "expense") {
 		const trendParam = rawTrend === "3m" || rawTrend === "1y" ? rawTrend : "6m";
@@ -143,11 +157,13 @@ export default async function KurojiPage({
 			<>
 				{!started ? (
 					<Page>
+						{inbox("mb-10")}
 						<OnboardingCard workspaceId={workspace.id} baseCurrency={workspace.baseCurrency} />
 					</Page>
 				) : (
 					<Page className="space-y-10">
 						<PageTitle title="Expenses" />
+						{inbox()}
 						<div className="space-y-4">
 							{bankProblem && <BankSyncNotice problem={bankProblem} />}
 							<OverviewFigures
@@ -213,6 +229,7 @@ export default async function KurojiPage({
 		return (
 			<Page>
 				<PageTitle title="Plan" />
+				{inbox("mb-10")}
 				<PlanView
 					data={plan}
 					workspaceId={workspace.id}
@@ -238,6 +255,7 @@ export default async function KurojiPage({
 		return (
 			<Page>
 				<PageTitle title="Accounts" />
+				{inbox("mb-10")}
 				<AccountsOverview
 					balances={balances}
 					accounts={accounts}
@@ -272,6 +290,7 @@ export default async function KurojiPage({
 			{bankProblem && <BankSyncNotice problem={bankProblem} className="mb-4" />}
 			<TransactionTable
 				largeTitle
+				notice={inbox("mb-10")}
 				transactions={recentTransactions.rows}
 				currency={workspace.baseCurrency}
 				workspaceId={workspace.id}

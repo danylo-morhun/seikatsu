@@ -113,6 +113,8 @@ interface Props {
 	sortDir?: string;
 	/** The screen's own list: a large page title instead of a section heading. */
 	largeTitle?: boolean;
+	/** Shown under the title (the Apple Pay inbox). */
+	notice?: React.ReactNode;
 }
 
 export function TransactionTable({
@@ -133,6 +135,7 @@ export function TransactionTable({
 	sortField = "date",
 	sortDir = "desc",
 	largeTitle = false,
+	notice,
 }: Props) {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -600,6 +603,7 @@ export function TransactionTable({
 					</Button>
 				</div>
 			</div>
+			{notice}
 
 			{/* Column header: select-all and sorting. Desktop only; phones sort by date. */}
 			<div className="hidden grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,18rem)_8.5rem_2.25rem] items-center gap-x-4 px-(--group-px) pb-1 text-xs text-muted-foreground md:grid">
