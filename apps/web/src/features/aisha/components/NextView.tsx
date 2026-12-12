@@ -193,7 +193,9 @@ export function NextView({
 				<Figure
 					index={1}
 					label="Next up"
-					value={next ? whenText(next, today) : null}
+					// "Due 41 days ago" outgrows a phone's half tile; the colour says it's late.
+					value={next ? whenText(next, today).replace(/^Due (?!today)/, "") : null}
+					tone={next && isLate(next, today) ? "negative" : undefined}
 					note={next ? entryName(next.entry) : "Nothing scheduled yet"}
 				/>
 				<Figure
@@ -328,6 +330,14 @@ function entryName(entry: QueueEntry) {
 	return entry.kind === "item" ? entry.item.name : entry.doc.name;
 }
 
+/** Past its limit: overdue, or a document that has expired. */
+function isLate({ entry, status }: Queued<QueueEntry>, today: string) {
+	return (
+		status === "overdue" ||
+		(entry.kind === "document" && daysBetween(today, entry.doc.expiresOn) < 0)
+	);
+}
+
 /** The headline of a row: how far off it is, or how far past. */
 function whenText(q: Queued<QueueEntry>, today: string): string {
 	const { entry } = q;
@@ -347,16 +357,16 @@ function whenText(q: Queued<QueueEntry>, today: string): string {
 	return due.estimatedDate ? fromToday(due.estimatedDate, today) : "—";
 }
 
-/** The quieter second figure: the limit behind the headline. */
-function limitText(q: Queued<QueueEntry>): string {
+/** The quieter second figure: the limits behind the headline (distance, date). */
+function limitParts(q: Queued<QueueEntry>): string[] {
 	const { entry } = q;
-	if (entry.kind === "document") return formatDate(entry.doc.expiresOn);
+	if (entry.kind === "document") return [formatDate(entry.doc.expiresOn)];
 	const { due } = entry.item;
-	if (due.status === "unknown") return "no record";
+	if (due.status === "unknown") return ["no record"];
 	const parts: string[] = [];
 	if (due.kmLeft != null && due.kmLeft > 0) parts.push(`${formatKm(due.kmLeft)} left`);
 	if (due.dueDate) parts.push(`by ${formatDate(due.dueDate)}`);
-	return parts.join(" · ");
+	return parts;
 }
 
 function detailText(entry: QueueEntry): string {
@@ -384,9 +394,7 @@ function QueueRow({
 }) {
 	const { entry, status } = queued;
 	const name = entryName(entry);
-	const late =
-		status === "overdue" ||
-		(entry.kind === "document" && daysBetween(today, entry.doc.expiresOn) < 0);
+	const late = isLate(queued, today);
 	return (
 		<li
 			data-aisha-row
@@ -416,8 +424,14 @@ function QueueRow({
 				>
 					{whenText(queued, today)}
 				</span>
-				<span className="block whitespace-nowrap font-figures text-[11px] text-muted-foreground max-sm:max-w-32 max-sm:truncate">
-					{limitText(queued)}
+				{/* Phones: each limit on its own line rather than cut off. */}
+				<span className="block whitespace-nowrap font-figures text-[11px] text-muted-foreground">
+					{limitParts(queued).map((part, i) => (
+						<span key={part} className="max-sm:block">
+							{i > 0 && <span className="max-sm:hidden"> · </span>}
+							{part}
+						</span>
+					))}
 				</span>
 			</span>
 		</li>
