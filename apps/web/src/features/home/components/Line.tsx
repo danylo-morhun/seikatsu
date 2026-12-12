@@ -1,23 +1,14 @@
 import { Button, cn } from "@seikatsu/ui";
 import Link from "next/link";
+import { Seal } from "@/components/Seal";
 import { APPS_CONFIG } from "@/lib/app-themes";
 
 export type AppHref = keyof typeof APPS_CONFIG;
 
 /** The app's seal, as the sidebar has it. */
-export function Seal({ href }: { href: AppHref }) {
+export function AppSeal({ href }: { href: AppHref }) {
 	const app = APPS_CONFIG[href];
-	return (
-		<span
-			aria-hidden
-			className={cn(
-				app.theme,
-				"flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[13px] font-semibold text-primary",
-			)}
-		>
-			{app.kanji}
-		</span>
-	);
+	return <Seal kanji={app.kanji} theme={app.theme} />;
 }
 
 /** One running thing in "Now": a seal, what it stands at, and its one quick update. The text
@@ -40,7 +31,7 @@ export function Line({
 }) {
 	return (
 		<li className="flex min-h-14 items-center gap-3 py-2">
-			{seal && <Seal href={href} />}
+			{seal && <AppSeal href={href} />}
 			<div className="min-w-0 flex-1">
 				<Link href={href} prefetch className="group block outline-none">
 					<span className="block truncate text-sm font-medium group-hover:underline group-focus-visible:underline">

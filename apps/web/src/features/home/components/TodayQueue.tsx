@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { Seal } from "@/components/Seal";
 import { colorStyle } from "@/features/calendar/lib/source";
 import type { QueueItem } from "@/features/home/lib/queue";
 import { sealOf } from "@/features/home/lib/seal";
@@ -170,18 +171,7 @@ function QueueRow({
 	const { act } = item;
 	return (
 		<li className="flex min-h-14 items-center gap-3 py-2">
-			{seal && (
-				<span
-					aria-hidden
-					className={cn(
-						app.theme,
-						"flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[13px] font-semibold text-primary",
-					)}
-					style={colorStyle(item.color)}
-				>
-					{app.kanji}
-				</span>
-			)}
+			{seal && <Seal kanji={app.kanji} theme={app.theme} style={colorStyle(item.color)} />}
 			<Link href={item.href} prefetch className="group min-w-0 flex-1 outline-none">
 				<span className="block truncate text-sm font-medium group-hover:underline group-focus-visible:underline">
 					{item.title}

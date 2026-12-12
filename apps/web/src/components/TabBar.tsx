@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { useDesign } from "@/components/DesignProvider";
 import { LensLabel, LensSlot, LensTrack, lensTab } from "@/components/LensTrack";
+import { Seal } from "@/components/Seal";
 
 type Icon = typeof Add01Icon;
 
@@ -92,16 +93,7 @@ function GlassBar({ label, items, active, action, besideBar }: Props) {
 function TabIcon({ item, className }: { item: TabBarItem; className: string }) {
 	if (item.glyph)
 		return (
-			<span
-				aria-hidden
-				className={cn(
-					item.glyph.theme,
-					className,
-					"flex items-center justify-center rounded-md bg-primary/12 text-[13px] font-semibold text-primary",
-				)}
-			>
-				{item.glyph.kanji}
-			</span>
+			<Seal kanji={item.glyph.kanji} theme={item.glyph.theme} size="icon" className={className} />
 		);
 	return item.icon ? <HugeiconsIcon icon={item.icon} className={className} /> : null;
 }

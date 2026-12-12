@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useModules } from "@/components/ModulesProvider";
+import { Seal } from "@/components/Seal";
 import { APPS_CONFIG } from "@/lib/app-themes";
 import type { AppHref } from "@/lib/modules";
 
@@ -104,24 +105,13 @@ function useGroups(): { label: string; items: Item[] }[] {
 function Tile({ item, active = false }: { item: Item; active?: boolean }) {
 	if (item.app) {
 		const app = APPS_CONFIG[item.app];
-		return (
-			<span
-				aria-hidden
-				className={cn(
-					app.theme,
-					"flex size-6 shrink-0 items-center justify-center rounded-[7px] text-xs font-semibold",
-					active ? "bg-primary text-primary-foreground" : "bg-primary/12 text-primary",
-				)}
-			>
-				{app.kanji}
-			</span>
-		);
+		return <Seal kanji={app.kanji} theme={app.theme} size="sm" active={active} />;
 	}
 	return (
 		<span
 			aria-hidden
 			className={cn(
-				"flex size-6 shrink-0 items-center justify-center rounded-[7px]",
+				"flex size-6 shrink-0 items-center justify-center rounded-md",
 				active ? "bg-primary text-primary-foreground" : "bg-foreground/8 text-muted-foreground",
 			)}
 		>
