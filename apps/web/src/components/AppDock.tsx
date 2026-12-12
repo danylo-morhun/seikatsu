@@ -143,6 +143,7 @@ export function AppDock({ user }: { user?: User | null }) {
 	return (
 		<nav
 			aria-label="Dock"
+			data-look={design}
 			data-open={menuOpen || undefined}
 			className={cn(
 				// Concentric corners, from the tile out: each inset (4 px, then 6 px) adds its width.

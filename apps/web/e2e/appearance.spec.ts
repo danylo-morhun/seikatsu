@@ -5,15 +5,15 @@ test("appearance switches between Liquid Glass and Classic", async ({ page, cont
 	await context.clearCookies({ name: "design" });
 	await page.goto("/settings/appearance");
 	const html = page.locator("html");
-	const sidebar = page.locator('[data-slot="sidebar"]').first();
+	const dock = page.getByRole("navigation", { name: "Dock" });
 
 	await expect(html).toHaveAttribute("data-design", "glass");
-	await expect(sidebar).toHaveAttribute("data-variant", "floating");
+	await expect(dock).toHaveAttribute("data-look", "glass");
 
 	const appearance = page.getByRole("radiogroup", { name: "Appearance" });
 	await appearance.getByRole("radio", { name: /Classic/ }).click();
 	await expect(html).toHaveAttribute("data-design", "classic");
-	await expect(sidebar).toHaveAttribute("data-variant", "inset");
+	await expect(dock).toHaveAttribute("data-look", "classic");
 	await expect(appearance.getByRole("radio", { name: /Classic/ })).toHaveAttribute(
 		"aria-checked",
 		"true",
@@ -22,7 +22,7 @@ test("appearance switches between Liquid Glass and Classic", async ({ page, cont
 	// The server renders the chosen structure too, with no flash of the other look.
 	await page.reload();
 	await expect(html).toHaveAttribute("data-design", "classic");
-	await expect(sidebar).toHaveAttribute("data-variant", "inset");
+	await expect(dock).toHaveAttribute("data-look", "classic");
 
 	await appearance.getByRole("radio", { name: /Liquid Glass/ }).click();
 	await expect(html).toHaveAttribute("data-design", "glass");
