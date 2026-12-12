@@ -45,7 +45,7 @@ const DropdownMenuSubContent = React.forwardRef<
 		<DropdownMenuPrimitive.SubContent ref={ref} asChild {...props}>
 			<GlassPane
 				className={cn(
-					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) duration-150 ease-out data-[state=closed]:duration-100",
+					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:duration-300 data-[state=open]:ease-spring-snap data-[state=closed]:duration-100 data-[state=closed]:ease-out",
 					className,
 				)}
 			>
@@ -64,7 +64,7 @@ const DropdownMenuContent = React.forwardRef<
 		<DropdownMenuPrimitive.Content ref={ref} sideOffset={sideOffset} asChild {...props}>
 			<GlassPane
 				className={cn(
-					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) duration-150 ease-out data-[state=closed]:duration-100",
+					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:duration-300 data-[state=open]:ease-spring-snap data-[state=closed]:duration-100 data-[state=closed]:ease-out",
 					className,
 				)}
 			>

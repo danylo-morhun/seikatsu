@@ -22,7 +22,7 @@ function PopoverContent({
 			<PopoverPrimitive.Content align={align} sideOffset={sideOffset} asChild {...props}>
 				<GlassPane
 					className={cn(
-						"text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-popover-content-transform-origin) duration-150 ease-out data-[state=closed]:duration-100 z-50 w-72 rounded-menu p-4 outline-none",
+						"text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-popover-content-transform-origin) data-[state=open]:duration-300 data-[state=open]:ease-spring-snap data-[state=closed]:duration-100 data-[state=closed]:ease-out z-50 w-72 rounded-menu p-4 outline-none",
 						className,
 					)}
 				>

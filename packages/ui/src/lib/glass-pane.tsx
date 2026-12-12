@@ -30,11 +30,11 @@ const PANE: GlassOptics = {
  */
 export const GLASS_DIM = "bg-black/30";
 /**
- * Its way in and out: up from 92% on the kit's spring (omega 16, zeta 0.6, over 0.6 s), so it
+ * Its way in and out: up from 92% on `--ease-spring` over 0.6 s (the kit's spring, damping ~0.6), so it
  * lands a little past its size and settles; out to 97% in 150 ms. Phones keep their sheet slide.
  */
 export const GLASS_MOTION =
-	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-[0.92] data-[state=closed]:zoom-out-[0.97] data-[state=open]:duration-600 data-[state=open]:ease-[linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1)] data-[state=closed]:duration-150 data-[state=closed]:ease-out motion-reduce:data-[state=open]:zoom-in-100";
+	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-[0.92] data-[state=closed]:zoom-out-[0.97] data-[state=open]:duration-600 data-[state=open]:ease-spring data-[state=closed]:duration-150 data-[state=closed]:ease-out motion-reduce:data-[state=open]:zoom-in-100";
 /** The shadow under a modal pane (the kit's): deeper than a card's, so it stands off the page. */
 function PaneShadow() {
 	return (
