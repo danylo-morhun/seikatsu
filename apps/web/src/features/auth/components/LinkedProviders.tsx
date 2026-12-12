@@ -2,6 +2,7 @@
 
 import { Button } from "@seikatsu/ui/button";
 import { useActionState } from "react";
+import { EmptyNote } from "@/components/Section";
 import { Spinner } from "@/components/Spinner";
 import type { SettingsState } from "@/features/auth/actions/settings";
 import { unlinkProvider } from "@/features/auth/actions/settings";
@@ -54,6 +55,11 @@ export function LinkedProviders({
 	hasPassword: boolean;
 }) {
 	const canUnlink = providers.length + (hasPassword ? 1 : 0) > 1;
+	// No empty group (ui-rules.md rule 9): with no provider and no password, the email link is it.
+	if (providers.length === 0 && !hasPassword)
+		return (
+			<EmptyNote>Only a link sent to your email. Set a password to add another way in.</EmptyNote>
+		);
 
 	return (
 		<ul className="inset-group">
