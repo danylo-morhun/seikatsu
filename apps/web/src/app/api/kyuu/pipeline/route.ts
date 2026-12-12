@@ -11,17 +11,29 @@ import {
 	upsertSourced,
 } from "@/features/kyuu/lib/pipeline";
 import { verifyAccessToken } from "@/features/mcp/lib/oauth";
+import { putFile } from "@/lib/files";
 import { revalidateShell } from "@/lib/revalidate";
 
 // The job-search pipeline (../job-search, `scraper/lib/kyuu-sync.js`) reads and writes Kyuu here
 // with a personal token from Settings → Claude (`Authorization: Bearer sp_…`, write scope).
-// One POST per step: { op, ...input }.
+// One POST per step: { op, ...input }. `resume` keeps a generated PDF (base64) and returns
+// its link.
 
 const bodySchema = z.discriminatedUnion("op", [
 	z.object({ op: z.literal("known") }),
 	z.object({ op: z.literal("status"), posting: postingSchema }),
 	sourcedSchema.extend({ op: z.literal("sourced") }),
 	syncSchema.extend({ op: z.literal("sync") }),
+	z.object({
+		op: z.literal("resume"),
+		fileName: z
+			.string()
+			.min(1)
+			.max(200)
+			.regex(/^[^/\\]+\.pdf$/i),
+		// 5 MB of PDF.
+		data: z.string().max(7_000_000),
+	}),
 ]);
 
 export async function POST(req: NextRequest) {
@@ -46,6 +58,16 @@ export async function POST(req: NextRequest) {
 
 	if (!caller.scopes.includes("write")) {
 		return NextResponse.json({ error: "Token needs the write scope" }, { status: 403 });
+	}
+	if (body.op === "resume") {
+		const bytes = Buffer.from(body.data, "base64");
+		if (bytes.byteLength === 0 || bytes.subarray(0, 5).toString() !== "%PDF-") {
+			return NextResponse.json({ error: "Not a PDF" }, { status: 400 });
+		}
+		const fileUrl = await putFile(`kyuu-resumes/pipeline/${Date.now()}-${body.fileName}`, bytes, {
+			randomSuffix: true,
+		});
+		return NextResponse.json({ fileUrl, fileName: body.fileName });
 	}
 	const result =
 		body.op === "sourced"
