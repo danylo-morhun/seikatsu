@@ -11,6 +11,8 @@ User=seikatsu
 WorkingDirectory=/srv/seikatsu/current/apps/web
 Environment=NODE_ENV=production
 Environment=NEXT_TELEMETRY_DISABLED=1
+# Uploaded files (apps/web/src/lib/files.ts); outside the release dirs, so deploys keep them.
+Environment=FILES_DIR=/srv/seikatsu/shared/files
 ExecStart=/srv/seikatsu/current/apps/web/node_modules/.bin/next start -H 127.0.0.1 -p 3100
 Restart=always
 RestartSec=3
