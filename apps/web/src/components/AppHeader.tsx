@@ -144,7 +144,7 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 		<header
 			data-scrolled={scrolled || undefined}
 			className={cn(
-				"box-content flex h-14 shrink-0 items-center gap-1 bg-background px-2 pt-[env(safe-area-inset-top)] sm:px-6.5",
+				"box-content flex h-14 shrink-0 items-center gap-1 bg-background px-2 pt-[env(safe-area-inset-top)] pr-3.5 sm:px-6.5 sm:pr-7.5",
 				glass
 					? "md:top-0 md:z-30 md:transition-[background-color,box-shadow] md:duration-200 md:pointer-fine:sticky md:data-scrolled:bg-background/70 md:data-scrolled:shadow-[0_1px_0_var(--rule)] md:data-scrolled:backdrop-blur-xl md:data-scrolled:backdrop-saturate-150"
 					: "border-b border-border",
