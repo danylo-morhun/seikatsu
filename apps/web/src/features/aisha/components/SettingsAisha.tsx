@@ -196,7 +196,7 @@ function KurojiDefaults({ vehicle, accounts }: { vehicle: AishaVehicle; accounts
 			title="Kuroji"
 			description="A service's cost can go to Kuroji as an expense: paid from this account, into this category, unless you pick others when logging it."
 		>
-			<div className="grid max-w-lg gap-4 sm:grid-cols-2">
+			<div className="grid gap-4 sm:grid-cols-2">
 				<div className="space-y-2">
 					<p className="text-sm font-medium leading-none">Paid from</p>
 					<AccountPicker

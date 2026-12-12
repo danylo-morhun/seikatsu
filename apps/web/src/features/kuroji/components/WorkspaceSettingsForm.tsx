@@ -38,7 +38,6 @@ export function WorkspaceSettingsForm({ workspaceId, initialName, baseCurrency }
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					placeholder="My Workspace"
-					className="max-w-sm"
 				/>
 			</div>
 			<div className="space-y-2">
