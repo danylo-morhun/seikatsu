@@ -18,7 +18,6 @@ import { getReadings } from "@/features/aisha/actions/data";
 import { getOwnedVehicle, isUuid } from "@/features/aisha/actions/guard";
 import type { AishaVehicle } from "@/features/aisha/actions/vehicles";
 import { type ServiceFormValues, serviceFormSchema } from "@/features/aisha/lib/aisha-schemas";
-import { CURRENCY } from "@/features/aisha/lib/constants";
 import { readingConflict } from "@/features/aisha/lib/odometer";
 import {
 	type ExpenseAccounts,
@@ -29,7 +28,7 @@ import { revalidateShell } from "@/lib/revalidate";
 import { getCurrentWorkspace } from "@/lib/session";
 
 type Result = { error: string } | { success: true; warning?: string };
-type VisitExpense = { amount: number; date: string; description: string };
+type VisitExpense = { amount: number; currency: string; date: string; description: string };
 
 function revalidate() {
 	revalidatePath("/aisha", "layout");
@@ -121,7 +120,6 @@ export async function logService(vehicleId: string, values: ServiceFormValues): 
 				vehicleId,
 				...v,
 				cost: cost != null ? cost.toFixed(2) : null,
-				currency: CURRENCY,
 			})
 			.returning({ id: aishaServiceRecords.id });
 		await tx
@@ -137,6 +135,7 @@ export async function logService(vehicleId: string, values: ServiceFormValues): 
 	if (kuroji && cost) {
 		warning = await recordInKuroji(vehicle, recordId, kuroji, {
 			amount: cost,
+			currency: v.currency,
 			date: v.date,
 			description: expenseText(
 				vehicle,
@@ -160,7 +159,7 @@ async function recordInKuroji(
 	const failed = await recordLinkedExpense(
 		vehicle.workspaceId,
 		kuroji,
-		{ currency: CURRENCY, ...expense },
+		expense,
 		async (tx, transactionId) => {
 			await tx
 				.update(aishaServiceRecords)
@@ -221,6 +220,7 @@ export async function updateService(recordId: string, values: ServiceFormValues)
 
 	const expense = {
 		amount: cost ?? 0,
+		currency: v.currency,
 		date: v.date,
 		description: expenseText(
 			vehicle,
@@ -244,7 +244,7 @@ async function updateKurojiExpense(
 	transactionId: string,
 	expense: VisitExpense,
 ): Promise<string | undefined> {
-	const failed = await updateLinkedExpense(transactionId, { currency: CURRENCY, ...expense });
+	const failed = await updateLinkedExpense(transactionId, expense);
 	if (failed === "split") {
 		return "Saved. The Kuroji expense has more parts than one visit, so edit it in Kuroji.";
 	}

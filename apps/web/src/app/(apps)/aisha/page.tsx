@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Page } from "@/components/Page";
-import { getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
+import { costsInCurrency, getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
 import { AishaWelcome } from "@/features/aisha/components/AishaWelcome";
 import { NextView } from "@/features/aisha/components/NextView";
 import { CURRENCY } from "@/features/aisha/lib/constants";
@@ -24,7 +24,10 @@ export default async function AishaPage() {
 	}
 
 	const car = await getCar(vehicle, today);
-	const thisYear = car.services.filter((s) => s.date.startsWith(today.slice(0, 4)));
+	const thisYear = await costsInCurrency(
+		car.services.filter((s) => s.date.startsWith(today.slice(0, 4))),
+		today,
+	);
 
 	return (
 		<Page>
@@ -41,7 +44,7 @@ export default async function AishaPage() {
 				spent={{
 					amount: thisYear.reduce((n, s) => n + (s.cost != null ? Number(s.cost) : 0), 0),
 					services: thisYear.length,
-					currency: thisYear[0]?.currency ?? CURRENCY,
+					currency: CURRENCY,
 				}}
 			/>
 		</Page>
