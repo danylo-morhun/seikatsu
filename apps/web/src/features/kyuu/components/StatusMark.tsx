@@ -13,14 +13,18 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import { STATUS_CONFIG, type Status } from "../lib/stages";
 
-/** Each status: its glyph, and a colour by what it means for the search. */
+/**
+ * Each status: its glyph, and a colour by what it means for the search (ui-rules.md rule 6).
+ * The glyph tells statuses apart; colour only says where an application stands: not sent yet
+ * (muted), waiting (ink), moving (the Kyuu pigment), an offer (positive), a no (negative).
+ */
 export const STATUS_LOOK: Record<Status, { icon: typeof SentIcon; className: string }> = {
 	sourced: { icon: Search01Icon, className: "text-muted-foreground" },
-	drafted: { icon: Mail01Icon, className: "text-orange-600 dark:text-orange-300" },
-	applied: { icon: SentIcon, className: "text-sky-600 dark:text-sky-300" },
-	hr_screening: { icon: Call02Icon, className: "text-amber-600 dark:text-amber-300" },
-	technical_interview: { icon: DiamondIcon, className: "text-violet-600 dark:text-violet-300" },
-	offer: { icon: StarIcon, className: "text-emerald-600 dark:text-emerald-300" },
+	drafted: { icon: Mail01Icon, className: "text-muted-foreground" },
+	applied: { icon: SentIcon, className: "text-foreground" },
+	hr_screening: { icon: Call02Icon, className: "text-primary" },
+	technical_interview: { icon: DiamondIcon, className: "text-primary" },
+	offer: { icon: StarIcon, className: "text-positive" },
 	rejected: { icon: Cancel01Icon, className: "text-negative" },
 	withdrawn: { icon: Logout03Icon, className: "text-muted-foreground/70" },
 	ghosted: { icon: HourglassIcon, className: "text-muted-foreground/70" },

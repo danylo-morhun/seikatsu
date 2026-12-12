@@ -10,12 +10,8 @@ import { STATUS_LOOK } from "./StatusMark";
 
 const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 
-/** The funnel in the statuses' own colours, so a stage reads the same everywhere. */
+/** The funnel fills in the Kyuu pigment like every bar; only an offer turns positive. */
 const FUNNEL_TONE: Record<string, string> = {
-	Sent: STATUS_LOOK.applied.className,
-	Answered: "text-foreground/60",
-	Screening: STATUS_LOOK.hr_screening.className,
-	Interview: STATUS_LOOK.technical_interview.className,
 	Offer: STATUS_LOOK.offer.className,
 };
 const pct = (rate: number | null) => (rate == null ? null : Math.round(rate * 100));
