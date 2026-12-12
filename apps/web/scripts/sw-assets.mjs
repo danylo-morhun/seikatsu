@@ -6,7 +6,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = new URL("../.next/static/", import.meta.url).pathname;
-const build = (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? "dev").slice(0, 12);
+const build = (process.env.GITHUB_SHA ?? "dev").slice(0, 12);
 
 const files = (await readdir(root, { recursive: true, withFileTypes: true }))
 	.filter((f) => f.isFile() && !f.name.startsWith("sw-assets-") && !f.name.endsWith(".map"))
