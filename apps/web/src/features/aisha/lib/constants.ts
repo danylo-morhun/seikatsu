@@ -110,4 +110,5 @@ export function presetsFor(fuel: FuelType): MaintenancePreset[] {
 	return MAINTENANCE_PRESETS.filter((p) => !p.fuel || p.fuel.includes(fuel));
 }
 
+/** What totals (spent this year, the Year page) are shown in; each visit keeps its own currency. */
 export const CURRENCY = "PLN";

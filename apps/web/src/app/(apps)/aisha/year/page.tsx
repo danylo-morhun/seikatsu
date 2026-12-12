@@ -4,7 +4,7 @@ import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
-import { getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
+import { costsInCurrency, getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
 import { MonthRows, YearFigures, YearServices } from "@/features/aisha/components/YearSections";
 import { CURRENCY } from "@/features/aisha/lib/constants";
 import { carYear, carYears } from "@/features/aisha/lib/year";
@@ -29,9 +29,9 @@ export default async function AishaYearPage({
 	);
 	const asked = Number(rawYear);
 	const year = years.includes(asked) ? asked : thisYear;
-	const stats = carYear(car.readings, car.services, year);
+	const stats = carYear(car.readings, await costsInCurrency(car.services, today), year);
 	const lastMonth = year === thisYear ? Number(today.slice(5, 7)) - 1 : 11;
-	const currency = car.services[0]?.currency ?? CURRENCY;
+	const currency = CURRENCY;
 
 	return (
 		<Page className="space-y-10">

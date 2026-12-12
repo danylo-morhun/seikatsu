@@ -16,6 +16,7 @@ import {
 import { cache } from "react";
 import type { AishaVehicle } from "@/features/aisha/actions/vehicles";
 import type { ChromeData } from "@/features/aisha/components/AishaChrome";
+import { CURRENCY } from "@/features/aisha/lib/constants";
 import {
 	compareUrgency,
 	type DueStatus,
@@ -24,8 +25,10 @@ import {
 	type MaintenanceDue,
 	maintenanceDue,
 } from "@/features/aisha/lib/due";
+import { costsIn, type PricedVisit } from "@/features/aisha/lib/money";
 import { currentKm } from "@/features/aisha/lib/odometer";
 import { buildQueue, type Queued } from "@/features/aisha/lib/queue";
+import { getRates } from "@/features/kuroji/lib/exchange-rates";
 import { getCurrentWorkspace } from "@/lib/session";
 
 export type AishaItem = typeof aishaMaintenanceItems.$inferSelect;
@@ -192,13 +195,19 @@ export type AishaCar = Awaited<ReturnType<typeof getCar>>;
 export async function getChromeData(): Promise<ChromeData | null> {
 	const vehicle = await getCurrentVehicle();
 	if (!vehicle) return null;
-	const [readings, items] = await Promise.all([
+	const [readings, items, [latest]] = await Promise.all([
 		getReadings(vehicle.id),
 		db
 			.select({ id: aishaMaintenanceItems.id, name: aishaMaintenanceItems.name })
 			.from(aishaMaintenanceItems)
 			.where(eq(aishaMaintenanceItems.vehicleId, vehicle.id))
 			.orderBy(asc(aishaMaintenanceItems.name)),
+		db
+			.select({ currency: aishaServiceRecords.currency })
+			.from(aishaServiceRecords)
+			.where(eq(aishaServiceRecords.vehicleId, vehicle.id))
+			.orderBy(desc(aishaServiceRecords.date), desc(aishaServiceRecords.createdAt))
+			.limit(1),
 	]);
 	return {
 		vehicleId: vehicle.id,
@@ -206,5 +215,15 @@ export async function getChromeData(): Promise<ChromeData | null> {
 		currentKm: currentKm(readings),
 		items,
 		kurojiDefaults: { walletId: vehicle.kurojiWalletId, categoryId: vehicle.kurojiCategoryId },
+		currency: latest?.currency ?? CURRENCY,
 	};
+}
+
+/** Visits' costs in Aisha's currency (`CURRENCY`) at `today`'s display rates, for totals. */
+export async function costsInCurrency(visits: PricedVisit[], today: string) {
+	const foreign = visits.flatMap((v) =>
+		v.cost != null && v.currency !== CURRENCY ? [v.currency] : [],
+	);
+	const rates = foreign.length ? await getRates(foreign, CURRENCY, today) : new Map();
+	return costsIn(visits, CURRENCY, rates);
 }

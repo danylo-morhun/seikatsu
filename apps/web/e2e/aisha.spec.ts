@@ -73,7 +73,7 @@ test("log a service from the queue, into Kuroji, then edit its date", async ({ p
 		"true",
 	);
 	await dialog.getByLabel("Mileage, km").fill("101 500");
-	await dialog.getByLabel("Cost, PLN").fill("450");
+	await dialog.getByLabel("Cost", { exact: true }).fill("450");
 	await dialog.getByRole("button", { name: "Record in Kuroji" }).click();
 	await dialog.getByRole("combobox", { name: "Paid from" }).click();
 	await page.getByRole("option").first().click();

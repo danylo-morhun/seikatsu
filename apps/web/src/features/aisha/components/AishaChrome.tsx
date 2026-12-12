@@ -22,6 +22,8 @@ export interface ChromeData {
 	currentKm: number;
 	items: { id: string; name: string }[];
 	kurojiDefaults: KurojiDefaults;
+	/** The latest visit's currency: a new visit starts in it. */
+	currency: string;
 }
 
 /**
@@ -114,6 +116,7 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 						currentKm={car.currentKm}
 						items={car.items}
 						kurojiDefaults={car.kurojiDefaults}
+						currency={car.currency}
 					/>
 					<ReadingDialog
 						open={mileage.open}

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { DOCUMENT_TYPES, FUEL_TYPES, TRANSMISSIONS } from "./constants";
+import { CURRENCIES } from "@/features/kuroji/lib/constants";
+import { CURRENCY, DOCUMENT_TYPES, FUEL_TYPES, TRANSMISSIONS } from "./constants";
 
 const optionalText = z
 	.string()
@@ -62,6 +63,8 @@ export const serviceFormSchema = z.object({
 	km,
 	itemIds: z.array(z.string().uuid()).min(1, "Pick at least one item"),
 	cost: z.number().min(0).max(1_000_000).nullable(),
+	/** The cost's currency (any Kuroji currency); totals convert it into `CURRENCY`. */
+	currency: z.enum(CURRENCIES).default(CURRENCY),
 	shop: optionalText,
 	note: optionalText,
 	/** Also record the cost as a Kuroji expense, paid from `walletId` into `categoryId`. */

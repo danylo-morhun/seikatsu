@@ -227,6 +227,7 @@ export function HistoryView({
 				currentKm={car.currentKm}
 				items={car.items}
 				kurojiDefaults={car.kurojiDefaults}
+				currency={car.currency}
 			/>
 			<ReadingDialog
 				open={editingReading != null}

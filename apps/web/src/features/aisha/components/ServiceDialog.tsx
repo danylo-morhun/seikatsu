@@ -10,6 +10,11 @@ import {
 	DialogTitle,
 	Input,
 	Label,
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
 } from "@seikatsu/ui";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -24,6 +29,7 @@ import { parseNumber } from "@/features/aisha/lib/format";
 import { QUEUED_TOAST, saveService } from "@/features/aisha/lib/offline";
 import { localToday } from "@/features/aisha/lib/today";
 import { AccountPicker } from "@/features/kuroji/components/AccountSelect";
+import { CURRENCIES, type Currency, toCurrency } from "@/features/kuroji/lib/constants";
 import { useFormOptions } from "@/features/kuroji/lib/form-options-store";
 import { useHeld } from "@/hooks/useHeld";
 import { useKeptDraft } from "@/hooks/useKeptDraft";
@@ -35,6 +41,7 @@ type Form = {
 	km: string;
 	itemIds: string[];
 	cost: string;
+	currency: Currency;
 	shop: string;
 	note: string;
 	kuroji: boolean;
@@ -47,12 +54,14 @@ function formOf(
 	preselected: string[],
 	currentKm: number,
 	defaults: KurojiDefaults,
+	currency: string,
 ): Form {
 	return {
 		date: service?.date ?? localToday(),
 		km: String(service?.km ?? currentKm),
 		itemIds: service ? service.items.map((i) => i.id) : preselected,
 		cost: service?.cost != null ? String(Number(service.cost)).replace(".", ",") : "",
+		currency: toCurrency(service?.currency ?? currency),
 		shop: service?.shop ?? "",
 		note: service?.note ?? "",
 		// Recorded last time: offer it again.
@@ -75,6 +84,7 @@ export function ServiceDialog({
 	currentKm,
 	items,
 	kurojiDefaults,
+	currency = CURRENCY,
 	service: serviceProp = null,
 	preselected = [],
 }: {
@@ -86,13 +96,17 @@ export function ServiceDialog({
 	currentKm: number;
 	items: { id: string; name: string }[];
 	kurojiDefaults: KurojiDefaults;
+	/** A new visit's currency (the latest visit's). */
+	currency?: string;
 	/** null = log a new visit. */
 	service?: ServiceWithItems | null;
 	preselected?: string[];
 }) {
 	const service = useHeld(serviceProp, open);
 	const id = useId();
-	const [form, setForm] = useState(() => formOf(service, preselected, currentKm, kurojiDefaults));
+	const [form, setForm] = useState(() =>
+		formOf(service, preselected, currentKm, kurojiDefaults, currency),
+	);
 	const [error, setError] = useState<{ field?: keyof Form; message: string } | null>(null);
 	const [isSaving, startSave] = useTransition();
 	const linked = service?.kurojiTransactionId != null;
@@ -109,7 +123,7 @@ export function ServiceDialog({
 	const draft = useKeptDraft();
 	useEffect(() => {
 		if (open && !draft.resume(!service && preselected.length === 0)) {
-			setForm(formOf(service, preselected, currentKm, kurojiDefaults));
+			setForm(formOf(service, preselected, currentKm, kurojiDefaults, currency));
 			setError(null);
 		}
 		// Each opening starts from what was asked for, not from the last edit.
@@ -151,6 +165,7 @@ export function ServiceDialog({
 			km,
 			itemIds: form.itemIds,
 			cost,
+			currency: form.currency,
 			shop: form.shop,
 			note: form.note,
 			kuroji: toKuroji ? { walletId: form.walletId, categoryId: form.categoryId } : null,
@@ -252,17 +267,31 @@ export function ServiceDialog({
 
 					<div className="grid grid-cols-2 gap-3">
 						<div className="space-y-2">
-							<Label htmlFor={`${id}-cost`}>Cost, {CURRENCY}</Label>
-							<Input
-								id={`${id}-cost`}
-								inputMode="decimal"
-								autoComplete="off"
-								placeholder="Optional"
-								className="font-figures"
-								value={form.cost}
-								aria-invalid={invalid("cost")}
-								onChange={(e) => set("cost", e.target.value)}
-							/>
+							<Label htmlFor={`${id}-cost`}>Cost</Label>
+							<div className="flex gap-2">
+								<Input
+									id={`${id}-cost`}
+									inputMode="decimal"
+									autoComplete="off"
+									placeholder="Optional"
+									className="min-w-0 font-figures"
+									value={form.cost}
+									aria-invalid={invalid("cost")}
+									onChange={(e) => set("cost", e.target.value)}
+								/>
+								<Select value={form.currency} onValueChange={(c) => set("currency", toCurrency(c))}>
+									<SelectTrigger aria-label="Currency" className="w-auto shrink-0">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										{CURRENCIES.map((c) => (
+											<SelectItem key={c} value={c}>
+												{c}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div>
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor={`${id}-shop`}>Garage</Label>
