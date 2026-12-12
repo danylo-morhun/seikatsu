@@ -82,7 +82,13 @@ export const ApplicationRowItem = memo(function ApplicationRowItem({
 
 	// The row is its own stacking context: the hover sits under every cell, whatever their order.
 	return (
-		<li data-app-row className={cn(TABLE_GRID, "group/row relative isolate py-1 md:-mx-2 md:px-2")}>
+		<li
+			data-app-row
+			className={cn(
+				TABLE_GRID,
+				"group/row relative isolate py-1 md:-mx-(--row-bleed) md:px-(--row-bleed)",
+			)}
+		>
 			<span className="relative hidden font-figures text-xs whitespace-nowrap text-muted-foreground sm:block">
 				{formatDay(row.dateApplied, today)}
 			</span>
