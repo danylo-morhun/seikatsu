@@ -1,15 +1,8 @@
 "use client";
 
 import { LookProvider } from "@seikatsu/ui";
-import { LIGHT, setGlassTempo } from "@seikatsu/ui/liquid-glass/engine";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { DESIGN_COOKIE, type Design } from "@/lib/design";
-
-// The kit's motion at Emil Kowalski's timings, as the rest of the app moves (Motion rules).
-setGlassTempo("quick");
-// No press light on surfaces: over a large pane (a dialog, a menu) a soft white light where each
-// click lands, fading out after it, reads as flicker. Buttons keep their own press flash.
-LIGHT.on = false;
 
 const DesignContext = createContext<{ design: Design; setDesign: (design: Design) => void }>({
 	design: "glass",
