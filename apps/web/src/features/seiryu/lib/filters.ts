@@ -290,7 +290,13 @@ export function matchesPriority(priority: string | null, picked: string[], op: P
 	return op === "not" ? !hit : hit;
 }
 
-export function applyFilters(cards: CardData[], f: Filters, today: string): CardData[] {
+/** What the filters read off a card: the board's cards and the sidebar's slim ones both have it. */
+export type FilterableCard = Pick<
+	CardData,
+	"priority" | "groupId" | "assignee" | "dueDate" | "startOn"
+> & { labels: { id: string }[] };
+
+export function applyFilters<T extends FilterableCard>(cards: T[], f: Filters, today: string): T[] {
 	if (!f.later) cards = cards.filter((card) => !isLater(card, today));
 	if (filterCount(f) === 0) return cards;
 	return cards.filter(
