@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Page } from "@/components/Page";
 import { getApplication } from "@/features/kyuu/actions/applications";
 import { ApplicationPage } from "@/features/kyuu/components/ApplicationPage";
 import { EVENT_KINDS, type EventKind } from "@/features/kyuu/lib/stages";
@@ -20,8 +21,8 @@ export default async function KyuuApplicationPage({
 		: null;
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page width="reading">
 			<ApplicationPage application={result.data} today={today} logKind={logKind} />
-		</div>
+		</Page>
 	);
 }

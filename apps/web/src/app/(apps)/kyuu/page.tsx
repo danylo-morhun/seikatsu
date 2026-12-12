@@ -1,3 +1,4 @@
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import {
 	getApplicationsPage,
@@ -37,14 +38,14 @@ export default async function KyuuPage({
 
 	if (counts.all + counts.archived === 0 && mail.items.length === 0) {
 		return (
-			<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+			<Page>
 				<KyuuWelcome />
-			</div>
+			</Page>
 		);
 	}
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page>
 			<PageTitle title="Applications" />
 			<MailInbox items={mail.items} choices={mail.choices} today={today} />
 			<AllView
@@ -61,6 +62,6 @@ export default async function KyuuPage({
 				pageCount={Math.ceil(total / APPLICATIONS_PAGE_SIZE)}
 				today={today}
 			/>
-		</div>
+		</Page>
 	);
 }

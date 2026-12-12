@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { Page } from "@/components/Page";
 import { QuietAdd } from "@/components/QuietAdd";
 import { usePendingOps } from "@/features/pwa/lib/use-outbox";
 import {
@@ -196,7 +197,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 	const finished = book.status === "read";
 
 	return (
-		<div className="px-4 pt-5 pb-28 sm:px-8 md:pb-10">
+		<Page width="reading">
 			<div className="mb-6 flex items-center justify-between gap-4">
 				<Link
 					href="/tsundoku"
@@ -502,7 +503,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 					if (result && "error" in result) toast.error(result.error);
 				}}
 			/>
-		</div>
+		</Page>
 	);
 }
 

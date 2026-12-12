@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Page } from "@/components/Page";
 import { getChromeData, getHoshii } from "@/features/hoshii/actions/data";
 import { NowView } from "@/features/hoshii/components/NowView";
 import { HoshiiWelcome } from "@/features/hoshii/components/Welcome";
@@ -12,7 +13,7 @@ export default async function HoshiiPage() {
 	const [data, chrome] = await Promise.all([getHoshii(workspace, today), getChromeData(workspace)]);
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page width="reading">
 			{data.items.length === 0 ? (
 				<HoshiiWelcome hasPiggy={data.piggy != null} />
 			) : (
@@ -28,6 +29,6 @@ export default async function HoshiiPage() {
 					today={today}
 				/>
 			)}
-		</div>
+		</Page>
 	);
 }

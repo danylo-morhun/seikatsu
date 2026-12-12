@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
@@ -32,7 +33,7 @@ export default async function AishaYearPage({
 	const currency = car.services[0]?.currency ?? CURRENCY;
 
 	return (
-		<div className="space-y-10 px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page className="space-y-10">
 			<PageTitle title={`${year}`} subtitle={`${vehicle.make} ${vehicle.model}`} />
 			<div className="space-y-6">
 				{years.length > 1 && <YearSwitch years={years} year={year} base="/aisha/year" />}
@@ -56,6 +57,6 @@ export default async function AishaYearPage({
 					<YearServices services={car.services.filter((s) => s.date.startsWith(String(year)))} />
 				</section>
 			</div>
-		</div>
+		</Page>
 	);
 }

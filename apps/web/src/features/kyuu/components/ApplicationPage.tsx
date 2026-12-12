@@ -108,7 +108,7 @@ export function ApplicationPage({
 	const waiting = status === "applied" ? app.waiting : null;
 
 	return (
-		<article className="mx-auto max-w-2xl">
+		<article className="max-w-2xl">
 			<Link
 				href="/kyuu"
 				prefetch

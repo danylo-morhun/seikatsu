@@ -1,3 +1,4 @@
+import { Page } from "@/components/Page";
 import { getTodayHabits } from "@/features/keizoku/actions/logs";
 import { getActivity } from "@/features/keizoku/actions/stats";
 import { Heatmap } from "@/features/keizoku/components/Heatmap";
@@ -14,7 +15,7 @@ export default async function KeizokuPage() {
 	const checkIns = activity.reduce((n, d) => n + d.done, 0);
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page width="reading">
 			{habits.length === 0 ? (
 				<KeizokuWelcome />
 			) : (
@@ -36,6 +37,6 @@ export default async function KeizokuPage() {
 					}
 				/>
 			)}
-		</div>
+		</Page>
 	);
 }

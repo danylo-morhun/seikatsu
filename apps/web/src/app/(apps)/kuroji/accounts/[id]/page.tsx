@@ -4,6 +4,7 @@ import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { Page } from "@/components/Page";
 import { getAccountActivity, getAccountDetail } from "@/features/kuroji/actions/account-detail";
 import { getBalances } from "@/features/kuroji/actions/balances";
 import {
@@ -109,7 +110,7 @@ export default async function AccountDetailPage({
 		periodParams ? `${href}${href.includes("?") ? "&" : "?"}${periodParams}` : href;
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:pt-8 md:pb-8">
+		<Page>
 			<div className="mb-6">
 				<Link
 					href={withPeriod("/kuroji?tab=accounts")}
@@ -217,6 +218,6 @@ export default async function AccountDetailPage({
 					dateTo={period.to}
 				/>
 			</div>
-		</div>
+		</Page>
 	);
 }

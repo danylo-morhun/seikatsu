@@ -1,3 +1,4 @@
+import { Page } from "@/components/Page";
 import { CalendarKeys } from "@/features/calendar/components/CalendarKeys";
 import { type CalendarView, hrefOf, viewKeyHrefs } from "@/features/calendar/lib/calendar";
 import { Dashboard } from "@/features/home/components/Dashboard";
@@ -53,14 +54,14 @@ export function AppsView({ ws, today, started, calendar }: Props) {
 	);
 
 	return (
-		<div className="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 sm:px-8 md:py-8">
+		<Page>
 			<CalendarKeys hrefs={{ ...viewKeyHrefs(today, today), c: hrefOf(calendar) }} />
 			<Dashboard
 				slots={slots}
 				widgets={widgets}
 				header={<h1 className="text-xl font-semibold tracking-tight md:text-3xl">Apps</h1>}
 			/>
-		</div>
+		</Page>
 	);
 }
 

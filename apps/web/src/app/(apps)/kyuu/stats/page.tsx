@@ -1,3 +1,4 @@
+import { Page } from "@/components/Page";
 import { getSources, getStats } from "@/features/kyuu/actions/applications";
 import { StatsView } from "@/features/kyuu/components/StatsView";
 import { parseKyuuFilters, type RawKyuuSearchParams } from "@/features/kyuu/lib/search-params";
@@ -11,8 +12,8 @@ export default async function KyuuStatsPage({
 	const [stats, sources] = await Promise.all([getStats(filters), getSources()]);
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page>
 			<StatsView stats={stats} sources={sources.map((s) => s.source)} />
-		</div>
+		</Page>
 	);
 }

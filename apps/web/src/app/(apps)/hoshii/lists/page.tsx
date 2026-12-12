@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Page } from "@/components/Page";
 import { getChromeData, getHoshii, live } from "@/features/hoshii/actions/data";
 import { ListsView } from "@/features/hoshii/components/ListsView";
 import { getCurrentWorkspace } from "@/lib/session";
@@ -34,7 +35,7 @@ export default async function HoshiiListsPage({
 		.sort((a, b) => ORDER[stage(a)] - ORDER[stage(b)] || key(a).localeCompare(key(b)));
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page>
 			<ListsView
 				items={data.items}
 				shown={shown}
@@ -45,6 +46,6 @@ export default async function HoshiiListsPage({
 				chrome={chrome}
 				today={today}
 			/>
-		</div>
+		</Page>
 	);
 }

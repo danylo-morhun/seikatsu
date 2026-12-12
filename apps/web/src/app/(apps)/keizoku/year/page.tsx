@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getYearStats } from "@/features/keizoku/actions/stats";
@@ -23,7 +24,7 @@ export default async function KeizokuYearPage({
 	const activeDays = stats.days.filter((d) => d.done > 0).length;
 
 	return (
-		<div className="space-y-10 px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page className="space-y-10">
 			<PageTitle title={`${year} in habits`} />
 			<div className="space-y-6">
 				{stats.years.length > 1 && (
@@ -69,6 +70,6 @@ export default async function KeizokuYearPage({
 					<MonthRows stats={stats} lastMonth={lastMonth} />
 				</section>
 			</div>
-		</div>
+		</Page>
 	);
 }

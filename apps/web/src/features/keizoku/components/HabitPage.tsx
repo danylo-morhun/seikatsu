@@ -32,6 +32,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { Page } from "@/components/Page";
 import { deleteHabit, type KeizokuHabit } from "@/features/keizoku/actions/habits";
 import type { DayCell } from "@/features/keizoku/actions/logs";
 import type { HabitSummary } from "@/features/keizoku/actions/stats";
@@ -203,7 +204,7 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 	const unit = (n: number) => runUnit(habit, n);
 
 	return (
-		<div className="px-4 pt-5 pb-28 sm:px-8 md:pb-10">
+		<Page width="reading">
 			<div className="mb-6 flex items-center justify-between gap-4">
 				<Link
 					href={archived ? "/keizoku/archive" : "/keizoku"}
@@ -422,6 +423,6 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 					else router.replace(archived ? "/keizoku/archive" : "/keizoku");
 				}}
 			/>
-		</div>
+		</Page>
 	);
 }
