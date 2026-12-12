@@ -245,13 +245,13 @@ export function LibraryView({ books: server, shelves, today }: Props) {
 	return (
 		<div className="space-y-6">
 			<PageTitle title="Library" className="mb-0" />
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
 				<SegmentSwitch
 					value={filters.segment}
 					counts={counts}
 					onChange={(segment) => navigate({ ...filters, segment })}
 				/>
-				<div className="flex items-center gap-2">
+				<div className="flex min-w-0 items-center gap-2 sm:flex-1">
 					<SearchBox ref={searchRef} value={query} onChange={setQuery} />
 					<FilterMenu
 						filters={filters}

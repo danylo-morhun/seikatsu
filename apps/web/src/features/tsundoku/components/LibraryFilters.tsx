@@ -87,7 +87,7 @@ export const SearchBox = forwardRef<
 	{ value: string; onChange: (value: string) => void }
 >(function SearchBox({ value, onChange }, ref) {
 	return (
-		<div className="relative min-w-0 flex-1 sm:max-w-64">
+		<div className="relative min-w-0 flex-1">
 			<HugeiconsIcon
 				icon={Search01Icon}
 				aria-hidden
