@@ -52,7 +52,7 @@ export function SegmentSwitch({
 		<nav aria-label="Piles" className="relative flex rounded-button bg-surface p-0.5">
 			<span
 				aria-hidden
-				className="absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/4)] rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-250 ease-in-out motion-reduce:transition-none"
+				className="absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/4)] rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-400 ease-spring-snap motion-reduce:transition-none"
 				style={{ transform: `translateX(${index * 100}%)` }}
 			/>
 			{options.map((o) => {
@@ -129,7 +129,7 @@ export function ViewSwitch({
 		>
 			<span
 				aria-hidden
-				className="absolute inset-y-0.5 left-0.5 w-9 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-200 ease-in-out motion-reduce:transition-none"
+				className="absolute inset-y-0.5 left-0.5 w-9 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-400 ease-spring-snap motion-reduce:transition-none"
 				style={{ transform: `translateX(${view === "list" ? 100 : 0}%)` }}
 			/>
 			{(

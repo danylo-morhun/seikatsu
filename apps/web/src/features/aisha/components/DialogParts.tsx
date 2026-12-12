@@ -38,7 +38,7 @@ export function Segmented<T extends string>({
 		>
 			<span
 				aria-hidden
-				className="absolute inset-y-0.5 left-0.5 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-200 ease-in-out motion-reduce:transition-none"
+				className="absolute inset-y-0.5 left-0.5 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-400 ease-spring-snap motion-reduce:transition-none"
 				style={{
 					width: `calc((100% - 0.25rem) / ${options.length})`,
 					transform: `translateX(${Math.max(index, 0) * 100}%)`,

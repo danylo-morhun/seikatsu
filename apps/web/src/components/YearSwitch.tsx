@@ -20,7 +20,7 @@ export function YearSwitch({
 		>
 			<span
 				aria-hidden
-				className="absolute inset-y-0.5 left-0.5 w-14 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-250 ease-in-out motion-reduce:transition-none"
+				className="absolute inset-y-0.5 left-0.5 w-14 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-400 ease-spring-snap motion-reduce:transition-none"
 				style={{ transform: `translateX(${index * 100}%)` }}
 			/>
 			{years.map((y, i) => (

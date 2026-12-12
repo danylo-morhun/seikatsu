@@ -12,7 +12,7 @@ export function TravelUnderline({ indicator }: { indicator: Indicator | null }) 
 			className={cn(
 				"pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left rounded-full bg-primary",
 				indicator.moved &&
-					"transition-transform duration-300 ease-in-out motion-reduce:transition-none",
+					"transition-transform duration-400 ease-spring-snap motion-reduce:transition-none",
 			)}
 			style={{ transform: `translateX(${indicator.x}px) scaleX(${indicator.w})` }}
 		/>

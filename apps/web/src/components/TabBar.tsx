@@ -144,7 +144,7 @@ function ClassicBar({ label, items, active, action }: Props) {
 				{litColumn >= 0 && (
 					<span
 						aria-hidden
-						className="pointer-events-none absolute top-1.5 left-1 flex justify-center transition-transform duration-300 ease-in-out motion-reduce:transition-none"
+						className="pointer-events-none absolute top-1.5 left-1 flex justify-center transition-transform duration-600 ease-spring motion-reduce:transition-none"
 						style={{
 							width: `calc((100% - 0.5rem) / ${columns})`,
 							transform: `translateX(${litColumn * 100}%)`,
