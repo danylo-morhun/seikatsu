@@ -87,7 +87,7 @@ export function KyuuFilters({
 
 	return (
 		<div className="flex flex-wrap items-center gap-2">
-			<div className="relative min-w-0 flex-1 basis-56 sm:max-w-xs">
+			<div className="relative min-w-0 flex-1 max-sm:basis-full sm:max-w-xs sm:basis-56">
 				<HugeiconsIcon
 					icon={Search01Icon}
 					className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -109,7 +109,10 @@ export function KyuuFilters({
 
 			{statuses && statuses.length > 1 && (
 				<Select value={status} onValueChange={(v) => setParam("status", v === "all" ? null : v)}>
-					<SelectTrigger aria-label="Status" className="w-36">
+					<SelectTrigger
+						aria-label="Status"
+						className="w-36 max-sm:w-auto max-sm:min-w-0 max-sm:grow max-sm:basis-[40%]"
+					>
 						<SelectValue>{STATUS_CONFIG[status as Status]?.label ?? "Any status"}</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
@@ -125,7 +128,10 @@ export function KyuuFilters({
 
 			{sources.length > 0 && (
 				<Select value={source} onValueChange={(v) => setParam("source", v === "all" ? null : v)}>
-					<SelectTrigger aria-label="Source" className="w-36">
+					<SelectTrigger
+						aria-label="Source"
+						className="w-36 max-sm:w-auto max-sm:min-w-0 max-sm:grow max-sm:basis-[40%]"
+					>
 						{/* Named here too: the server renders no item to read the label from. */}
 						<SelectValue>{source === "all" ? "Any source" : source}</SelectValue>
 					</SelectTrigger>
@@ -141,7 +147,10 @@ export function KyuuFilters({
 			)}
 
 			<Select value={method} onValueChange={(v) => setParam("method", v === "all" ? null : v)}>
-				<SelectTrigger aria-label="How it was sent" className="w-36">
+				<SelectTrigger
+					aria-label="How it was sent"
+					className="w-36 max-sm:w-auto max-sm:min-w-0 max-sm:grow max-sm:basis-[40%]"
+				>
 					<SelectValue>
 						{method === "auto"
 							? "By the pipeline"

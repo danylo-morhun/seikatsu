@@ -115,10 +115,10 @@ export function AllView({
 			</PageTabs>
 
 			<div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-				<div className="min-w-0 flex-1">
+				<div className="min-w-0 flex-1 max-sm:basis-full">
 					<KyuuFilters sources={sources} statuses={VIEW_STATUSES[view] ?? STATUSES} />
 				</div>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-sm text-muted-foreground max-sm:px-(--head-inset)">
 					<span className="font-figures">{total}</span>{" "}
 					{total === 1 ? "application" : "applications"}
 				</p>
