@@ -38,6 +38,12 @@ const PARTS: { part: string; home: string[]; copy: RegExp }[] = [
 		copy: /justify-between gap-3 border-b border-\(--head-rule\) px-\(--head-inset\) pb-2/,
 	},
 	{
+		part: "an app's kanji seal (Seal)",
+		home: ["components/Seal.tsx"],
+		// A pigment-tinted square holding a kanji.
+		copy: /items-center justify-center rounded-(md|\[7px\]) bg-primary\/1\d text-\[1[23]px\]/,
+	},
+	{
 		part: "a row's done circle (CheckCircle)",
 		home: ["components/CheckCircle.tsx"],
 		copy: /size-\[22px\][^"]*before:-inset-\[9px\]/,
