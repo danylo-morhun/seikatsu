@@ -7,9 +7,11 @@ import {
 	db,
 	desc,
 	eq,
+	inArray,
 	isNull,
 	lte,
 	or,
+	seiryuCardLabels,
 	seiryuCards,
 	seiryuColumns,
 	seiryuProjects,
@@ -24,6 +26,7 @@ import {
 	reorderProjectsSchema,
 	updateProjectSchema,
 } from "@/features/seiryu/lib/seiryu-schemas";
+import type { SidebarCards } from "@/features/seiryu/lib/sidebar-counts";
 import { generateKeyBetween, generateNKeysBetween } from "@/lib/position";
 import { revalidateShell } from "@/lib/revalidate";
 import { getUserToday } from "@/lib/timezone";
@@ -42,11 +45,8 @@ export async function getProjects() {
 	return listProjects(workspace.id);
 }
 
-/**
- * Open cards per project: live cards outside the finish column. `shownOn` (a day) leaves out
- * the cards hidden till after it, so the count matches what the board shows on that day.
- */
-export async function getOpenCardCounts(shownOn?: string): Promise<Record<string, number>> {
+/** Open cards per project: live cards outside the finish column. */
+export async function getOpenCardCounts(): Promise<Record<string, number>> {
 	const workspace = await requireWorkspace();
 
 	const rows = await db
@@ -59,7 +59,6 @@ export async function getOpenCardCounts(shownOn?: string): Promise<Record<string
 				eq(seiryuProjects.workspaceId, workspace.id),
 				isNull(seiryuCards.archivedAt),
 				eq(seiryuColumns.isDone, false),
-				shownOn ? or(isNull(seiryuCards.startOn), lte(seiryuCards.startOn, shownOn)) : undefined,
 			),
 		)
 		.groupBy(seiryuColumns.projectId);
@@ -71,9 +70,56 @@ export async function getOpenCardCounts(shownOn?: string): Promise<Record<string
 	return counts;
 }
 
-/** The sidebar's counts: the cards each board shows today (none hidden till later). */
-export async function getBoardCardCounts(): Promise<Record<string, number>> {
-	return getOpenCardCounts(await getUserToday());
+/**
+ * Every open card, only the fields the filters read: the sidebar counts each board under its
+ * saved filters in the browser, so a new filter updates the counts with no request. Tens of
+ * rows, so they travel as a prop.
+ */
+export async function getSidebarCards(): Promise<SidebarCards> {
+	const workspace = await requireWorkspace();
+	const [rows, today] = await Promise.all([
+		db
+			.select({
+				id: seiryuCards.id,
+				projectId: seiryuCards.projectId,
+				priority: seiryuCards.priority,
+				groupId: seiryuCards.groupId,
+				assignee: seiryuCards.assignee,
+				dueDate: seiryuCards.dueDate,
+				startOn: seiryuCards.startOn,
+			})
+			.from(seiryuCards)
+			.innerJoin(seiryuColumns, eq(seiryuCards.columnId, seiryuColumns.id))
+			.innerJoin(seiryuProjects, eq(seiryuColumns.projectId, seiryuProjects.id))
+			.where(
+				and(
+					eq(seiryuProjects.workspaceId, workspace.id),
+					isNull(seiryuCards.archivedAt),
+					eq(seiryuColumns.isDone, false),
+				),
+			),
+		getUserToday(),
+	]);
+	const links =
+		rows.length === 0
+			? []
+			: await db
+					.select({ cardId: seiryuCardLabels.cardId, labelId: seiryuCardLabels.labelId })
+					.from(seiryuCardLabels)
+					.where(
+						inArray(
+							seiryuCardLabels.cardId,
+							rows.map((r) => r.id),
+						),
+					);
+	const labels = new Map<string, { id: string }[]>();
+	for (const { cardId, labelId } of links) {
+		labels.set(cardId, [...(labels.get(cardId) ?? []), { id: labelId }]);
+	}
+	return {
+		today,
+		cards: rows.map(({ id, ...card }) => ({ ...card, labels: labels.get(id) ?? [] })),
+	};
 }
 
 /** Claude's open cards across every project, none hidden till later: the count beside its queue. */

@@ -14,13 +14,15 @@ import {
 import type { ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
 import { ProjectList } from "@/features/seiryu/components/ProjectList";
 import { SeiryuNavTabs } from "@/features/seiryu/components/SeiryuNavTabs";
+import type { SidebarCards } from "@/features/seiryu/lib/sidebar-counts";
 import { rememberAppEntry } from "@/lib/app-entry";
 
 type Project = ProjectSummary & { position: string };
 
 interface Props {
 	projects: Project[];
-	cardCounts: Record<string, number>;
+	/** Open cards, slim: the project list counts them under each board's filters. */
+	sidebarCards: SidebarCards;
 	/** Claude's open cards, beside its queue. */
 	claudeCount: number;
 	user: SeiryuUser;
@@ -31,7 +33,7 @@ const NAV =
 	"flex h-9 items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Focus, Claude's queue and the projects on the left from 768px (a quiet list, no box); the board fills the rest. */
-export function SeiryuLayout({ projects, cardCounts, claudeCount, user, children }: Props) {
+export function SeiryuLayout({ projects, sidebarCards, claudeCount, user, children }: Props) {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const onFocus = pathname === "/seiryu";
@@ -87,11 +89,11 @@ export function SeiryuLayout({ projects, cardCounts, claudeCount, user, children
 					<ProjectList
 						projects={projects}
 						activeProjectId={activeProjectId}
-						cardCounts={cardCounts}
+						sidebarCards={sidebarCards}
 					/>
 				</aside>
 				<div className="flex min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
-				<SeiryuNavTabs projects={projects} cardCounts={cardCounts} />
+				<SeiryuNavTabs projects={projects} sidebarCards={sidebarCards} />
 			</div>
 		</SeiryuUserProvider>
 	);
