@@ -296,8 +296,10 @@ export function TodayView({
 						aria-hidden
 						className={`${ROW_GRID} items-end gap-y-1 border-b border-(--head-rule) px-(--group-px) pb-2`}
 					>
-						<span />
-						<h2 className="text-sm font-medium">Habits</h2>
+						{/* Starts on the same line as every section head (ui-rules.md rule 11), not on the names. */}
+						<h2 className="col-span-2 ms-[calc(var(--head-inset)-var(--group-px))] text-sm font-medium">
+							Habits
+						</h2>
 						<span className={`${RUN_COL} text-[11px] text-muted-foreground`}>Run</span>
 						<span className={STRIP}>
 							{week.map((d) => (
