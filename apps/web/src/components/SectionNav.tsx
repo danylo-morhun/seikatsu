@@ -4,7 +4,7 @@ import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { useRef } from "react";
 import { useDesign } from "@/components/DesignProvider";
-import { LensLabel, LensMark, LensTrack, lensTab } from "@/components/LensTrack";
+import { LensLabel, LensSlot, LensTrack, lensTab } from "@/components/LensTrack";
 import { TravelUnderline } from "@/components/TravelUnderline";
 import { useIndicator } from "@/hooks/useIndicator";
 
@@ -45,16 +45,14 @@ function Segmented({ label, sections, current, onSelect }: Props) {
 						key={value}
 						href={href}
 						prefetch
-						role={tab.role}
-						aria-selected={tab["aria-selected"]}
 						aria-current={active ? "page" : undefined}
 						onClick={() => onSelect(value)}
 						className={cn(
-							tab.className,
+							tab,
 							"flex items-center justify-center rounded-full px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring lg:px-4",
 						)}
 					>
-						{active && <LensMark />}
+						<LensSlot lit={active} />
 						<LensLabel>{text}</LensLabel>
 					</Link>
 				);
