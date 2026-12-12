@@ -25,10 +25,10 @@ test("an app switched off leaves the menus and Apps", async ({ page }) => {
 	await page.goto("/apps");
 	await expect(page.getByRole("region", { name: "Seiryu" })).toBeVisible();
 	await expect(
-		page.locator("[data-sidebar=sidebar]").getByRole("link", { name: "Kyuu" }),
+		page.getByRole("navigation", { name: "Dock" }).getByRole("link", { name: "Kyuu" }),
 	).toHaveCount(0);
 	await expect(
-		page.locator("[data-sidebar=sidebar]").getByRole("link", { name: "Kuroji" }),
+		page.getByRole("navigation", { name: "Dock" }).getByRole("link", { name: "Kuroji" }),
 	).toBeVisible();
 
 	// Its pages send you to where it's switched on.

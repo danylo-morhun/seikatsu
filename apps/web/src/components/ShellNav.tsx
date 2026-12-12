@@ -3,7 +3,7 @@
 import { QuillWrite01Icon } from "@hugeicons/core-free-icons";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { SHELL } from "@/components/AppSidebar";
+import { SHELL } from "@/components/AppDock";
 import { TabBar, TabBarAction } from "@/components/TabBar";
 import { openCapture } from "@/features/capture/lib/key";
 
