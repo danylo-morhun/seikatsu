@@ -6,7 +6,7 @@ const { auth } = NextAuth(authConfig);
 
 const PUBLIC_EXACT = ["/", "/privacy", "/terms", "/offline"];
 // /oauth/authorize signs the user in itself, then comes back to the consent.
-const PUBLIC_PREFIXES = ["/auth/", "/oauth/"];
+const PUBLIC_PREFIXES = ["/auth/", "/oauth/", "/files/"];
 
 export default auth((req) => {
 	const { pathname } = req.nextUrl;
