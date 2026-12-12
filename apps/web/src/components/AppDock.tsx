@@ -138,7 +138,7 @@ export function AppDock({ user }: { user?: User | null }) {
 	const [menuOpen, setMenuOpen] = useState(false);
 
 	const tile = cn("flex size-10 shrink-0 items-center justify-center", "rounded-[var(--tile-r)]");
-	const rule = <div aria-hidden className="my-2 ml-[22px] h-px w-5 bg-border" />;
+	const rule = <div aria-hidden className="mx-1 my-2 h-px bg-border" />;
 
 	return (
 		<nav
