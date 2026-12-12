@@ -8,6 +8,8 @@ import {
 	desc,
 	eq,
 	isNull,
+	lte,
+	or,
 	seiryuCards,
 	seiryuColumns,
 	seiryuProjects,
@@ -24,6 +26,7 @@ import {
 } from "@/features/seiryu/lib/seiryu-schemas";
 import { generateKeyBetween, generateNKeysBetween } from "@/lib/position";
 import { revalidateShell } from "@/lib/revalidate";
+import { getUserToday } from "@/lib/timezone";
 
 // Layout and page both need the list; cache() makes it one query per request.
 const listProjects = cache((workspaceId: string) =>
@@ -39,8 +42,11 @@ export async function getProjects() {
 	return listProjects(workspace.id);
 }
 
-/** Open cards per project: live cards outside the finish column. */
-export async function getOpenCardCounts(): Promise<Record<string, number>> {
+/**
+ * Open cards per project: live cards outside the finish column. `shownOn` (a day) leaves out
+ * the cards hidden till after it, so the count matches what the board shows on that day.
+ */
+export async function getOpenCardCounts(shownOn?: string): Promise<Record<string, number>> {
 	const workspace = await requireWorkspace();
 
 	const rows = await db
@@ -53,6 +59,7 @@ export async function getOpenCardCounts(): Promise<Record<string, number>> {
 				eq(seiryuProjects.workspaceId, workspace.id),
 				isNull(seiryuCards.archivedAt),
 				eq(seiryuColumns.isDone, false),
+				shownOn ? or(isNull(seiryuCards.startOn), lte(seiryuCards.startOn, shownOn)) : undefined,
 			),
 		)
 		.groupBy(seiryuColumns.projectId);
@@ -64,9 +71,15 @@ export async function getOpenCardCounts(): Promise<Record<string, number>> {
 	return counts;
 }
 
-/** Claude's open cards across every project: the count beside its queue. */
+/** The sidebar's counts: the cards each board shows today (none hidden till later). */
+export async function getBoardCardCounts(): Promise<Record<string, number>> {
+	return getOpenCardCounts(await getUserToday());
+}
+
+/** Claude's open cards across every project, none hidden till later: the count beside its queue. */
 export async function getClaudeOpenCount(): Promise<number> {
 	const workspace = await requireWorkspace();
+	const today = await getUserToday();
 	const [row] = await db
 		.select({ total: count() })
 		.from(seiryuCards)
@@ -78,6 +91,7 @@ export async function getClaudeOpenCount(): Promise<number> {
 				isNull(seiryuCards.archivedAt),
 				eq(seiryuColumns.isDone, false),
 				eq(seiryuCards.assignee, "claude"),
+				or(isNull(seiryuCards.startOn), lte(seiryuCards.startOn, today)),
 			),
 		);
 	return row?.total ?? 0;
