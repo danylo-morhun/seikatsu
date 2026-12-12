@@ -2,6 +2,7 @@ import { cn } from "@seikatsu/ui";
 import { Figure, Figures } from "@/components/Figures";
 import type { ServiceWithItems } from "@/features/aisha/actions/data";
 import { formatDate, formatKm, formatMoney, formatNumber } from "@/features/aisha/lib/format";
+import type { Skip } from "@/features/aisha/lib/skipped";
 import type { CarYear } from "@/features/aisha/lib/year";
 import { BAR_FILL, barClip } from "@/lib/bar";
 
@@ -172,6 +173,36 @@ export function YearServices({ services }: { services: ServiceWithItems[] }) {
 					</span>
 					<span className="font-figures text-sm font-medium">
 						{s.cost != null ? formatMoney(Number(s.cost), s.currency) : "—"}
+					</span>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+
+/** What came due in the year and wasn't done in time: when it fell due, and done late or not yet. */
+export function YearSkipped({ skips }: { skips: Skip[] }) {
+	if (skips.length === 0) {
+		return <p className="py-6 text-sm text-muted-foreground">Nothing skipped.</p>;
+	}
+	return (
+		<ol className="inset-group">
+			{skips.map((s) => (
+				<li
+					key={`${s.itemId}-${s.due}`}
+					className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5"
+				>
+					<span className="min-w-0">
+						<span className="block truncate text-sm">{s.name}</span>
+						<span className="block truncate text-xs text-muted-foreground">
+							Due {formatDate(s.due)}
+							{s.doneOn ? ` · done ${formatDate(s.doneOn)}` : " · not done"}
+						</span>
+					</span>
+					<span className={cn("font-figures text-sm font-medium", !s.doneOn && "text-negative")}>
+						{s.doneOn ? `${days(s.daysLate)} late` : days(s.daysLate)}
 					</span>
 				</li>
 			))}

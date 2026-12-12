@@ -5,8 +5,14 @@ import { PageTitle } from "@/components/PageTitle";
 import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
 import { costsInCurrency, getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
-import { MonthRows, YearFigures, YearServices } from "@/features/aisha/components/YearSections";
+import {
+	MonthRows,
+	YearFigures,
+	YearServices,
+	YearSkipped,
+} from "@/features/aisha/components/YearSections";
 import { CURRENCY } from "@/features/aisha/lib/constants";
+import { skippedIn } from "@/features/aisha/lib/skipped";
 import { carYear, carYears } from "@/features/aisha/lib/year";
 import { getUserToday } from "@/lib/timezone";
 
@@ -30,6 +36,17 @@ export default async function AishaYearPage({
 	const asked = Number(rawYear);
 	const year = years.includes(asked) ? asked : thisYear;
 	const stats = carYear(car.readings, await costsInCurrency(car.services, today), year);
+	const skips = car.items
+		.flatMap((item) =>
+			skippedIn(
+				item,
+				car.services.filter((s) => s.items.some((i) => i.id === item.id)),
+				car.readings,
+				year,
+				today,
+			),
+		)
+		.sort((a, b) => a.due.localeCompare(b.due));
 	const lastMonth = year === thisYear ? Number(today.slice(5, 7)) - 1 : 11;
 	const currency = CURRENCY;
 
@@ -49,10 +66,16 @@ export default async function AishaYearPage({
 					<SectionHead id="year-months" title="By month" className="mb-3" />
 					<MonthRows year={stats} lastMonth={lastMonth} currency={currency} />
 				</section>
-				<section aria-labelledby="year-services">
-					<SectionHead id="year-services" title="Services" className="mb-3" />
-					<YearServices services={car.services.filter((s) => s.date.startsWith(String(year)))} />
-				</section>
+				<div className="space-y-10">
+					<section aria-labelledby="year-skipped">
+						<SectionHead id="year-skipped" title="Skipped" className="mb-3" />
+						<YearSkipped skips={skips} />
+					</section>
+					<section aria-labelledby="year-services">
+						<SectionHead id="year-services" title="Services" className="mb-3" />
+						<YearServices services={car.services.filter((s) => s.date.startsWith(String(year)))} />
+					</section>
+				</div>
 			</div>
 		</Page>
 	);
