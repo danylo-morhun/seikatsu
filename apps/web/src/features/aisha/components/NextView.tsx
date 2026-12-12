@@ -273,7 +273,7 @@ export function NextView({
 				</div>
 			</ContextArea>
 
-			<div className="mt-6 flex flex-wrap gap-x-6">
+			<div className="mt-2 flex flex-wrap gap-x-6">
 				<QuietAdd onClick={() => setEditing({ kind: "document", doc: null, renew: false })}>
 					{car.documentCount === 0 ? "Add insurance or inspection" : "Add a document"}
 				</QuietAdd>

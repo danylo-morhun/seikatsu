@@ -194,7 +194,7 @@ function GhostBar({ ids }: { ids: string[] }) {
 	const { actions } = useApplicationArea();
 	const [confirming, setConfirming] = useState(false);
 	return (
-		<div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3">
+		<div className="mt-5 flex flex-wrap items-center justify-between gap-3 group-card">
 			<p className="text-sm">
 				<span className="font-figures font-medium">{ids.length}</span>{" "}
 				<span className="text-muted-foreground">

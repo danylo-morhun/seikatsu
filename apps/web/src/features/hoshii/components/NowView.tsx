@@ -323,7 +323,7 @@ export function NowView({ data, chrome, today }: Props) {
 				</div>
 			</ContextArea>
 
-			<div className="mt-6">
+			<div className="mt-2">
 				<QuietAdd onClick={() => requestAdd()}>Add a want</QuietAdd>
 			</div>
 			{layer}
