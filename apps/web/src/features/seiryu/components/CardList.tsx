@@ -4,7 +4,7 @@ import { CheckListIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import { memo } from "react";
-import { EmptyNote } from "@/components/Section";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
@@ -29,21 +29,23 @@ export function CardList({ columns, cardsByColumn, groupNames, today, onOpen }: 
 				const cards = cardsByColumn.get(column.id) ?? [];
 				return (
 					<section key={column.id} aria-labelledby={`list-${column.id}`} className="mb-4">
-						<h2
+						<SectionHead
 							id={`list-${column.id}`}
-							className="flex items-center gap-2 border-b border-(--head-rule) px-(--head-inset) py-2 text-xs font-medium text-muted-foreground"
-						>
-							<span
-								aria-hidden
-								className={cn(
-									"size-2.5 shrink-0 rounded-full border-[1.5px]",
-									column.isDone ? "border-primary bg-primary" : "border-current",
-								)}
-								style={column.color ? { borderColor: column.color } : undefined}
-							/>
-							<span className="text-foreground">{column.name}</span>
-							<span className="font-figures tabular-nums">{cards.length}</span>
-						</h2>
+							title={
+								<span className="flex items-center gap-2">
+									<span
+										aria-hidden
+										className={cn(
+											"size-2.5 shrink-0 rounded-full border-[1.5px]",
+											column.isDone ? "border-primary bg-primary" : "border-current",
+										)}
+										style={column.color ? { borderColor: column.color } : undefined}
+									/>
+									{column.name}
+								</span>
+							}
+							count={cards.length}
+						/>
 						{cards.length === 0 ? (
 							<EmptyNote>No cards</EmptyNote>
 						) : (
