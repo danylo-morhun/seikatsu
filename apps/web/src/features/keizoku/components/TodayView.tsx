@@ -343,7 +343,7 @@ export function TodayView({
 
 			<section
 				aria-labelledby="keizoku-year"
-				className="mt-12 animate-rise"
+				className="mt-10 animate-rise"
 				style={{ "--i": 4 } as React.CSSProperties}
 			>
 				<SectionHead id="keizoku-year" title="The last year" className="mb-3" />
