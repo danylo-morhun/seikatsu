@@ -32,6 +32,8 @@ function SheetOverlay({
 	return (
 		<SheetPrimitive.Overlay
 			data-slot="sheet-overlay"
+			// The glass pictures the page as it is, not its dim (the kit's backdrop does the same).
+			data-glass-skip=""
 			className={cn(
 				"fixed inset-0 z-50 duration-300 ease-drawer data-closed:duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
 				useLook() === "glass" ? GLASS_DIM : "bg-black/80 supports-backdrop-filter:backdrop-blur-xs",
