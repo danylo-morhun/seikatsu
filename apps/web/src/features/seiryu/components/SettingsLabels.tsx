@@ -93,7 +93,7 @@ export function SettingsLabels({ labels }: { labels: Row[] }) {
 										</DropdownMenuItem>
 										<DropdownMenuSeparator />
 										<DropdownMenuItem
-											className="text-destructive focus:text-destructive"
+											className="text-destructive data-[highlighted]:bg-destructive"
 											onClick={() => setDeleting(label)}
 										>
 											<HugeiconsIcon icon={Delete01Icon} className="mr-2 h-4 w-4" />

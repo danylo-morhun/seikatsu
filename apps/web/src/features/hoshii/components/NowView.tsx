@@ -599,7 +599,7 @@ export function RowMenu({
 			</ContextMenuItem>
 			<ContextMenuSeparator />
 			<ContextMenuItem
-				className="text-destructive focus:text-destructive"
+				className="text-destructive data-[highlighted]:bg-destructive"
 				onSelect={() => actions.remove(item)}
 			>
 				<HugeiconsIcon icon={Delete01Icon} />

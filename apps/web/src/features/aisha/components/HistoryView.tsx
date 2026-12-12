@@ -159,7 +159,7 @@ export function HistoryView({
 								<>
 									<ContextMenuSeparator />
 									<ContextMenuItem
-										className="text-destructive focus:text-destructive"
+										className="text-destructive data-[highlighted]:bg-destructive"
 										onSelect={() => setDeleting(menu)}
 									>
 										<HugeiconsIcon icon={Delete01Icon} />

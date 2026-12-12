@@ -163,4 +163,15 @@ export {
 export { useIsMobile } from "./hooks/use-mobile";
 export { GlassFill } from "./lib/glass-fill";
 export { type Look, LookProvider, useLook } from "./lib/look";
+export {
+	MENU_CHECK,
+	MENU_ITEM,
+	MENU_ITEM_PICK,
+	MENU_LABEL,
+	MENU_PANE,
+	MENU_ROW,
+	MENU_ROW_ON,
+	MENU_SEPARATOR,
+	MENU_SHORTCUT,
+} from "./lib/menu";
 export { cn } from "./lib/utils";

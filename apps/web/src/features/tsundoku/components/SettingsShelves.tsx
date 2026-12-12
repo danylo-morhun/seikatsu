@@ -94,7 +94,7 @@ export function SettingsShelves({ shelves }: { shelves: ShelfWithCount[] }) {
 									</DropdownMenuItem>
 									<DropdownMenuSeparator />
 									<DropdownMenuItem
-										className="text-destructive focus:text-destructive"
+										className="text-destructive data-[highlighted]:bg-destructive"
 										onClick={() => setDeleting(shelf)}
 									>
 										<HugeiconsIcon icon={Delete01Icon} className="mr-2 h-4 w-4" />

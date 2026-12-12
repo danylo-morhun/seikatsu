@@ -2,7 +2,7 @@
 
 import { Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { cn, Input } from "@seikatsu/ui";
+import { cn, Input, MENU_LABEL, MENU_ROW, MENU_ROW_ON } from "@seikatsu/ui";
 import { useEffect, useId, useState } from "react";
 import type { CategoryGroup, CategoryOption } from "@/features/kuroji/lib/category-groups";
 
@@ -109,10 +109,7 @@ export function CategoryList({
 						className="not-first:mt-1 not-first:border-t not-first:border-rule not-first:pt-1"
 					>
 						{g.heading && (
-							<div
-								id={`${listId}-${g.key}`}
-								className="truncate px-3 pt-2 pb-1 text-xs text-muted-foreground"
-							>
+							<div id={`${listId}-${g.key}`} className={cn(MENU_LABEL, "truncate")}>
 								{g.heading}
 							</div>
 						)}
@@ -127,10 +124,7 @@ export function CategoryList({
 									tabIndex={-1}
 									onPointerMove={() => setActive(i)}
 									onClick={() => onPick(o)}
-									className={cn(
-										"flex h-10 cursor-pointer items-center gap-2 rounded-[0.3rem] px-3 text-sm max-sm:h-11",
-										i === activeIndex && "bg-surface-2",
-									)}
+									className={cn(MENU_ROW, "max-sm:min-h-11", i === activeIndex && MENU_ROW_ON)}
 								>
 									<span className="min-w-0 truncate">{o.label}</span>
 									{o.hint && (
@@ -138,12 +132,7 @@ export function CategoryList({
 											{o.hint}
 										</span>
 									)}
-									{o.id === currentId && (
-										<HugeiconsIcon
-											icon={Tick02Icon}
-											className="ml-auto h-4 w-4 shrink-0 text-primary"
-										/>
-									)}
+									{o.id === currentId && <HugeiconsIcon icon={Tick02Icon} className="ml-auto" />}
 								</div>
 							);
 						})}

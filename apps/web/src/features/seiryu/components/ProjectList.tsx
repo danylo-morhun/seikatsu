@@ -219,7 +219,7 @@ export function ProjectList({
 										</ContextMenuItem>
 										<ContextMenuSeparator />
 										<ContextMenuItem
-											className="text-destructive focus:text-destructive"
+											className="text-destructive data-[highlighted]:bg-destructive"
 											onSelect={() => setDeleting(menuProject)}
 										>
 											<HugeiconsIcon icon={Delete01Icon} />
@@ -365,7 +365,10 @@ function ProjectRow({
 						Edit
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onDelete}>
+					<DropdownMenuItem
+						className="text-destructive data-[highlighted]:bg-destructive"
+						onClick={onDelete}
+					>
 						<HugeiconsIcon icon={Delete01Icon} className="mr-2 h-4 w-4" />
 						Delete…
 					</DropdownMenuItem>

@@ -164,7 +164,7 @@ export function BookMenuItems({
 
 			<ContextMenuSeparator />
 			<ContextMenuItem
-				className="text-destructive focus:text-destructive"
+				className="text-destructive data-[highlighted]:bg-destructive"
 				onSelect={() => actions.delete(id)}
 			>
 				<HugeiconsIcon icon={Delete01Icon} />

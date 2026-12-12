@@ -265,7 +265,7 @@ export function CardMenuItems({ card, columns, projectLabels, groups, today, act
 				<ContextMenuShortcut>A</ContextMenuShortcut>
 			</ContextMenuItem>
 			<ContextMenuItem
-				className="text-destructive focus:text-destructive"
+				className="text-destructive data-[highlighted]:bg-destructive"
 				onSelect={() => actions.delete(id)}
 			>
 				<HugeiconsIcon icon={Delete01Icon} />
