@@ -200,7 +200,12 @@ async function MoneyFigures({
 	const m = await loadMoney(ws, today);
 	if (!m) return <p className="mt-3 text-sm text-muted-foreground">Couldn't read the money.</p>;
 	return (
-		<dl className={cn("grid grid-cols-3 gap-3", alone ? "mt-auto items-end pt-6" : "mt-3")}>
+		<dl
+			className={cn(
+				"grid grid-cols-3 gap-3",
+				alone ? "mt-auto items-end pt-6 max-sm:grid-cols-2" : "mt-3",
+			)}
+		>
 			<Stat label="This month" value={money(m.spentThisMonth, m.currency)} lead large={alone} />
 			<Stat label="Today" value={money(m.spentToday, m.currency)} large={alone} />
 			<Stat label="Net worth" value={money(m.netWorth, m.currency)} large={alone} />
@@ -220,7 +225,7 @@ function Stat({
 	large?: boolean;
 }) {
 	return (
-		<div className="min-w-0">
+		<div className={cn("min-w-0", lead && large && "max-sm:col-span-2")}>
 			<dt className="truncate text-xs text-muted-foreground">{label}</dt>
 			<dd
 				className={cn(
