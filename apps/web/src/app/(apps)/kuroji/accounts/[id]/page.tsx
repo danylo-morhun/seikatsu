@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Page } from "@/components/Page";
+import { SectionHead } from "@/components/Section";
 import { getAccountActivity, getAccountDetail } from "@/features/kuroji/actions/account-detail";
 import { getBalances } from "@/features/kuroji/actions/balances";
 import {
@@ -172,9 +173,7 @@ export default async function AccountDetailPage({
 
 					{subAccounts.length > 0 && (
 						<section aria-labelledby="subs-title">
-							<h2 id="subs-title" className="mb-3 text-sm font-medium">
-								Sub-accounts
-							</h2>
+							<SectionHead id="subs-title" title="Sub-accounts" />
 							<ul className="inset-group">
 								{subAccounts.map((sub) => {
 									const subBalance = displayBalance(sub.type, Number(sub.balance));
