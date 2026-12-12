@@ -87,7 +87,7 @@ export function KyuuFilters({
 
 	return (
 		<div className="flex flex-wrap items-center gap-2">
-			<div className="relative min-w-0 flex-1 max-sm:basis-full sm:max-w-xs sm:basis-56">
+			<div className="relative min-w-0 flex-1 basis-56 max-sm:basis-full">
 				<HugeiconsIcon
 					icon={Search01Icon}
 					className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
