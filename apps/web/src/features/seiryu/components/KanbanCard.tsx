@@ -193,14 +193,27 @@ const CardBody = memo(
 						.filter(Boolean)
 						.join(" ")}
 				</span>
-				<div aria-hidden className="flex min-w-0 items-center justify-between gap-2">
-					<span className="truncate text-[11px] leading-none text-muted-foreground">{group}</span>
-					<AssigneeAvatar assignee={card.assignee} size="xs" />
-				</div>
+				{/* The avatar sits beside the group, or beside the title when there's no group. */}
+				{group && (
+					<div aria-hidden className="flex min-w-0 items-center justify-between gap-2">
+						<span className="truncate text-[11px] leading-none text-muted-foreground">{group}</span>
+						<AssigneeAvatar assignee={card.assignee} size="xs" />
+					</div>
+				)}
 
-				<p id={id && `${id}-title`} className="text-sm leading-snug [overflow-wrap:anywhere]">
-					{card.title}
-				</p>
+				<div className="flex min-w-0 items-start justify-between gap-2">
+					<p
+						id={id && `${id}-title`}
+						className="min-w-0 text-sm leading-snug [overflow-wrap:anywhere]"
+					>
+						{card.title}
+					</p>
+					{!group && (
+						<span aria-hidden className="shrink-0 pt-px">
+							<AssigneeAvatar assignee={card.assignee} size="xs" />
+						</span>
+					)}
+				</div>
 				{waitingOn && (
 					<p aria-hidden className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
 						<HugeiconsIcon icon={Link04Icon} className="h-3.5 w-3.5 shrink-0" />
