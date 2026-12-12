@@ -1,9 +1,9 @@
 // The user's calendar day, resolved on the server. Not a "use server" module.
 // The browser reports its IANA zone via the `tz` cookie (TimezoneSync); before that exists,
-// Vercel's geo header is a good guess. Day-based features (Keizoku) render with this instead
+// it's UTC. Day-based features (Keizoku) render with this instead
 // of fetching from the client after hydration.
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { currentActor } from "@/lib/actor";
 
 export const TZ_COOKIE = "tz";
@@ -21,11 +21,8 @@ export function isValidZone(zone: string | undefined): zone is string {
 export async function getUserTimeZone(): Promise<string> {
 	const actor = currentActor();
 	if (actor) return actor.timeZone;
-	const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
-	const fromCookie = cookieStore.get(TZ_COOKIE)?.value;
-	if (isValidZone(fromCookie)) return fromCookie;
-	const fromGeo = headerStore.get("x-vercel-ip-timezone") ?? undefined;
-	return isValidZone(fromGeo) ? fromGeo : "UTC";
+	const fromCookie = (await cookies()).get(TZ_COOKIE)?.value;
+	return isValidZone(fromCookie) ? fromCookie : "UTC";
 }
 
 /** The calendar day (YYYY-MM-DD) an instant falls on in `timeZone`. */
