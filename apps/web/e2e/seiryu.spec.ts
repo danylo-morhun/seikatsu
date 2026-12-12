@@ -404,3 +404,72 @@ test("Focus lists what's due across projects and finishes it in place", async ({
 		})
 		.not.toBeNull();
 });
+
+test("filters follow the user to another board; the sidebar counts under them", async ({
+	page,
+}) => {
+	const wsId = await workspaceId();
+	const [todo] = await db
+		.select({ id: seiryuColumns.id })
+		.from(seiryuColumns)
+		.where(and(eq(seiryuColumns.projectId, projectId), eq(seiryuColumns.name, "Todo")));
+	if (!todo) throw new Error("no Todo column");
+	await db
+		.insert(seiryuCards)
+		.values({ projectId, columnId: todo.id, title: "Ship it", priority: "high", position: "a1" });
+	const [other] = await db
+		.insert(seiryuProjects)
+		.values({ workspaceId: wsId, name: "E2E other", position: "a1" })
+		.returning({ id: seiryuProjects.id });
+	if (!other) throw new Error("project not created");
+	const [otherTodo] = await db
+		.insert(seiryuColumns)
+		.values({ projectId: other.id, name: "Todo", position: "a0" })
+		.returning({ id: seiryuColumns.id });
+	if (!otherTodo) throw new Error("column not created");
+	await db.insert(seiryuCards).values([
+		{
+			projectId: other.id,
+			columnId: otherTodo.id,
+			title: "Fix the leak",
+			priority: "high",
+			position: "a0",
+		},
+		{ projectId: other.id, columnId: otherTodo.id, title: "Tidy up", position: "a1" },
+		// Hidden till later: not on the board, so not in its count.
+		{
+			projectId: other.id,
+			columnId: otherTodo.id,
+			title: "Next year",
+			position: "a2",
+			startOn: "2099-01-01",
+		},
+	]);
+
+	const sidebar = page.getByRole("complementary");
+	const row = (name: string) => sidebar.getByRole("link", { name: new RegExp(name) });
+
+	// Unfiltered, each board counts what it shows.
+	await page.goto(`/seiryu/${projectId}`);
+	await expect(row("E2E other")).toContainText("2");
+	await expect(row("E2E other")).not.toContainText("/");
+
+	// A priority filter on one board…
+	await page.goto(`/seiryu/${projectId}?priority=high`);
+	await expect(page.getByRole("button", { name: "Write tests" })).toBeHidden();
+	await expect(row("E2E other")).toContainText("1 / 2");
+
+	// …goes along to the other board through the sidebar, and comes back.
+	await row("E2E other").click();
+	await expect(page).toHaveURL(new RegExp(`/seiryu/${other.id}\\?priority=high`));
+	await expect(page.getByRole("button", { name: "Fix the leak" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Tidy up" })).toBeHidden();
+
+	await row("E2E board").click();
+	await expect(page).toHaveURL(new RegExp(`/seiryu/${projectId}\\?priority=high`));
+
+	// A bare link (another page, a bookmark) reopens with the saved filters too.
+	await page.goto(`/seiryu/${other.id}`);
+	await expect(page).toHaveURL(/priority=high/);
+	await expect(page.getByRole("button", { name: "Tidy up" })).toBeHidden();
+});
