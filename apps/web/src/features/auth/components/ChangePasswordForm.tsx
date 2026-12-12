@@ -33,7 +33,7 @@ export function ChangePasswordForm({ hasPassword }: Props) {
 
 	return (
 		<form action={action} className="space-y-4">
-			<div className="grid max-w-xl gap-4 sm:grid-cols-2">
+			<div className="grid gap-4 sm:grid-cols-2">
 				{hasPassword && (
 					<div className="space-y-2">
 						<Label htmlFor={`${id}-current`}>Current password</Label>

@@ -55,7 +55,7 @@ export function SettingsHoshii({
 				title="Piggy"
 				description="A Kuroji account you save into for wants. Its balance pays for the Plan from the top: the first want is covered in full before the next gets anything."
 			>
-				<div className="flex max-w-lg flex-wrap items-center gap-3">
+				<div className="flex flex-wrap items-center gap-3">
 					<div className="min-w-56 flex-1">
 						<AccountPicker
 							aria-label="Piggy"
@@ -83,7 +83,7 @@ export function SettingsHoshii({
 				title="Purchases in Kuroji"
 				description="“Bought it” records an expense: paid from this account, into this category, unless you pick others then. Give the category a monthly budget in Kuroji and Now shows what's left of it."
 			>
-				<div className="grid max-w-lg gap-4 sm:grid-cols-2">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<div className="space-y-2">
 						<p className="text-sm font-medium leading-none">Paid from</p>
 						<AccountPicker
@@ -111,7 +111,7 @@ export function SettingsHoshii({
 				title="Cooling"
 				description="How long a new want waits before Hoshii asks if you still want it, by its price. A changed price while cooling re-times it."
 			>
-				<div className="max-w-lg inset-group text-sm">
+				<div className="inset-group text-sm">
 					<TierRow
 						label={
 							<>
@@ -240,13 +240,13 @@ function Lists({ lists }: { lists: HoshiiList[] }) {
 			meta={lists.length}
 		>
 			{lists.length > 0 && (
-				<ul className="max-w-lg inset-group">
+				<ul className="inset-group">
 					{lists.map((list) => (
 						<ListRow key={list.id} list={list} onDelete={() => setDeleting(list)} />
 					))}
 				</ul>
 			)}
-			<form onSubmit={add} className="mt-3 flex max-w-lg gap-2">
+			<form onSubmit={add} className="mt-3 flex gap-2">
 				<Input
 					aria-label="New list"
 					placeholder="New list"

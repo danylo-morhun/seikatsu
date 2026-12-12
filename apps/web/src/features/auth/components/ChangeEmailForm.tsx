@@ -30,7 +30,7 @@ export function ChangeEmailForm({ pendingEmail }: Props) {
 					switch.
 				</p>
 			)}
-			<div className="max-w-sm space-y-2">
+			<div className="space-y-2">
 				<Label htmlFor={`${id}-email`}>New email</Label>
 				<Input
 					id={`${id}-email`}
