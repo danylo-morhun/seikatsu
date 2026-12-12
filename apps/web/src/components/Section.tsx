@@ -31,16 +31,13 @@ export function SectionHead({
 				className,
 			)}
 		>
-			<h2
-				id={id}
-				className={cn(
-					"flex min-w-0 items-baseline gap-2 text-sm font-medium",
-					tone === "negative" && "text-negative",
-				)}
-			>
-				<span className="shrink-0">{title}</span>
-				{note && <span className="truncate font-normal text-muted-foreground">{note}</span>}
-			</h2>
+			{/* The note sits beside the heading, not in it: the heading's name stays the title alone. */}
+			<div className="flex min-w-0 items-baseline gap-2 text-sm">
+				<h2 id={id} className={cn("shrink-0 font-medium", tone === "negative" && "text-negative")}>
+					{title}
+				</h2>
+				{note && <span className="truncate text-muted-foreground">{note}</span>}
+			</div>
 			{(action || count != null) && (
 				<div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
 					{action}
