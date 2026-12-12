@@ -38,7 +38,7 @@ export function KyuuChrome({
 }) {
 	const pathname = usePathname();
 	const router = useRouter();
-	const [capture, setCapture] = useState({ open: false, instant: false });
+	const [capture, setCapture] = useState({ open: false });
 	const [deleting, setDeleting] = useState<DeleteRequest | null>(null);
 
 	useEffect(() => {
@@ -48,14 +48,14 @@ export function KyuuChrome({
 		}
 		function onKeyDown(e: KeyboardEvent) {
 			const k = pageKey(e);
-			if (k === "n") setCapture({ open: true, instant: true });
+			if (k === "n") setCapture({ open: true });
 			else if (k === "1") go("/kyuu");
 			else if (k === "2") go("/kyuu/stats");
 			else if (k === ",") go("/settings/kyuu");
 			else return;
 			e.preventDefault();
 		}
-		const onNew = () => setCapture({ open: true, instant: false });
+		const onNew = () => setCapture({ open: true });
 		const onDelete = (e: Event) => setDeleting((e as CustomEvent<DeleteRequest>).detail);
 		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener(NEW_APPLICATION_EVENT, onNew);
@@ -92,7 +92,6 @@ export function KyuuChrome({
 
 			<ApplicationDialog
 				open={capture.open}
-				instant={capture.instant}
 				onOpenChange={(v) => setCapture((c) => ({ ...c, open: v }))}
 				sources={sources}
 				resumeFiles={resumeFiles}

@@ -101,9 +101,8 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 	const pending = usePendingOps("tsundoku.");
 	const initial = useMemo(() => overlayBooks([server], pending)[0] ?? server, [server, pending]);
 	const [book, setBook] = useState(initial);
-	const [editing, setEditing] = useState<{ open: boolean; instant: boolean }>({
+	const [editing, setEditing] = useState<{ open: boolean }>({
 		open: false,
-		instant: false,
 	});
 	// Logging a new day (session null) or editing a logged one.
 	const [dayDialog, setDayDialog] = useState<{ open: boolean; session: TsundokuSession | null }>({
@@ -170,7 +169,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 		} else if (/^[1-5]$/.test(key)) setRating(Number(key) * 2);
 		else if (key === "0") setRating(null);
 		else if (KEY_STATUS[key]) setStatus(KEY_STATUS[key]);
-		else if (key === "e") setEditing({ open: true, instant: true });
+		else if (key === "e") setEditing({ open: true });
 		else if (key === "q") setAddingQuote(true);
 		else if (key === ".") setMenuOpen(true);
 		else if (key === "delete") setConfirmDelete(true);
@@ -215,7 +214,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="w-56">
-						<DropdownMenuItem onClick={() => setEditing({ open: true, instant: false })}>
+						<DropdownMenuItem onClick={() => setEditing({ open: true })}>
 							<HugeiconsIcon icon={PencilEdit01Icon} className="mr-2 h-4 w-4" />
 							Edit details…
 							<DropdownMenuShortcut>E</DropdownMenuShortcut>
@@ -472,7 +471,6 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 			<EditDetailsDialog
 				book={book}
 				open={editing.open}
-				instant={editing.instant}
 				onOpenChange={(open) => setEditing((e) => ({ ...e, open }))}
 				onSave={(values) =>
 					persist(values as Partial<TsundokuBook>, () => updateBook(book.id, values))

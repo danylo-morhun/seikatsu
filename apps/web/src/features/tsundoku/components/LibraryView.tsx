@@ -85,7 +85,7 @@ export function LibraryView({ books: server, shelves, today }: Props) {
 	const [query, setQuery] = useState(filters.q);
 	const deferredQuery = useDeferredValue(query);
 	const [filterOpen, setFilterOpen] = useState(false);
-	const [progressId, setProgressId] = useState<{ id: string; instant: boolean } | null>(null);
+	const [progressId, setProgressId] = useState<{ id: string } | null>(null);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const [menuId, setMenuId] = useState<string | null>(null);
 	const [, startTransition] = useTransition();
@@ -152,7 +152,7 @@ export function LibraryView({ books: server, shelves, today }: Props) {
 			startNavigationProgress();
 			router.push(`/tsundoku/${id}`);
 		},
-		progress: (id) => setProgressId({ id, instant: false }),
+		progress: (id) => setProgressId({ id }),
 		setStatus: (id, status) => {
 			const book = find(id);
 			if (!book || book.status === status) return;
@@ -185,7 +185,7 @@ export function LibraryView({ books: server, shelves, today }: Props) {
 		const el = targetBook();
 		const book = el ? find(el.dataset.bookId ?? "") : undefined;
 		if (!el || !book) return false;
-		if (key === "l") setProgressId({ id: book.id, instant: true });
+		if (key === "l") setProgressId({ id: book.id });
 		else if (/^[1-5]$/.test(key)) actions.setRating(book.id, Number(key) * 2);
 		else if (key === "0") actions.setRating(book.id, null);
 		else if (KEY_STATUS[key]) actions.setStatus(book.id, KEY_STATUS[key]);
@@ -299,7 +299,6 @@ export function LibraryView({ books: server, shelves, today }: Props) {
 
 			<ProgressDialog
 				book={progressBook ?? null}
-				instant={progressId?.instant}
 				onOpenChange={(open) => !open && setProgressId(null)}
 				onSave={saveProgress}
 			/>

@@ -17,7 +17,7 @@ import { QuietAdd } from "@/components/QuietAdd";
 import { Spinner } from "@/components/Spinner";
 import type { AishaItem } from "@/features/aisha/actions/data";
 import { createItem, updateItem } from "@/features/aisha/actions/items";
-import { FieldError, FOOTER, instantClass } from "@/features/aisha/components/DialogParts";
+import { FieldError, FOOTER } from "@/features/aisha/components/DialogParts";
 import { parseNumber } from "@/features/aisha/lib/format";
 import { localToday } from "@/features/aisha/lib/today";
 import { useHeld } from "@/hooks/useHeld";
@@ -57,13 +57,11 @@ const whole = (text: string) => {
 export function ItemDialog({
 	open,
 	onOpenChange,
-	instant,
 	vehicleId,
 	item: itemProp = null,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	instant?: boolean;
 	vehicleId: string;
 	/** null = a new item. */
 	item?: AishaItem | null;
@@ -136,7 +134,7 @@ export function ItemDialog({
 			}}
 		>
 			<DialogContent
-				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col", instantClass(instant))}
+				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					e.preventDefault();
 					if (!item) document.getElementById(`${id}-name`)?.focus({ preventScroll: true });

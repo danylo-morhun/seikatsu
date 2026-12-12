@@ -34,10 +34,9 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 	const router = useRouter();
 	const [service, setService] = useState<{
 		open: boolean;
-		instant: boolean;
 		itemIds: string[];
-	}>({ open: false, instant: false, itemIds: [] });
-	const [mileage, setMileage] = useState({ open: false, instant: false });
+	}>({ open: false, itemIds: [] });
+	const [mileage, setMileage] = useState({ open: false });
 
 	const lit = pathname.startsWith("/settings/aisha")
 		? 3
@@ -55,8 +54,8 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 		}
 		function onKeyDown(e: KeyboardEvent) {
 			const k = pageKey(e);
-			if (k === "n" && car) setService({ open: true, instant: true, itemIds: [] });
-			else if (k === "m" && car) setMileage({ open: true, instant: true });
+			if (k === "n" && car) setService({ open: true, itemIds: [] });
+			else if (k === "m" && car) setMileage({ open: true });
 			else if (k === "1") go("/aisha");
 			else if (k === "2") go("/aisha/history");
 			else if (k === "3") go("/aisha/year");
@@ -66,10 +65,10 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 		}
 		function onService(e: Event) {
 			const itemIds = (e as CustomEvent<{ itemIds?: string[] }>).detail?.itemIds ?? [];
-			setService({ open: true, instant: false, itemIds });
+			setService({ open: true, itemIds });
 		}
 		function onMileage() {
-			setMileage({ open: true, instant: false });
+			setMileage({ open: true });
 		}
 		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener(LOG_SERVICE_EVENT, onService);
@@ -106,7 +105,6 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 				<>
 					<ServiceDialog
 						open={service.open}
-						instant={service.instant}
 						onOpenChange={(open) => setService((s) => ({ ...s, open }))}
 						preselected={service.itemIds}
 						vehicleId={car.vehicleId}
@@ -117,7 +115,6 @@ export function AishaChrome({ car }: { car: ChromeData | null }) {
 					/>
 					<ReadingDialog
 						open={mileage.open}
-						instant={mileage.instant}
 						onOpenChange={(open) => setMileage((m) => ({ ...m, open }))}
 						vehicleId={car.vehicleId}
 						currentKm={car.currentKm}

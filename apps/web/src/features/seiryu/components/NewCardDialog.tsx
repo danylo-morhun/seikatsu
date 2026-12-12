@@ -41,7 +41,6 @@ interface Props {
 	/** The user's calendar day, to read "tomorrow" in the title against. */
 	today: string;
 	/** Opened from the keyboard: appears and leaves without motion (a shortcut is for speed). */
-	instant?: boolean;
 }
 
 /** Capture in seconds: the title first and focused, the column beside it remembered. */
@@ -54,7 +53,6 @@ export function NewCardDialog({
 	labels,
 	defaultGroupId,
 	today,
-	instant = false,
 }: Props) {
 	const id = useId();
 	const [title, setTitle] = useState("");
@@ -99,10 +97,7 @@ export function NewCardDialog({
 			}}
 		>
 			<DialogContent
-				className={cn(
-					"sm:max-w-md max-sm:flex max-sm:flex-col",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					const field = document.getElementById(`${id}-title`);
 					if (!field) return;

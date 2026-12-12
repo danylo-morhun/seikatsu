@@ -132,15 +132,14 @@ export function NowView({ data, chrome, today }: Props) {
 
 	// ── Keys: on the row in focus or under the pointer ──
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		const el = targetRow();
 		const item = el?.dataset.hoshiiId ? find(el.dataset.hoshiiId) : undefined;
 		if (!el || !item) return false;
-		const instant = !e.repeat;
 		if (key === "k") actions.keep(item);
 		else if (key === "l") actions.release(item);
-		else if (key === "b") actions.buy(item, instant);
-		else if (key === "e") actions.edit(item, instant);
+		else if (key === "b") actions.buy(item);
+		else if (key === "e") actions.edit(item);
 		else if (key === "delete") actions.remove(item);
 		else if (key === ".") openContextMenu(el);
 		else return false;

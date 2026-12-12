@@ -53,7 +53,6 @@ interface Props {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	/** Opened from the keyboard: appears and leaves without motion (a shortcut is for speed). */
-	instant?: boolean;
 	defaultStatus?: BookStatus;
 }
 
@@ -64,7 +63,7 @@ const FOOTER =
  * Capture a book in seconds: type, pick a result, done. A book the search can't find is
  * added by hand from what was typed. It lands on the chosen pile; the page underneath stays.
  */
-export function AddBookDialog({ open, onOpenChange, instant = false, defaultStatus }: Props) {
+export function AddBookDialog({ open, onOpenChange, defaultStatus }: Props) {
 	const id = useId();
 	const router = useRouter();
 	const [mode, setMode] = useState<"search" | "manual">("search");
@@ -194,10 +193,7 @@ export function AddBookDialog({ open, onOpenChange, instant = false, defaultStat
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent
-				className={cn(
-					"sm:max-w-lg max-sm:flex max-sm:flex-col",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					const field = document.getElementById(`${id}-${mode === "search" ? "query" : "title"}`);
 					if (!field) return;

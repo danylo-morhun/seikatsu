@@ -106,14 +106,12 @@ export function EditDetailsDialog({
 	open,
 	onOpenChange,
 	onSave,
-	instant = false,
 }: {
 	book: TsundokuBook;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	/** Resolves with an error message, or nothing when saved. */
 	onSave: (values: UpdateBookValues) => Promise<string | undefined>;
-	instant?: boolean;
 }) {
 	const id = useId();
 	const [form, setForm] = useState(() => formOf(book));
@@ -162,12 +160,7 @@ export function EditDetailsDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={(v) => !isSaving && onOpenChange(v)}>
-			<DialogContent
-				className={cn(
-					"sm:max-w-lg max-sm:flex max-sm:flex-col",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
-			>
+			<DialogContent className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col")}>
 				<DialogHeader>
 					<DialogTitle>Edit Details</DialogTitle>
 					<DialogDescription className="sr-only">

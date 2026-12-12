@@ -56,14 +56,14 @@ export function ListsView({
 		items.filter((i) => (past || live(i)) && (id == null || i.listId === id)).length;
 
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		const el = targetRow();
 		const item = el?.dataset.hoshiiId ? items.find((i) => i.id === el.dataset.hoshiiId) : undefined;
 		if (!el || !item) return false;
 		if (key === "k") actions.keep(item);
 		else if (key === "l") actions.release(item);
-		else if (key === "b") actions.buy(item, !e.repeat);
-		else if (key === "e") actions.edit(item, !e.repeat);
+		else if (key === "b") actions.buy(item);
+		else if (key === "e") actions.edit(item);
 		else if (key === "delete") actions.remove(item);
 		else if (key === ".") openContextMenu(el);
 		else return false;

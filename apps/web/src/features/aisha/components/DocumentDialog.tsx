@@ -16,12 +16,7 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
 import type { AishaDocument } from "@/features/aisha/actions/data";
 import { createDocument } from "@/features/aisha/actions/documents";
-import {
-	FieldError,
-	FOOTER,
-	instantClass,
-	Segmented,
-} from "@/features/aisha/components/DialogParts";
+import { FieldError, FOOTER, Segmented } from "@/features/aisha/components/DialogParts";
 import {
 	DOCUMENT_NAMES,
 	DOCUMENT_TYPE_LABELS,
@@ -58,14 +53,12 @@ function formOf(doc: AishaDocument | null, renew: boolean): Form {
 export function DocumentDialog({
 	open,
 	onOpenChange,
-	instant,
 	vehicleId,
 	doc: docProp = null,
 	renew: renewProp = false,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	instant?: boolean;
 	vehicleId: string;
 	doc?: AishaDocument | null;
 	renew?: boolean;
@@ -130,7 +123,7 @@ export function DocumentDialog({
 			}}
 		>
 			<DialogContent
-				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col", instantClass(instant))}
+				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					e.preventDefault();
 					if (renew) document.getElementById(`${id}-until`)?.focus({ preventScroll: true });

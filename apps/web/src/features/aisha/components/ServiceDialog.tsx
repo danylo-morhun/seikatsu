@@ -18,7 +18,7 @@ import { QuietAdd } from "@/components/QuietAdd";
 import { Spinner } from "@/components/Spinner";
 import type { ServiceWithItems } from "@/features/aisha/actions/data";
 import { updateService } from "@/features/aisha/actions/services";
-import { FieldError, FOOTER, instantClass } from "@/features/aisha/components/DialogParts";
+import { FieldError, FOOTER } from "@/features/aisha/components/DialogParts";
 import { CURRENCY } from "@/features/aisha/lib/constants";
 import { parseNumber } from "@/features/aisha/lib/format";
 import { QUEUED_TOAST, saveService } from "@/features/aisha/lib/offline";
@@ -69,7 +69,6 @@ function formOf(
 export function ServiceDialog({
 	open,
 	onOpenChange,
-	instant,
 	vehicleId,
 	workspaceId,
 	currentKm,
@@ -80,7 +79,6 @@ export function ServiceDialog({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	instant?: boolean;
 	vehicleId: string;
 	workspaceId: string;
 	currentKm: number;
@@ -185,7 +183,7 @@ export function ServiceDialog({
 			}}
 		>
 			<DialogContent
-				className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col", instantClass(instant))}
+				className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					// The phone's keyboard stays down: the date and km are usually right already.
 					e.preventDefault();

@@ -54,8 +54,8 @@ const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 const FAILED = { error: "Couldn't save. Check your connection." };
 
 type Editing =
-	| { kind: "item"; item: ItemWithDue | null; instant: boolean }
-	| { kind: "document"; doc: DocumentWithDue | null; renew: boolean; instant: boolean };
+	| { kind: "item"; item: ItemWithDue | null }
+	| { kind: "document"; doc: DocumentWithDue | null; renew: boolean };
 type Deleting = { kind: "item"; item: ItemWithDue } | { kind: "document"; doc: DocumentWithDue };
 
 const keyOf = (e: QueueEntry) => (e.kind === "item" ? e.item.id : e.doc.id);
@@ -83,15 +83,15 @@ export function NextView({
 	const find = (id: string) => all.find((q) => keyOf(q.entry) === id)?.entry;
 	const next = queue.due[0] ?? queue.later[0];
 
-	function act(entry: QueueEntry, instant: boolean) {
+	function act(entry: QueueEntry) {
 		if (entry.kind === "item") requestLogService([entry.item.id]);
-		else setEditing({ kind: "document", doc: entry.doc, renew: true, instant });
+		else setEditing({ kind: "document", doc: entry.doc, renew: true });
 	}
-	function edit(entry: QueueEntry, instant: boolean) {
+	function edit(entry: QueueEntry) {
 		setEditing(
 			entry.kind === "item"
-				? { kind: "item", item: entry.item, instant }
-				: { kind: "document", doc: entry.doc, renew: false, instant },
+				? { kind: "item", item: entry.item }
+				: { kind: "document", doc: entry.doc, renew: false },
 		);
 	}
 
@@ -115,13 +115,12 @@ export function NextView({
 
 	// ── Keys: on the row in focus or under the pointer ──
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		const el = targetRow();
 		const entry = el?.dataset.aishaId ? find(el.dataset.aishaId) : undefined;
 		if (!el || !entry) return false;
-		const instant = !e.repeat;
-		if (key === "x") act(entry, instant);
-		else if (key === "e") edit(entry, instant);
+		if (key === "x") act(entry);
+		else if (key === "e") edit(entry);
 		else if (key === "delete")
 			setDeleting(
 				entry.kind === "item"
@@ -154,8 +153,8 @@ export function NextView({
 							key={keyOf(q.entry)}
 							queued={q}
 							today={today}
-							onAct={() => act(q.entry, false)}
-							onOpen={() => edit(q.entry, false)}
+							onAct={() => act(q.entry)}
+							onOpen={() => edit(q.entry)}
 						/>
 					))}
 				</ol>
@@ -242,12 +241,12 @@ export function NextView({
 				menu={
 					menuEntry && (
 						<>
-							<ContextMenuItem onSelect={() => act(menuEntry, false)}>
+							<ContextMenuItem onSelect={() => act(menuEntry)}>
 								<HugeiconsIcon icon={menuEntry.kind === "item" ? Tick02Icon : RefreshIcon} />
 								{menuEntry.kind === "item" ? "Log as done…" : "Renew…"}
 								<ContextMenuShortcut>X</ContextMenuShortcut>
 							</ContextMenuItem>
-							<ContextMenuItem onSelect={() => edit(menuEntry, false)}>
+							<ContextMenuItem onSelect={() => edit(menuEntry)}>
 								<HugeiconsIcon icon={PencilEdit01Icon} />
 								Edit…
 								<ContextMenuShortcut>E</ContextMenuShortcut>
@@ -279,26 +278,22 @@ export function NextView({
 			</ContextArea>
 
 			<div className="mt-6 flex flex-wrap gap-x-6">
-				<QuietAdd
-					onClick={() => setEditing({ kind: "document", doc: null, renew: false, instant: false })}
-				>
+				<QuietAdd onClick={() => setEditing({ kind: "document", doc: null, renew: false })}>
 					{car.documentCount === 0 ? "Add insurance or inspection" : "Add a document"}
 				</QuietAdd>
-				<QuietAdd onClick={() => setEditing({ kind: "item", item: null, instant: false })}>
+				<QuietAdd onClick={() => setEditing({ kind: "item", item: null })}>
 					Add a maintenance item
 				</QuietAdd>
 			</div>
 
 			<ItemDialog
 				open={editing?.kind === "item"}
-				instant={editing?.instant}
 				onOpenChange={(open) => !open && setEditing(null)}
 				vehicleId={vehicle.id}
 				item={editing?.kind === "item" ? editing.item : null}
 			/>
 			<DocumentDialog
 				open={editing?.kind === "document"}
-				instant={editing?.instant}
 				onOpenChange={(open) => !open && setEditing(null)}
 				vehicleId={vehicle.id}
 				doc={editing?.kind === "document" ? editing.doc : null}

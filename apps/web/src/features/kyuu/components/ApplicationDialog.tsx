@@ -57,7 +57,6 @@ function blank(): ApplicationFormValues {
 interface Props {
 	open: boolean;
 	/** Opened by a key: no zoom in or out. */
-	instant?: boolean;
 	onOpenChange: (open: boolean) => void;
 	sources: string[];
 	resumeFiles: ResumeFile[];
@@ -66,14 +65,7 @@ interface Props {
 }
 
 /** New Application: the posting's facts. Pasting a whole posting fills them in. */
-export function ApplicationDialog({
-	open,
-	instant = false,
-	onOpenChange,
-	sources,
-	resumeFiles,
-	onSave,
-}: Props) {
+export function ApplicationDialog({ open, onOpenChange, sources, resumeFiles, onSave }: Props) {
 	const id = useId();
 	const [isExtracting, startExtracting] = useTransition();
 	const [showMore, setShowMore] = useState(false);
@@ -153,10 +145,7 @@ export function ApplicationDialog({
 			}}
 		>
 			<DialogContent
-				className={cn(
-					"max-sm:flex max-sm:flex-col sm:max-w-lg",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("max-sm:flex max-sm:flex-col sm:max-w-lg")}
 				onOpenAutoFocus={(e) => {
 					e.preventDefault();
 					document.getElementById(`${id}-company`)?.focus({ preventScroll: true });

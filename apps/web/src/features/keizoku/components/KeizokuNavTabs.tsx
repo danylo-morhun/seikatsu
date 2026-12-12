@@ -32,7 +32,7 @@ const HabitDialog = dynamic(loadHabitDialog, { ssr: false });
 export function KeizokuNavTabs() {
 	const pathname = usePathname();
 	const router = useRouter();
-	const [capture, setCapture] = useState({ open: false, instant: false });
+	const [capture, setCapture] = useState({ open: false });
 	const mounted = useOpenedOnce(capture.open);
 
 	const isSettings = pathname.startsWith("/settings/keizoku");
@@ -48,7 +48,7 @@ export function KeizokuNavTabs() {
 		}
 		function onKeyDown(e: KeyboardEvent) {
 			const k = pageKey(e);
-			if (k === "n") setCapture({ open: true, instant: true });
+			if (k === "n") setCapture({ open: true });
 			else if (k === "1") go("/keizoku");
 			else if (k === "2") go("/keizoku/year");
 			else if (k === "3") go("/keizoku/archive");
@@ -57,7 +57,7 @@ export function KeizokuNavTabs() {
 			e.preventDefault();
 		}
 		function onRequest() {
-			setCapture({ open: true, instant: false });
+			setCapture({ open: true });
 		}
 		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener(NEW_HABIT_EVENT, onRequest);
@@ -107,7 +107,6 @@ export function KeizokuNavTabs() {
 				<HabitDialog
 					habit={null}
 					open={capture.open}
-					instant={capture.instant}
 					onOpenChange={(open) => setCapture((c) => ({ ...c, open }))}
 					onSave={(values) => save(values as HabitFormValues)}
 				/>
