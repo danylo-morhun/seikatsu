@@ -59,7 +59,7 @@ function SmallWidget({ href, ws, today }: Ctx & { href: AppHref }) {
 		>
 			<Watermark kanji={app.kanji} />
 			<Name href={href} />
-			<Suspense fallback={<Figure value={null} label="" />}>
+			<Suspense fallback={<TileFigure value={null} label="" />}>
 				<SmallBody href={href} ws={ws} today={today} />
 			</Suspense>
 		</Link>
@@ -75,7 +75,7 @@ async function SmallBody({ href, ws, today }: { href: AppHref; ws: Workspace; to
 	const late = items.some((i) => i.tone === "overdue");
 	return (
 		<span className="mt-auto flex min-w-0 flex-col pt-6">
-			<Figure value={value} label={label} />
+			<TileFigure value={value} label={label} />
 			<span
 				className={cn(
 					"mt-2 flex min-h-4 min-w-0 items-center gap-1.5 text-xs",
@@ -323,7 +323,7 @@ function Header({ href, action }: { href: AppHref; action: ReactNode }) {
 	);
 }
 
-function Figure({ value, label }: { value: string | null; label: string }) {
+function TileFigure({ value, label }: { value: string | null; label: string }) {
 	return (
 		<>
 			<span
