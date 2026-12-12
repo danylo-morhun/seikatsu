@@ -32,7 +32,11 @@ test("a dismissed transaction keeps its draft; Cancel drops it", async ({ page }
 	const trigger = page.locator("header").getByRole("button", { name: "New Transaction" });
 	const dialog = page.getByRole("dialog", { name: "New Transaction" });
 
-	await trigger.click();
+	// A click before the page hydrates does nothing: click until the dialog opens.
+	await expect(async () => {
+		await trigger.click();
+		await expect(dialog).toBeVisible({ timeout: 1000 });
+	}).toPass();
 	await dialog.getByLabel("Amount").fill("7,50");
 	await dialog.getByLabel("Description").fill("Coffee");
 	await page.keyboard.press("Escape");
