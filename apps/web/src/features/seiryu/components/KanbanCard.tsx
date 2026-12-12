@@ -209,7 +209,8 @@ const CardBody = memo(
 						{card.title}
 					</p>
 					{!group && (
-						<span aria-hidden className="shrink-0 pt-px">
+						// One title line tall, so the avatar centres on the first line and adds no height.
+						<span aria-hidden className="flex h-lh shrink-0 items-center text-sm leading-snug">
 							<AssigneeAvatar assignee={card.assignee} size="xs" />
 						</span>
 					)}
