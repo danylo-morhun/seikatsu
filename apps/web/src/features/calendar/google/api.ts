@@ -4,7 +4,7 @@
 // tokens are sealed in google_accounts; an expired access token is refreshed and saved here.
 
 import { db, eq, googleAccounts } from "@seikatsu/db";
-import type { GoogleEvent } from "@/features/calendar/google/map";
+import { type GoogleEvent, SHOWN_TYPES } from "@/features/calendar/google/map";
 import { seal, unseal } from "@/lib/seal";
 
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -195,6 +195,7 @@ export function calendarApi(token: string) {
 					maxResults: "2500",
 					showDeleted: String(opts.showDeleted ?? false),
 				});
+				for (const t of SHOWN_TYPES) params.append("eventTypes", t);
 				if (pageToken) params.set("pageToken", pageToken);
 				const res = await call<{ items?: GoogleEvent[]; nextPageToken?: string }>(
 					`${cal(calendarId)}/events?${params}`,

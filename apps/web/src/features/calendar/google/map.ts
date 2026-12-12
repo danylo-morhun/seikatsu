@@ -7,6 +7,7 @@ import { addDays, type EventFields, weekdayOf, weekOfMonth } from "@/features/ca
 export type GoogleEvent = {
 	id: string;
 	status?: "confirmed" | "tentative" | "cancelled";
+	eventType?: string;
 	summary?: string;
 	description?: string;
 	location?: string;
@@ -50,9 +51,19 @@ export function localOf(instant: string, timeZone: string): { date: string; time
 	};
 }
 
-/** A Google event → a row to keep, or null when it's cancelled or has no start. */
+/** Kinds of Google events the calendar shows; working location ("Home", "Office") is left out. */
+export const SHOWN_TYPES = [
+	"default",
+	"birthday",
+	"fromGmail",
+	"focusTime",
+	"outOfOffice",
+] as const;
+
+/** A Google event → a row to keep, or null when it's cancelled, has no start or is a kind not shown. */
 export function fromGoogle(e: GoogleEvent, timeZone: string): CachedEvent | null {
 	if (e.status === "cancelled" || !e.start) return null;
+	if (e.eventType && !(SHOWN_TYPES as readonly string[]).includes(e.eventType)) return null;
 	const base = {
 		googleId: e.id,
 		title: e.summary?.trim() || "(No title)",
