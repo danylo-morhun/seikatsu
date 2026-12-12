@@ -22,11 +22,11 @@ import {
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
+import { Figure, Figures } from "@/components/Figures";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { PageTitle } from "@/components/PageTitle";
 import type { TodayHabit } from "@/features/keizoku/actions/logs";
 import { DayNoteDialog, type DayNoteTarget } from "@/features/keizoku/components/DayNoteDialog";
-import { FIGURES_ROW, Figure } from "@/features/keizoku/components/Figure";
 import { HabitDialog } from "@/features/keizoku/components/HabitDialog";
 import {
 	DayLetter,
@@ -210,31 +210,26 @@ export function TodayView({
 	return (
 		<>
 			<PageTitle title="Today" />
-			<section
-				aria-label="Today at a glance"
-				className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr]`}
-			>
-				<div className="col-span-2 md:col-span-1">
-					<Figure
-						lead
-						index={0}
-						label={`Today · ${formatDay(today)}`}
-						value={figures.doneToday}
-						of={figures.dueToday}
-						note={
-							figures.dueToday === 0
-								? "Nothing due today"
-								: figures.doneToday === figures.dueToday
-									? "All done for today"
-									: `${figures.dueToday - figures.doneToday} to go`
-						}
-					/>
-				</div>
+			<Figures label="Today at a glance">
+				<Figure
+					lead
+					index={0}
+					label={`Today · ${formatDay(today)}`}
+					value={figures.doneToday}
+					of={figures.dueToday}
+					note={
+						figures.dueToday === 0
+							? "Nothing due today"
+							: figures.doneToday === figures.dueToday
+								? "All done for today"
+								: `${figures.dueToday - figures.doneToday} to go`
+					}
+				/>
 				<Figure
 					index={1}
 					label="Last 7 days"
 					value={figures.week}
-					suffix="%"
+					unit="%"
 					note={
 						figures.week == null
 							? undefined
@@ -245,14 +240,14 @@ export function TodayView({
 					index={2}
 					label={figures.run?.going === false ? "Best run" : "Longest run going"}
 					value={figures.run?.n ?? 0}
-					suffix={figures.run ? figures.run.unit : "days"}
+					unit={figures.run ? figures.run.unit : "days"}
 					note={
 						figures.run
 							? `${figures.run.name}${figures.run.going ? "" : " · start a new one today"}`
 							: undefined
 					}
 				/>
-			</section>
+			</Figures>
 
 			<ContextArea
 				attr="data-habit-id"

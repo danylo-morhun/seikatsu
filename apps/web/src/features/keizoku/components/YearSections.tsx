@@ -1,44 +1,40 @@
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
+import { Figure, Figures } from "@/components/Figures";
 import type { YearStats } from "@/features/keizoku/actions/stats";
-import { FIGURES_ROW, Figure } from "@/features/keizoku/components/Figure";
 import { BAR_FILL, barClip } from "@/lib/bar";
 
 /** The year at a glance: check-ins lead, then full days, the rate and the best run. */
 export function YearFigures({ stats }: { stats: YearStats }) {
 	return (
-		<section aria-label="Summary" className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					lead
-					index={0}
-					label={`Check-ins · ${stats.year}`}
-					value={stats.checkIns}
-					note={
-						stats.habits.length > 0
-							? `${stats.habits.length} ${stats.habits.length === 1 ? "habit" : "habits"}`
-							: undefined
-					}
-				/>
-			</div>
+		<Figures>
+			<Figure
+				lead
+				index={0}
+				label={`Check-ins · ${stats.year}`}
+				value={stats.checkIns}
+				note={
+					stats.habits.length > 0
+						? `${stats.habits.length} ${stats.habits.length === 1 ? "habit" : "habits"}`
+						: undefined
+				}
+			/>
 			<Figure index={1} label="Full days" value={stats.fullDays} note="everything due, done" />
-			<Figure index={2} label="Done of what was due" value={stats.rate} suffix="%" />
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					index={3}
-					label="Best run"
-					value={stats.bestRun?.n ?? 0}
-					suffix={
-						stats.bestRun
-							? stats.bestRun.n === 1
-								? stats.bestRun.unit
-								: `${stats.bestRun.unit}s`
-							: "days"
-					}
-					note={stats.bestRun?.name}
-				/>
-			</div>
-		</section>
+			<Figure index={2} label="Done of what was due" value={stats.rate} unit="%" />
+			<Figure
+				index={3}
+				label="Best run"
+				value={stats.bestRun?.n ?? 0}
+				unit={
+					stats.bestRun
+						? stats.bestRun.n === 1
+							? stats.bestRun.unit
+							: `${stats.bestRun.unit}s`
+						: "days"
+				}
+				note={stats.bestRun?.name}
+			/>
+		</Figures>
 	);
 }
 

@@ -1,5 +1,5 @@
 import { cn } from "@seikatsu/ui";
-import { FIGURES_ROW, Figure } from "@/features/aisha/components/Figure";
+import { Figure, Figures } from "@/components/Figures";
 import type { HoshiiItem } from "@/features/hoshii/actions/data";
 import { formatDay } from "@/features/hoshii/lib/dates";
 import { formatMoney, plural } from "@/features/hoshii/lib/format";
@@ -13,23 +13,18 @@ const monthName = (year: number, m: number) => MONTH.format(new Date(Date.UTC(ye
 export function SummaryFigures({ summary, currency }: { summary: YearSummary; currency: string }) {
 	const share = summary.decided > 0 ? Math.round((summary.kept / summary.decided) * 100) : null;
 	return (
-		<section
-			aria-label="The year in wants"
-			className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr]`}
-		>
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					lead
-					index={0}
-					label="Saved by letting go"
-					value={formatMoney(summary.saved, currency, true)}
-					note={
-						summary.released > 0
-							? `${plural(summary.released, "want")} let go after cooling`
-							: "Nothing let go yet"
-					}
-				/>
-			</div>
+		<Figures label="The year in wants">
+			<Figure
+				lead
+				index={0}
+				label="Saved by letting go"
+				value={formatMoney(summary.saved, currency, true)}
+				note={
+					summary.released > 0
+						? `${plural(summary.released, "want")} let go after cooling`
+						: "Nothing let go yet"
+				}
+			/>
 			<Figure
 				index={1}
 				label="Bought"
@@ -50,7 +45,7 @@ export function SummaryFigures({ summary, currency }: { summary: YearSummary; cu
 						: "No decisions yet"
 				}
 			/>
-		</section>
+		</Figures>
 	);
 }
 
