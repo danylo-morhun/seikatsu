@@ -77,7 +77,7 @@ export function AppShell({
 					<AppDock user={user} />
 					<main
 						className={cn(
-							"relative flex min-h-svh w-full min-w-0 flex-1 flex-col bg-background",
+							"relative flex min-h-svh w-full min-w-0 flex-1 flex-col overflow-x-clip bg-background",
 							DOCK_ROOM,
 						)}
 					>
