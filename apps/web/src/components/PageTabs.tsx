@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useDesign } from "@/components/DesignProvider";
-import { LensLabel, LensMark, LensTrack, lensTab } from "@/components/LensTrack";
+import { LensLabel, LensSlot, LensTrack, lensTab } from "@/components/LensTrack";
 import { TravelUnderline } from "@/components/TravelUnderline";
 import { useIndicator } from "@/hooks/useIndicator";
 
@@ -46,7 +46,7 @@ export function PageTabs({ label, children }: { label: string; children: React.R
 		return (
 			<Shown.Provider value={target}>
 				<LensTrack
-					ref={navRef as React.RefObject<HTMLDivElement | null>}
+					ref={navRef}
 					value={target ?? location}
 					onClick={onClick}
 					aria-label={label}
@@ -91,15 +91,13 @@ export function PageTab({
 			<Link
 				href={href}
 				prefetch
-				role={tab.role}
-				aria-selected={tab["aria-selected"]}
 				aria-current={current ? "page" : undefined}
 				className={cn(
-					tab.className,
+					tab,
 					"shrink-0 rounded-full px-3 py-1.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
 				)}
 			>
-				{lit && <LensMark />}
+				<LensSlot lit={lit} />
 				<LensLabel>{children}</LensLabel>
 			</Link>
 		);

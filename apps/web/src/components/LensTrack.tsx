@@ -1,32 +1,53 @@
 "use client";
 
-import { cn } from "@seikatsu/ui";
+import { cn, useLook } from "@seikatsu/ui";
 import { GlassLens } from "@seikatsu/ui/liquid-glass/glass-lens";
 import type { ComponentProps } from "react";
 
 /**
- * A row of tabs whose selection is the Liquid Glass kit's lens (GlassLens): on a change it
- * leaves the old tab as clear glass that bends the labels it passes, then settles as the flat
- * mark (`LensMark`) in the new one. The tabs are the caller's own links or buttons, each with
- * `lensTab(selected)`; the selected one holds a `LensMark`. Liquid Glass look only.
+ * A row of navigation links whose selection is the Liquid Glass kit's lens (GlassLens): on a
+ * change it leaves the old link as clear glass that bends the labels it passes, then settles as
+ * the flat mark in the new one. It stays a `nav` of links (screen readers and keys see links,
+ * `aria-current` on the current one); each link holds a `LensSlot`, which is all the lens reads.
+ * Liquid Glass look only.
  */
 export function LensTrack({
 	value,
+	as = "nav",
 	className,
 	children,
 	...rest
-}: ComponentProps<"div"> & { value: string | number | null }) {
+}: ComponentProps<"nav"> & {
+	value: string | number | null;
+	/** `div` when an outer `nav` already names the links (a bar with a button beside them). */
+	as?: "nav" | "div";
+}) {
+	// Both are plain HTMLElements with the same props; typed as nav so one ref type fits either.
+	const Tag = as as "nav";
 	return (
-		<div
+		<Tag
 			data-glass-host=""
-			role="tablist"
-			aria-orientation="horizontal"
+			data-orientation="horizontal"
 			className={cn("relative isolate", className)}
 			{...rest}
 		>
-			<GlassLens value={value} />
+			{/* Without the kit (no GPU), the selected link keeps its mark and nothing travels. */}
+			{useLook() === "glass" && <GlassLens value={value} />}
 			{children}
-		</div>
+		</Tag>
+	);
+}
+
+/**
+ * What the lens measures in each link. The kit finds its options by `role="tab"` and the selected
+ * one by the mark inside it; this hidden span, laid over the whole link, gives it both without
+ * turning the link into a tab for anyone else.
+ */
+export function LensSlot({ lit }: { lit: boolean }) {
+	return (
+		<span aria-hidden role="tab" className="pointer-events-none absolute inset-0 rounded-[inherit]">
+			{lit && <LensMark />}
+		</span>
 	);
 }
 
@@ -35,7 +56,7 @@ export function LensTrack({
  * the colour without its alpha, so a see-through mark would land as a white lens. White on a light
  * page, a warm grey on a dark one (the kit's GlassTabs: white / neutral-700, warmed to the theme).
  */
-export function LensMark({ className }: { className?: string }) {
+function LensMark({ className }: { className?: string }) {
 	return (
 		<span
 			aria-hidden
@@ -49,20 +70,16 @@ export function LensMark({ className }: { className?: string }) {
 }
 
 /**
- * A tab's role and colour: ink when selected, muted otherwise; while the lens travels the
- * selected label reads muted too, so it shows through the clear glass as the others do.
+ * A link's colour: ink when selected, muted otherwise; while the lens travels the selected label
+ * reads muted too, so it shows through the clear glass as the others do.
  */
 export function lensTab(selected: boolean) {
-	return {
-		role: "tab",
-		"aria-selected": selected,
-		className: cn(
-			"relative [[data-glass-moving]_&]:transition-none",
-			selected
-				? "text-foreground [[data-glass-traveling]_&]:text-muted-foreground"
-				: "text-muted-foreground hover:text-foreground",
-		),
-	} as const;
+	return cn(
+		"relative [[data-glass-moving]_&]:transition-none",
+		selected
+			? "text-foreground [[data-glass-traveling]_&]:text-muted-foreground"
+			: "text-muted-foreground hover:text-foreground",
+	);
 }
 
 /** Wraps a tab's label above the lens. */
