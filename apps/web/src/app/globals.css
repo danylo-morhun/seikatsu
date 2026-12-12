@@ -124,7 +124,7 @@
 	--card-foreground: oklch(0.2 0.015 40);
 	--popover: oklch(0.99 0.004 75);
 	--popover-foreground: oklch(0.2 0.015 40);
-	--primary: oklch(0.48 0.17 32);
+	--primary: oklch(0.58 0.19 33);
 	--primary-foreground: oklch(0.98 0.01 75);
 	--secondary: oklch(0.94 0.01 70);
 	--secondary-foreground: oklch(0.25 0.015 40);
@@ -135,7 +135,7 @@
 	--destructive: oklch(0.52 0.19 30);
 	--border: oklch(0.2 0.015 40 / 12%);
 	--input: oklch(0.2 0.015 40 / 18%);
-	--ring: oklch(0.48 0.17 32);
+	--ring: oklch(0.58 0.19 33);
 	--chart-1: oklch(0.55 0.1 85);
 	--chart-2: oklch(0.48 0.17 32);
 	--chart-3: oklch(0.5 0.08 160);
@@ -143,12 +143,12 @@
 	--chart-5: oklch(0.45 0.1 320);
 	--sidebar: oklch(0.95 0.01 70);
 	--sidebar-foreground: oklch(0.2 0.015 40);
-	--sidebar-primary: oklch(0.48 0.17 32);
+	--sidebar-primary: oklch(0.58 0.19 33);
 	--sidebar-primary-foreground: oklch(0.98 0.01 75);
 	--sidebar-accent: oklch(0.91 0.012 70);
 	--sidebar-accent-foreground: oklch(0.2 0.015 40);
 	--sidebar-border: oklch(0.2 0.015 40 / 10%);
-	--sidebar-ring: oklch(0.48 0.17 32);
+	--sidebar-ring: oklch(0.58 0.19 33);
 	--surface: oklch(0.955 0.008 72);
 	--surface-2: oklch(0.925 0.01 70);
 	--rule: oklch(0.2 0.015 40 / 10%);
@@ -409,16 +409,18 @@
 }
 
 /* ── App pigments ────────────────────────────────────────────────────────────
-   Traditional lacquer pigments, one per app. Only --primary/--ring/charts change:
+   Traditional lacquer pigments, one per app. Light theme: each pigment vivid, as Apple's system
+   colours are in light mode, yet deep enough to read as text; gold takes dark words on it.
+   Only --primary/--ring/charts change:
    the black shell stays shared so the super-app reads as one set of boxes.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Kuroji — kin (maki-e gold) */
 .theme-kuroji {
 	--app-kanji: "黒";
-	--primary: oklch(0.6 0.12 80);
-	--primary-foreground: oklch(0.98 0.01 80);
-	--ring: oklch(0.6 0.12 80);
+	--primary: oklch(0.7 0.15 78);
+	--primary-foreground: oklch(0.2 0.03 60);
+	--ring: oklch(0.7 0.15 78);
 }
 .dark .theme-kuroji {
 	--primary: oklch(0.82 0.12 85);
@@ -429,9 +431,9 @@
 /* Seiryu — ruri (lapis) */
 .theme-seiryu {
 	--app-kanji: "清";
-	--primary: oklch(0.45 0.14 258);
+	--primary: oklch(0.56 0.19 257);
 	--primary-foreground: oklch(0.98 0.01 258);
-	--ring: oklch(0.45 0.14 258);
+	--ring: oklch(0.56 0.19 257);
 }
 .dark .theme-seiryu {
 	--primary: oklch(0.7 0.12 255);
@@ -442,9 +444,9 @@
 /* Tsundoku — seiji (celadon) */
 .theme-tsundoku {
 	--app-kanji: "積";
-	--primary: oklch(0.48 0.07 175);
+	--primary: oklch(0.56 0.1 178);
 	--primary-foreground: oklch(0.98 0.01 175);
-	--ring: oklch(0.48 0.07 175);
+	--ring: oklch(0.56 0.1 178);
 }
 .dark .theme-tsundoku {
 	--primary: oklch(0.78 0.08 170);
@@ -455,9 +457,9 @@
 /* Keizoku — midori (pine) */
 .theme-keizoku {
 	--app-kanji: "継";
-	--primary: oklch(0.5 0.11 150);
+	--primary: oklch(0.58 0.15 150);
 	--primary-foreground: oklch(0.98 0.01 150);
-	--ring: oklch(0.5 0.11 150);
+	--ring: oklch(0.58 0.15 150);
 }
 .dark .theme-keizoku {
 	--primary: oklch(0.76 0.13 150);
@@ -468,9 +470,9 @@
 /* Kyuu — shu (vermilion) */
 .theme-kyuu {
 	--app-kanji: "求";
-	--primary: oklch(0.52 0.17 35);
+	--primary: oklch(0.6 0.19 38);
 	--primary-foreground: oklch(0.98 0.01 35);
-	--ring: oklch(0.52 0.17 35);
+	--ring: oklch(0.6 0.19 38);
 }
 .dark .theme-kyuu {
 	--primary: oklch(0.7 0.16 38);
@@ -481,9 +483,9 @@
 /* Aisha — murasaki (purple) */
 .theme-aisha {
 	--app-kanji: "愛";
-	--primary: oklch(0.48 0.13 320);
+	--primary: oklch(0.55 0.18 318);
 	--primary-foreground: oklch(0.98 0.01 320);
-	--ring: oklch(0.48 0.13 320);
+	--ring: oklch(0.55 0.18 318);
 }
 .dark .theme-aisha {
 	--primary: oklch(0.72 0.12 318);
@@ -494,9 +496,9 @@
 /* Hoshii — nadeshiko (pink) */
 .theme-hoshii {
 	--app-kanji: "欲";
-	--primary: oklch(0.52 0.15 355);
+	--primary: oklch(0.6 0.19 357);
 	--primary-foreground: oklch(0.98 0.01 355);
-	--ring: oklch(0.52 0.15 355);
+	--ring: oklch(0.6 0.19 357);
 }
 .dark .theme-hoshii {
 	--primary: oklch(0.76 0.11 355);
