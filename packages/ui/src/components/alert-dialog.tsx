@@ -21,6 +21,8 @@ const AlertDialogOverlay = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
 	<AlertDialogPrimitive.Overlay
+		// The glass pictures the page as it is, not its dim (the kit's backdrop does the same).
+		data-glass-skip=""
 		className={cn(
 			"fixed inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-250 ease-out data-[state=closed]:duration-150",
 			useLook() === "glass"
