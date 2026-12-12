@@ -145,7 +145,8 @@ async function BigBody({ href, rows, ws, today }: Ctx & { href: AppHref; rows: n
 		case "/kuroji":
 			return (
 				<>
-					<MoneyFigures ws={ws} today={today} />
+					{/* Nothing waiting: the figures settle at the foot, as on the small tiles. */}
+					<MoneyFigures ws={ws} today={today} alone={items.length === 0} />
 					{items.length > 0 && queue}
 				</>
 			);
@@ -187,26 +188,44 @@ async function BigBody({ href, rows, ws, today }: Ctx & { href: AppHref; rows: n
 	}
 }
 
-async function MoneyFigures({ ws, today }: { ws: Workspace; today: string }) {
+async function MoneyFigures({
+	ws,
+	today,
+	alone,
+}: {
+	ws: Workspace;
+	today: string;
+	alone: boolean;
+}) {
 	const m = await loadMoney(ws, today);
 	if (!m) return <p className="mt-3 text-sm text-muted-foreground">Couldn't read the money.</p>;
 	return (
-		<dl className="mt-3 grid grid-cols-3 gap-3">
-			<Stat label="This month" value={money(m.spentThisMonth, m.currency)} lead />
-			<Stat label="Today" value={money(m.spentToday, m.currency)} />
-			<Stat label="Net worth" value={money(m.netWorth, m.currency)} />
+		<dl className={cn("grid grid-cols-3 gap-3", alone ? "mt-auto items-end pt-6" : "mt-3")}>
+			<Stat label="This month" value={money(m.spentThisMonth, m.currency)} lead large={alone} />
+			<Stat label="Today" value={money(m.spentToday, m.currency)} large={alone} />
+			<Stat label="Net worth" value={money(m.netWorth, m.currency)} large={alone} />
 		</dl>
 	);
 }
 
-function Stat({ label, value, lead = false }: { label: string; value: string; lead?: boolean }) {
+function Stat({
+	label,
+	value,
+	lead = false,
+	large = false,
+}: {
+	label: string;
+	value: string;
+	lead?: boolean;
+	large?: boolean;
+}) {
 	return (
 		<div className="min-w-0">
 			<dt className="truncate text-xs text-muted-foreground">{label}</dt>
 			<dd
 				className={cn(
 					"truncate font-figures font-semibold tracking-tight tabular-nums",
-					lead ? "text-2xl" : "text-base",
+					lead ? (large ? "text-4xl" : "text-2xl") : large ? "text-xl" : "text-base",
 				)}
 			>
 				{value}
