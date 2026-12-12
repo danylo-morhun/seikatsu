@@ -25,7 +25,7 @@ export function Thumb({
 	return (
 		<div
 			className={cn(
-				"relative grid place-items-center overflow-hidden rounded-[10px] bg-surface-2 text-muted-foreground",
+				"relative grid place-items-center overflow-hidden rounded-field bg-surface-2 text-muted-foreground",
 				showImage && state === "loaded" && "bg-white",
 				className,
 			)}
