@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SectionHead } from "@/components/Section";
 import { Spinner } from "@/components/Spinner";
 import {
 	confirmMail,
@@ -45,38 +46,37 @@ export function MailInbox({
 	const applied = items.filter((i) => i.state === "applied");
 
 	return (
-		<section aria-label="From mail" className="mb-6 animate-rise rounded-lg bg-surface px-4 py-3">
-			<div className="flex items-center justify-between gap-3">
-				<h2 className="text-sm font-medium">
-					From mail
-					<span className="ml-2 font-normal text-muted-foreground">
-						{[
-							applied.length > 0 && `${applied.length} logged`,
-							review.length > 0 && `${review.length} to check`,
-						]
-							.filter(Boolean)
-							.join(" · ")}
-					</span>
-				</h2>
-				{applied.length > 0 && (
-					<Button
-						variant="ghost"
-						size="sm"
-						className="gap-1.5 text-muted-foreground"
-						disabled={isClearing}
-						onClick={() =>
-							startClearing(async () => {
-								const result = await markMailSeen(applied.map((i) => i.id)).catch(() => FAILED);
-								if ("error" in result) toast.error(result.error);
-							})
-						}
-					>
-						{isClearing && <Spinner />}
-						Clear logged
-					</Button>
-				)}
-			</div>
-			<ul className="mt-2 inset-group">
+		<section aria-labelledby="kyuu-mail" className="mb-10 animate-rise">
+			<SectionHead
+				id="kyuu-mail"
+				title="From mail"
+				note={[
+					applied.length > 0 && `${applied.length} logged`,
+					review.length > 0 && `${review.length} to check`,
+				]
+					.filter(Boolean)
+					.join(" · ")}
+				action={
+					applied.length > 0 && (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="gap-1.5 text-muted-foreground"
+							disabled={isClearing}
+							onClick={() =>
+								startClearing(async () => {
+									const result = await markMailSeen(applied.map((i) => i.id)).catch(() => FAILED);
+									if ("error" in result) toast.error(result.error);
+								})
+							}
+						>
+							{isClearing && <Spinner />}
+							Clear logged
+						</Button>
+					)
+				}
+			/>
+			<ul className="inset-group">
 				{[...review, ...applied].map((item) => (
 					<MailRow key={item.id} item={item} choices={choices} today={today} />
 				))}
