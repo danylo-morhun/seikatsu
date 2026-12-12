@@ -153,7 +153,7 @@ export function FocusView({
 
 	return (
 		<div className="flex-1 overflow-y-auto [scrollbar-width:thin]">
-			<Page width="reading">
+			<Page>
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
 					<nav

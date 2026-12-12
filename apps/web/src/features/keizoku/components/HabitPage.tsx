@@ -205,7 +205,7 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 	const unit = (n: number) => runUnit(habit, n);
 
 	return (
-		<Page width="reading">
+		<Page>
 			<div className="mb-6 flex items-center justify-between gap-4">
 				<Link
 					href={archived ? "/keizoku/archive" : "/keizoku"}

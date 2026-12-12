@@ -13,7 +13,7 @@ export default async function HoshiiPage() {
 	const [data, chrome] = await Promise.all([getHoshii(workspace, today), getChromeData(workspace)]);
 
 	return (
-		<Page width="reading">
+		<Page>
 			{data.items.length === 0 ? (
 				<HoshiiWelcome hasPiggy={data.piggy != null} />
 			) : (

@@ -15,7 +15,7 @@ export default async function KeizokuPage() {
 	const checkIns = activity.reduce((n, d) => n + d.done, 0);
 
 	return (
-		<Page width="reading">
+		<Page>
 			{habits.length === 0 ? (
 				<KeizokuWelcome />
 			) : (

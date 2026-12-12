@@ -142,7 +142,7 @@ export default async function KurojiPage({
 		return (
 			<>
 				{!started ? (
-					<Page width="reading">
+					<Page>
 						<OnboardingCard workspaceId={workspace.id} baseCurrency={workspace.baseCurrency} />
 					</Page>
 				) : (

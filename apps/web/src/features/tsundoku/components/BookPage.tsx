@@ -198,7 +198,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 	const finished = book.status === "read";
 
 	return (
-		<Page width="reading">
+		<Page>
 			<div className="mb-6 flex items-center justify-between gap-4">
 				<Link
 					href="/tsundoku"

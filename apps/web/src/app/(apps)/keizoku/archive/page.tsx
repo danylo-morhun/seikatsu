@@ -7,7 +7,7 @@ export default async function KeizokuArchivePage() {
 	const habits = await getArchivedHabits();
 
 	return (
-		<Page width="reading">
+		<Page>
 			<PageTitle
 				title="Archive"
 				subtitle="Off Today, history kept. Their days still count in the Year."

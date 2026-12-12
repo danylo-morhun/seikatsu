@@ -50,7 +50,7 @@ export function SeiryuWelcome() {
 	}
 
 	return (
-		<Page width="reading">
+		<Page>
 			<AppWelcome
 				app="/seiryu"
 				title="Your boards start here."
