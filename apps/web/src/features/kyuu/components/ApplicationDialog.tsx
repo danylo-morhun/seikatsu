@@ -130,7 +130,7 @@ export function ApplicationDialog({ open, onOpenChange, sources, resumeFiles, on
 	const busy = isSubmitting || isExtracting;
 	const fieldError = (message?: string, name?: string) =>
 		message && (
-			<p id={`${id}-${name}-error`} role="alert" className="text-[0.8rem] text-destructive">
+			<p id={`${id}-${name}-error`} role="alert" className="text-xs text-destructive">
 				{message}
 			</p>
 		);
@@ -305,7 +305,7 @@ export function ApplicationDialog({ open, onOpenChange, sources, resumeFiles, on
 					</fieldset>
 
 					{error && (
-						<p role="alert" className="text-[0.8rem] text-destructive">
+						<p role="alert" className="text-xs text-destructive">
 							{error}
 						</p>
 					)}

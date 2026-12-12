@@ -59,8 +59,8 @@ export function ClaudeLogo({ className }: { className?: string }) {
 }
 
 const SIZE = {
-	xs: "size-4 text-[8px]",
-	sm: "size-5 text-[9px]",
+	xs: "size-4 text-[10px]",
+	sm: "size-5 text-[10px]",
 	md: "size-6 text-[10px]",
 };
 

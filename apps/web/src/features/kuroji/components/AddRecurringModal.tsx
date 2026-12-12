@@ -186,7 +186,7 @@ export function AddRecurringModal({
 								)}
 							/>
 						</div>
-						{errs.amount && <p className="text-destructive text-[0.8rem]">{errs.amount.message}</p>}
+						{errs.amount && <p className="text-destructive text-xs">{errs.amount.message}</p>}
 					</div>
 					<div className="space-y-2">
 						<Label htmlFor="rec-description">Description (optional)</Label>
@@ -222,7 +222,7 @@ export function AddRecurringModal({
 							<Label htmlFor="rec-start">Start Date</Label>
 							<Input id="rec-start" type="date" {...register("startDate")} />
 							{errs.startDate && (
-								<p className="text-destructive text-[0.8rem]">{errs.startDate.message}</p>
+								<p className="text-destructive text-xs">{errs.startDate.message}</p>
 							)}
 						</div>
 					</div>

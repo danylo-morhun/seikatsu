@@ -121,7 +121,7 @@ export function AddAccountModal({
 					<div className="space-y-2">
 						<Label htmlFor="acc-name">Name</Label>
 						<Input id="acc-name" placeholder="e.g. Savings" {...register("name")} />
-						{errors.name && <p className="text-destructive text-[0.8rem]">{errors.name.message}</p>}
+						{errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
 					</div>
 
 					<div className="space-y-2">
@@ -144,7 +144,7 @@ export function AddAccountModal({
 								</Select>
 							)}
 						/>
-						{errors.type && <p className="text-destructive text-[0.8rem]">{errors.type.message}</p>}
+						{errors.type && <p className="text-destructive text-xs">{errors.type.message}</p>}
 					</div>
 
 					<div className="space-y-2">
@@ -184,9 +184,7 @@ export function AddAccountModal({
 								placeholder="e.g. 500"
 								{...register("budget", { setValueAs: parseAmount })}
 							/>
-							{errors.budget && (
-								<p className="text-destructive text-[0.8rem]">{errors.budget.message}</p>
-							)}
+							{errors.budget && <p className="text-destructive text-xs">{errors.budget.message}</p>}
 						</div>
 					)}
 

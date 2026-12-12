@@ -37,7 +37,7 @@ export function ConnectGoogle({ error }: { error?: string }) {
 					can connect several Google accounts.
 				</p>
 				{error && (
-					<p role="alert" className="text-[0.8rem] text-destructive">
+					<p role="alert" className="text-xs text-destructive">
 						{error}
 					</p>
 				)}
@@ -85,7 +85,7 @@ export function GoogleAccounts({
 					{syncing ? "Syncing…" : "Sync now"}
 				</Button>
 				{error && (
-					<p role="alert" className="basis-full text-[0.8rem] text-destructive">
+					<p role="alert" className="basis-full text-xs text-destructive">
 						{error}
 					</p>
 				)}

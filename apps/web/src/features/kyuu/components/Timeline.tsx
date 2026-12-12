@@ -290,7 +290,7 @@ function EventForm({
 			</div>
 
 			{error && (
-				<p role="alert" className="text-[0.8rem] text-destructive">
+				<p role="alert" className="text-xs text-destructive">
 					{error}
 				</p>
 			)}

@@ -6,7 +6,7 @@ export const FOOTER =
 
 export function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
 	return (
-		<p id={id} role="alert" className="text-[0.8rem] text-destructive">
+		<p id={id} role="alert" className="text-xs text-destructive">
 			{children}
 		</p>
 	);
