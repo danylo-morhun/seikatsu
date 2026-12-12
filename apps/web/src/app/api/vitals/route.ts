@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 
 // How a full page load went on a real device (features/pwa/components/LaunchTiming.tsx),
-// one log line per load: read with `vercel logs` to see where a slow launch spends its time.
+// one log line per load: read with `journalctl -u seikatsu` on the VPS to see where a slow launch spends its time.
 
 const ms = z.number().min(0).max(600_000).optional();
 const bodySchema = z.object({

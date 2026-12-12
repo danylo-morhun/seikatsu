@@ -32,7 +32,7 @@ const CODE_TTL_S = 60;
 export const hashSecret = (secret: string) => createHash("sha256").update(secret).digest("hex");
 const newSecret = (prefix: string) => `${prefix}_${randomBytes(32).toString("base64url")}`;
 
-/** The public origin a request came in on (Vercel sets the forwarded headers). */
+/** The public origin a request came in on (nginx sets the forwarded headers). */
 export function originOf(headers: Headers): string {
 	const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? "localhost:3000";
 	const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
