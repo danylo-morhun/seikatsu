@@ -45,6 +45,14 @@ function PaneShadow() {
 	);
 }
 
+/**
+ * A modal's bend. The card pulls the page towards its centre by 6.5% of the viewport at the rim:
+ * a lens on a control, but on a dialog-sized pane it curls straight lines behind it (a list's
+ * bars) along the edges. A large Apple pane bends only a thin rim: a third of the pull, kept
+ * closer to the edge.
+ */
+const MODAL: GlassOptics = { ...PANE, refraction: 0.3, bendDepth: 0.35 };
+
 const InPane = createContext(false);
 
 /**
@@ -85,7 +93,7 @@ export function GlassPane({
 			data-glass-skip=""
 			tint={TINT}
 			blur={BLUR}
-			optics={PANE}
+			optics={modal ? MODAL : PANE}
 			className={className}
 			{...props}
 		>
