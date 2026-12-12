@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getHoshii, getSummaryItems } from "@/features/hoshii/actions/data";
@@ -44,7 +45,7 @@ export default async function HoshiiSummaryPage({
 		);
 
 	return (
-		<div className="space-y-10 px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page className="space-y-10">
 			<PageTitle title={`${year} in wants`} />
 			<div className="space-y-6">
 				{years.length > 1 && <YearSwitch years={years} year={year} base="/hoshii/year" />}
@@ -72,6 +73,6 @@ export default async function HoshiiSummaryPage({
 					<SummaryWants items={ended} today={today} currency={data.currency} />
 				</section>
 			</div>
-		</div>
+		</Page>
 	);
 }

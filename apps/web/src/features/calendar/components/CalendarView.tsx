@@ -2,6 +2,7 @@ import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
+import { PAGE_PAD, PAGE_WIDTH } from "@/components/Page";
 import { PageTab, PageTabs } from "@/components/PageTabs";
 import { CalendarKeys } from "@/features/calendar/components/CalendarKeys";
 import { CalendarSearch } from "@/features/calendar/components/CalendarSearch";
@@ -95,7 +96,7 @@ export async function CalendarView({
 
 	return (
 		<EventsProvider day={current ? today : anchor}>
-			<div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-5 pb-28 sm:px-8 md:py-8">
+			<div className={cn("space-y-6", PAGE_WIDTH.wide, PAGE_PAD, "w-full")}>
 				<HomeKeys listed={apps} />
 				<CalendarKeys
 					view={view}

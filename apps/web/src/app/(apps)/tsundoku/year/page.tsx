@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getGoal } from "@/features/tsundoku/actions/goals";
@@ -42,7 +43,7 @@ export default async function TsundokuYearPage({
 	const lastMonth = isCurrent ? Number(today.slice(5, 7)) - 1 : 11;
 
 	return (
-		<div className="space-y-10 px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page className="space-y-10">
 			<PageTitle title={`${year} in books`} />
 			<div className="space-y-6">
 				{stats.years.length > 1 && (
@@ -116,6 +117,6 @@ export default async function TsundokuYearPage({
 					<Records stats={stats} />
 				</section>
 			)}
-		</div>
+		</Page>
 	);
 }

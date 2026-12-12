@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Page } from "@/components/Page";
 import { getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
 import { AishaWelcome } from "@/features/aisha/components/AishaWelcome";
 import { NextView } from "@/features/aisha/components/NextView";
@@ -16,9 +17,9 @@ export default async function AishaPage() {
 
 	if (!vehicle) {
 		return (
-			<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+			<Page width="reading">
 				<AishaWelcome workspaceId={workspace.id} />
-			</div>
+			</Page>
 		);
 	}
 
@@ -26,7 +27,7 @@ export default async function AishaPage() {
 	const thisYear = car.services.filter((s) => s.date.startsWith(today.slice(0, 4)));
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page width="reading">
 			<NextView
 				car={{
 					vehicle: car.vehicle,
@@ -43,6 +44,6 @@ export default async function AishaPage() {
 					currency: thisYear[0]?.currency ?? CURRENCY,
 				}}
 			/>
-		</div>
+		</Page>
 	);
 }

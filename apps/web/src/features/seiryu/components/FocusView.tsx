@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { startNavigationProgress } from "@/components/NavigationProgress";
+import { Page } from "@/components/Page";
 import { openCapture } from "@/features/capture/lib/key";
 import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
@@ -149,99 +150,103 @@ export function FocusView({
 	}, []);
 
 	return (
-		<div className="flex-1 overflow-y-auto px-4 pt-5 pb-28 [scrollbar-width:thin] sm:px-8 md:pb-12">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
-				<nav
-					aria-label="Whose list"
-					className="flex items-center rounded-button border border-(--head-rule) p-0.5"
-				>
-					{(
-						[
-							["me", "Mine", "/seiryu"],
-							["claude", "Claude's", "/seiryu?assignee=claude"],
-						] as const
-					).map(([who, label, href]) => (
-						<Link
-							key={who}
-							href={href}
-							prefetch
-							aria-current={assignee === who ? "page" : undefined}
-							className={cn(
-								"inline-flex h-9 items-center gap-1.5 rounded-button px-2.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring md:h-7",
-								assignee === who
-									? "bg-surface-2 text-foreground"
-									: "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							<AssigneeAvatar assignee={who} size="xs" />
-							{label}
-							{assignee !== who && others > 0 && (
-								<span className="font-figures tabular-nums text-muted-foreground">{others}</span>
-							)}
-						</Link>
-					))}
-				</nav>
-			</div>
-			<p className="mt-1 text-sm text-muted-foreground">
-				{byClaude
-					? "Cards Claude picks up and does, at 08:00 and 14:00. Off your day; set Who to Me to take one back."
-					: "Every project at once: what's late, due today, started and coming up this week."}
-			</p>
-
-			{sections.length === 0 ? (
-				<p className="mt-10 text-sm text-muted-foreground">
-					{byClaude
-						? "Nothing for Claude. Add @claude to a card's title, or set Who to Claude."
-						: projectCount > 0
-							? "Nothing late, due or in progress. Cards with a date in the next week show up here."
-							: "No projects yet."}
-				</p>
-			) : (
-				<div className="mt-6 flex max-w-3xl flex-col gap-8">
-					{sections.map((section, s) => (
-						<section
-							key={section.key}
-							aria-labelledby={`focus-${section.key}`}
-							className="animate-rise"
-							style={{ "--i": s } as React.CSSProperties}
-						>
-							<h2
-								id={`focus-${section.key}`}
+		<div className="flex-1 overflow-y-auto [scrollbar-width:thin]">
+			<Page width="reading">
+				<div className="flex flex-wrap items-center justify-between gap-3">
+					<h1 className="title-large">{byClaude ? "Claude's queue" : "Focus"}</h1>
+					<nav
+						aria-label="Whose list"
+						className="flex items-center rounded-button border border-(--head-rule) p-0.5"
+					>
+						{(
+							[
+								["me", "Mine", "/seiryu"],
+								["claude", "Claude's", "/seiryu?assignee=claude"],
+							] as const
+						).map(([who, label, href]) => (
+							<Link
+								key={who}
+								href={href}
+								prefetch
+								aria-current={assignee === who ? "page" : undefined}
 								className={cn(
-									"flex items-baseline justify-between border-b border-(--head-rule) px-(--head-inset) pb-2 text-sm font-medium",
-									section.key === "overdue" ? "text-negative" : "text-muted-foreground",
+									"inline-flex h-9 items-center gap-1.5 rounded-button px-2.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring md:h-7",
+									assignee === who
+										? "bg-surface-2 text-foreground"
+										: "text-muted-foreground hover:text-foreground",
 								)}
 							>
-								<span>
-									{section.title}{" "}
-									<span className="font-figures text-xs tabular-nums">{section.cards.length}</span>
-								</span>
-								{section.key === "overdue" && (
-									<button
-										type="button"
-										onClick={() => moveAllToTomorrow(section.cards)}
-										className="rounded-button px-1.5 text-xs font-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-									>
-										All to tomorrow
-									</button>
+								<AssigneeAvatar assignee={who} size="xs" />
+								{label}
+								{assignee !== who && others > 0 && (
+									<span className="font-figures tabular-nums text-muted-foreground">{others}</span>
 								)}
-							</h2>
-							<ol className="inset-group">
-								{section.cards.map((card) => (
-									<FocusRow
-										key={card.id}
-										card={card}
-										today={today}
-										assignee={assignee}
-										onFinish={() => finish(card)}
-									/>
-								))}
-							</ol>
-						</section>
-					))}
+							</Link>
+						))}
+					</nav>
 				</div>
-			)}
+				<p className="mt-1 text-sm text-muted-foreground">
+					{byClaude
+						? "Cards Claude picks up and does, at 08:00 and 14:00. Off your day; set Who to Me to take one back."
+						: "Every project at once: what's late, due today, started and coming up this week."}
+				</p>
+
+				{sections.length === 0 ? (
+					<p className="mt-10 text-sm text-muted-foreground">
+						{byClaude
+							? "Nothing for Claude. Add @claude to a card's title, or set Who to Claude."
+							: projectCount > 0
+								? "Nothing late, due or in progress. Cards with a date in the next week show up here."
+								: "No projects yet."}
+					</p>
+				) : (
+					<div className="mt-6 flex flex-col gap-8">
+						{sections.map((section, s) => (
+							<section
+								key={section.key}
+								aria-labelledby={`focus-${section.key}`}
+								className="animate-rise"
+								style={{ "--i": s } as React.CSSProperties}
+							>
+								<h2
+									id={`focus-${section.key}`}
+									className={cn(
+										"flex items-baseline justify-between border-b border-(--head-rule) px-(--head-inset) pb-2 text-sm font-medium",
+										section.key === "overdue" ? "text-negative" : "text-muted-foreground",
+									)}
+								>
+									<span>
+										{section.title}{" "}
+										<span className="font-figures text-xs tabular-nums">
+											{section.cards.length}
+										</span>
+									</span>
+									{section.key === "overdue" && (
+										<button
+											type="button"
+											onClick={() => moveAllToTomorrow(section.cards)}
+											className="rounded-button px-1.5 text-xs font-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+										>
+											All to tomorrow
+										</button>
+									)}
+								</h2>
+								<ol className="inset-group">
+									{section.cards.map((card) => (
+										<FocusRow
+											key={card.id}
+											card={card}
+											today={today}
+											assignee={assignee}
+											onFinish={() => finish(card)}
+										/>
+									))}
+								</ol>
+							</section>
+						))}
+					</div>
+				)}
+			</Page>
 		</div>
 	);
 }

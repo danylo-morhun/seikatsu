@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { Page } from "@/components/Page";
 import { Spinner } from "@/components/Spinner";
 import { usePendingOps } from "@/features/pwa/lib/use-outbox";
 import { deleteCard, restoreCard } from "@/features/seiryu/actions/cards";
@@ -116,7 +117,7 @@ export function CardPage({
 
 	return (
 		<div className="h-full overflow-y-auto">
-			<div className="max-w-2xl px-4 pt-5 pb-28 sm:px-8 md:pb-8">
+			<Page width="reading">
 				<div className="mb-6 flex items-center justify-between gap-4">
 					<Link
 						href={boardHref}
@@ -189,7 +190,7 @@ export function CardPage({
 					onChange={(changes) => setCard((c) => ({ ...c, ...changes }))}
 					onProjectLabelsChange={setProjectLabels}
 				/>
-			</div>
+			</Page>
 
 			<ConfirmDelete
 				open={confirmDelete}

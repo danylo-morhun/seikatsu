@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { CSSProperties } from "react";
 import { auth } from "@/auth";
+import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
 import { getBalances } from "@/features/kuroji/actions/balances";
 import {
@@ -138,13 +139,13 @@ export default async function KurojiPage({
 		);
 
 		return (
-			<div className="flex flex-col pb-28 md:pb-0">
+			<>
 				{!started ? (
-					<div className="px-4 py-6 sm:px-8">
+					<Page width="reading">
 						<OnboardingCard workspaceId={workspace.id} baseCurrency={workspace.baseCurrency} />
-					</div>
+					</Page>
 				) : (
-					<div className="space-y-10 px-4 py-6 sm:px-8 md:py-8">
+					<Page className="space-y-10">
 						<PageTitle title="Expenses" />
 						<div className="space-y-4">
 							{bankProblem && <BankSyncNotice problem={bankProblem} />}
@@ -195,9 +196,9 @@ export default async function KurojiPage({
 								}}
 							/>
 						</div>
-					</div>
+					</Page>
 				)}
-			</div>
+			</>
 		);
 	}
 
@@ -211,22 +212,20 @@ export default async function KurojiPage({
 		const suggestions = nothingPlanned ? await getPlanSuggestions(workspace.id, month) : [];
 
 		return (
-			<div className="flex flex-col pb-28 md:pb-0">
-				<div className="px-4 py-6 sm:px-8 md:py-8">
-					<PageTitle title="Plan" />
-					<PlanView
-						data={plan}
-						workspaceId={workspace.id}
-						empty={
-							<PlanSuggestions
-								workspaceId={workspace.id}
-								currency={workspace.baseCurrency}
-								suggestions={suggestions}
-							/>
-						}
-					/>
-				</div>
-			</div>
+			<Page>
+				<PageTitle title="Plan" />
+				<PlanView
+					data={plan}
+					workspaceId={workspace.id}
+					empty={
+						<PlanSuggestions
+							workspaceId={workspace.id}
+							currency={workspace.baseCurrency}
+							suggestions={suggestions}
+						/>
+					}
+				/>
+			</Page>
 		);
 	}
 
@@ -238,19 +237,17 @@ export default async function KurojiPage({
 		]);
 
 		return (
-			<div className="flex flex-col pb-28 md:pb-0">
-				<div className="px-4 py-6 sm:px-6">
-					<PageTitle title="Accounts" />
-					<AccountsOverview
-						balances={balances}
-						accounts={accounts}
-						currency={workspace.baseCurrency}
-						workspaceId={workspace.id}
-						periodLabel={period.label}
-						asOfLabel={asOfLabel(to, today)}
-					/>
-				</div>
-			</div>
+			<Page>
+				<PageTitle title="Accounts" />
+				<AccountsOverview
+					balances={balances}
+					accounts={accounts}
+					currency={workspace.baseCurrency}
+					workspaceId={workspace.id}
+					periodLabel={period.label}
+					asOfLabel={asOfLabel(to, today)}
+				/>
+			</Page>
 		);
 	}
 
@@ -272,29 +269,27 @@ export default async function KurojiPage({
 	]);
 
 	return (
-		<div className="flex flex-col pb-28 md:pb-0">
-			<div className="animate-rise px-4 py-6 sm:px-6">
-				{bankProblem && <BankSyncNotice problem={bankProblem} className="mb-4" />}
-				<TransactionTable
-					largeTitle
-					transactions={recentTransactions.rows}
-					currency={workspace.baseCurrency}
-					workspaceId={workspace.id}
-					page={recentTransactions.page}
-					hasMore={recentTransactions.hasMore}
-					total={recentTransactions.total}
-					filters={filters}
-					accountFilterId={accountId}
-					accountFilterName={accountId ? accounts.find((a) => a.id === accountId)?.name : undefined}
-					tagFilterId={tagId}
-					tagFilterName={tagId ? allTags.find((t) => t.id === tagId)?.name : undefined}
-					searchQuery={q}
-					dateFrom={from}
-					dateTo={to}
-					sortField={sortField}
-					sortDir={sortDir}
-				/>
-			</div>
-		</div>
+		<Page className="animate-rise">
+			{bankProblem && <BankSyncNotice problem={bankProblem} className="mb-4" />}
+			<TransactionTable
+				largeTitle
+				transactions={recentTransactions.rows}
+				currency={workspace.baseCurrency}
+				workspaceId={workspace.id}
+				page={recentTransactions.page}
+				hasMore={recentTransactions.hasMore}
+				total={recentTransactions.total}
+				filters={filters}
+				accountFilterId={accountId}
+				accountFilterName={accountId ? accounts.find((a) => a.id === accountId)?.name : undefined}
+				tagFilterId={tagId}
+				tagFilterName={tagId ? allTags.find((t) => t.id === tagId)?.name : undefined}
+				searchQuery={q}
+				dateFrom={from}
+				dateTo={to}
+				sortField={sortField}
+				sortDir={sortDir}
+			/>
+		</Page>
 	);
 }

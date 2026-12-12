@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Page } from "@/components/Page";
 import { getCar, getChromeData, getCurrentVehicle } from "@/features/aisha/actions/data";
 import { type HistoryReading, HistoryView } from "@/features/aisha/components/HistoryView";
 import { getUserToday } from "@/lib/timezone";
@@ -24,13 +25,13 @@ export default async function AishaHistoryPage({
 		.reverse();
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page>
 			<HistoryView
 				car={chrome}
 				services={all ? car.services : car.services.slice(0, RECENT_SERVICES)}
 				serviceCount={car.services.length}
 				readings={readings}
 			/>
-		</div>
+		</Page>
 	);
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AppWelcome } from "@/components/AppWelcome";
+import { Page } from "@/components/Page";
 import { Spinner } from "@/components/Spinner";
 import { createProject } from "@/features/seiryu/actions/projects";
 import { LABEL_COLORS } from "@/lib/pigments";
@@ -49,7 +50,7 @@ export function SeiryuWelcome() {
 	}
 
 	return (
-		<div className="px-4 pt-6 pb-28 sm:px-8 md:py-8">
+		<Page width="reading">
 			<AppWelcome
 				app="/seiryu"
 				title="Your boards start here."
@@ -83,6 +84,6 @@ export function SeiryuWelcome() {
 					))}
 				</div>
 			</AppWelcome>
-		</div>
+		</Page>
 	);
 }
