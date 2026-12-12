@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { EmptyNote } from "@/components/Section";
 import { deleteProject } from "@/features/seiryu/actions/projects";
 import { ProjectDialog, type ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
 
@@ -37,7 +38,7 @@ export function SettingsProjects({ projects }: { projects: Row[] }) {
 	const [deleting, setDeleting] = useState<ProjectSummary | null>(null);
 
 	if (projects.length === 0) {
-		return <p className="py-4 text-sm text-muted-foreground">No projects yet.</p>;
+		return <EmptyNote>No projects yet.</EmptyNote>;
 	}
 
 	return (

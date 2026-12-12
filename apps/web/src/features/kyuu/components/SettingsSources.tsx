@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { type CSSProperties, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { EmptyNote } from "@/components/Section";
 import { SettingsSection } from "@/components/SettingsSection";
 import { Spinner } from "@/components/Spinner";
 import { FOOTER } from "@/features/keizoku/components/HabitDialog";
@@ -47,9 +48,7 @@ export function SettingsSources({ sources }: { sources: { source: string; count:
 			meta={sources.length}
 		>
 			{sources.length === 0 ? (
-				<p className="py-4 text-sm text-muted-foreground">
-					No sources yet. They come from each application's Source field.
-				</p>
+				<EmptyNote>No sources yet. They come from each application's Source field.</EmptyNote>
 			) : (
 				<ul className="inset-group">
 					{sources.map((s, i) => (

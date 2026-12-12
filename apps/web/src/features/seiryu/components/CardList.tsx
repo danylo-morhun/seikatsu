@@ -4,6 +4,7 @@ import { CheckListIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import { memo } from "react";
+import { EmptyNote } from "@/components/Section";
 import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
 import { PriorityBadge } from "@/features/seiryu/components/PriorityBadge";
@@ -44,7 +45,7 @@ export function CardList({ columns, cardsByColumn, groupNames, today, onOpen }: 
 							<span className="font-figures tabular-nums">{cards.length}</span>
 						</h2>
 						{cards.length === 0 ? (
-							<p className="px-(--head-inset) py-2 text-xs text-muted-foreground">No cards</p>
+							<EmptyNote>No cards</EmptyNote>
 						) : (
 							<ul>
 								{cards.map((card) => (

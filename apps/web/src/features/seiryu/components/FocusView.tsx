@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { CheckCircle } from "@/components/CheckCircle";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { Page } from "@/components/Page";
-import { SectionHead } from "@/components/Section";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import { openCapture } from "@/features/capture/lib/key";
 import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
@@ -194,15 +194,15 @@ export function FocusView({
 				</p>
 
 				{sections.length === 0 ? (
-					<p className="mt-10 text-sm text-muted-foreground">
+					<EmptyNote className="mt-10">
 						{byClaude
 							? "Nothing for Claude. Add @claude to a card's title, or set Who to Claude."
 							: projectCount > 0
 								? "Nothing late, due or in progress. Cards with a date in the next week show up here."
 								: "No projects yet."}
-					</p>
+					</EmptyNote>
 				) : (
-					<div className="mt-6 flex flex-col gap-8">
+					<div className="mt-6 flex flex-col gap-10">
 						{sections.map((section, s) => (
 							<section
 								key={section.key}
