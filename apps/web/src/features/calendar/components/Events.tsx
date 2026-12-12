@@ -218,7 +218,7 @@ export function NewAtSlot({ date, hour }: { date: string; hour: number }) {
 		>
 			{range && (
 				<div
-					className="pointer-events-none absolute inset-x-1 top-(--top) h-(--h) rounded-[0.5rem] bg-primary/25 px-2 py-1 text-[11px] font-medium tabular-nums text-primary ring-1 ring-primary/40"
+					className="pointer-events-none absolute inset-x-1 top-(--top) h-(--h) rounded-md bg-primary/25 px-2 py-1 text-[11px] font-medium tabular-nums text-primary ring-1 ring-primary/40"
 					style={
 						{
 							"--top": `${(range[0] / 60) * hour}px`,

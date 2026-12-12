@@ -185,7 +185,7 @@ export function TimeGrid({
 									title={[p.entry.time, p.entry.title, p.entry.note].filter(Boolean).join(" · ")}
 									className={cn(
 										sourceOf(p.entry.app).theme,
-										"absolute top-(--top) left-(--left) z-10 flex h-(--h) w-(--w) flex-col gap-0.5 overflow-hidden rounded-[0.5rem] bg-primary/22 px-2 py-1.5 text-xs leading-4 text-foreground outline-none ring-1 ring-background/60 transition-colors duration-150 ease-out hover:bg-primary/32 focus-visible:ring-2 focus-visible:ring-ring",
+										"absolute top-(--top) left-(--left) z-10 flex h-(--h) w-(--w) flex-col gap-0.5 overflow-hidden rounded-md bg-primary/22 px-2 py-1.5 text-xs leading-4 text-foreground outline-none ring-1 ring-background/60 transition-colors duration-150 ease-out hover:bg-primary/32 focus-visible:ring-2 focus-visible:ring-ring",
 										p.end - p.start < 30 && "justify-center py-0",
 									)}
 									style={

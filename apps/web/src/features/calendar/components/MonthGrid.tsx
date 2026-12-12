@@ -133,7 +133,7 @@ export function MonthGrid({
 										href={hrefOf("day", d.date, today)}
 										prefetch={false}
 										className={cn(
-											"relative shrink-0 self-start rounded-[0.45rem] px-1.5 text-[11px] leading-4 font-medium text-muted-foreground outline-none transition-colors duration-150 ease-out hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden",
+											"relative shrink-0 self-start rounded-md px-1.5 text-[11px] leading-4 font-medium text-muted-foreground outline-none transition-colors duration-150 ease-out hover:bg-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden",
 											outside && "opacity-45",
 										)}
 									>

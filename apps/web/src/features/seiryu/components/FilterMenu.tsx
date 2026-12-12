@@ -258,7 +258,7 @@ function SearchField({
 						e.stopPropagation();
 					}
 				}}
-				className="h-8 w-full rounded-md bg-foreground/[0.06] px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+				className="h-8 w-full rounded-field bg-foreground/[0.06] px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
 			/>
 		</div>
 	);

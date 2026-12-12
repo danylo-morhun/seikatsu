@@ -169,7 +169,7 @@ export function PhotoPicker({
 							aria-label={on ? "The photo. Tap for no photo" : "Use this photo"}
 							onClick={() => onChange(on ? null : url)}
 							className={cn(
-								"rounded-[10px] outline-none transition-shadow duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring",
+								"rounded-field outline-none transition-shadow duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring",
 								on
 									? "ring-2 ring-primary ring-offset-2 ring-offset-background"
 									: "opacity-80 hover:opacity-100",
@@ -183,7 +183,7 @@ export function PhotoPicker({
 					type="button"
 					disabled={uploading}
 					onClick={() => fileRef.current?.click()}
-					className="grid size-14 place-items-center rounded-[10px] bg-surface text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+					className="grid size-14 place-items-center rounded-field bg-surface text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
 					aria-label="Upload a photo"
 				>
 					{uploading ? <Spinner /> : <HugeiconsIcon icon={Camera01Icon} className="size-5" />}

@@ -60,7 +60,7 @@ export function Chip({
 			title={[entry.time, entry.title, entry.note].filter(Boolean).join(" · ")}
 			className={cn(
 				sourceOf(entry.app).theme,
-				"flex min-w-0 items-center gap-1.5 rounded-[0.45rem] px-1.5 py-[3px] text-xs leading-4 outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring",
+				"flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-[3px] text-xs leading-4 outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring",
 				done
 					? "text-muted-foreground hover:bg-surface hover:text-foreground"
 					: "bg-primary/14 text-foreground hover:bg-primary/24",
@@ -94,7 +94,7 @@ export function Row({
 				style={colorStyle(entry.color)}
 				className={cn(
 					sourceOf(entry.app).theme,
-					"flex size-8 shrink-0 items-center justify-center rounded-[0.55rem] text-sm font-semibold",
+					"flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold",
 					done ? "bg-surface-2 text-muted-foreground" : "bg-primary/14 text-primary",
 				)}
 			>
@@ -218,7 +218,7 @@ function SpanBar({ bar }: { bar: Bar }) {
 			}
 			className={cn(
 				sourceOf(entry.app).theme,
-				"absolute inset-y-0 left-0 z-10 flex w-[calc(var(--len)*(100%+13px)-13px)] min-w-0 items-center gap-1.5 rounded-[0.45rem] bg-primary/22 px-1.5 text-xs leading-4 text-foreground outline-none transition-colors duration-150 ease-out hover:bg-primary/32 focus-visible:ring-2 focus-visible:ring-ring",
+				"absolute inset-y-0 left-0 z-10 flex w-[calc(var(--len)*(100%+13px)-13px)] min-w-0 items-center gap-1.5 rounded-md bg-primary/22 px-1.5 text-xs leading-4 text-foreground outline-none transition-colors duration-150 ease-out hover:bg-primary/32 focus-visible:ring-2 focus-visible:ring-ring",
 				bar.before && "-ml-1.5 rounded-l-none pl-3",
 				bar.after && "rounded-r-none",
 			)}
