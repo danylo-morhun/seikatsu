@@ -117,7 +117,7 @@ export function CardPage({
 
 	return (
 		<div className="h-full overflow-y-auto">
-			<Page width="reading">
+			<Page>
 				<div className="mb-6 flex items-center justify-between gap-4">
 					<Link
 						href={boardHref}

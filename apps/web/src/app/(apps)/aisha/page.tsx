@@ -17,7 +17,7 @@ export default async function AishaPage() {
 
 	if (!vehicle) {
 		return (
-			<Page width="reading">
+			<Page>
 				<AishaWelcome workspaceId={workspace.id} />
 			</Page>
 		);
@@ -27,7 +27,7 @@ export default async function AishaPage() {
 	const thisYear = car.services.filter((s) => s.date.startsWith(today.slice(0, 4)));
 
 	return (
-		<Page width="reading">
+		<Page>
 			<NextView
 				car={{
 					vehicle: car.vehicle,

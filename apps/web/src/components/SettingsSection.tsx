@@ -18,7 +18,7 @@ export function SettingsPage({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className={cn("max-w-2xl pt-6 md:pt-8 md:pb-8", appNav ? "pb-28" : "pb-8")}>
+		<div className={cn("pt-6 md:pt-8 md:pb-8", appNav ? "pb-28" : "pb-8")}>
 			<h1 className="title-large">{title}</h1>
 			{tabs && <div className="mt-4">{tabs}</div>}
 			<div className="mt-6 space-y-8">{children}</div>

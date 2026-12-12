@@ -21,7 +21,7 @@ export default async function KyuuApplicationPage({
 		: null;
 
 	return (
-		<Page width="reading">
+		<Page>
 			<ApplicationPage application={result.data} today={today} logKind={logKind} />
 		</Page>
 	);
