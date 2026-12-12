@@ -45,7 +45,7 @@ export function ClaudeLogo({ className }: { className?: string }) {
 		<svg
 			viewBox="0 0 24 24"
 			aria-hidden
-			className={cn("size-4 shrink-0 text-[#D97757]", className)}
+			className={cn("size-4 shrink-0 text-claude", className)}
 			fill="none"
 			stroke="currentColor"
 			strokeWidth={2.4}
@@ -80,7 +80,7 @@ export function AssigneeAvatar({
 			<span
 				title="Claude"
 				className={cn(
-					"inline-flex shrink-0 items-center justify-center rounded-full bg-[#D97757]/15 ring-1 ring-[#D97757]/35 ring-inset",
+					"inline-flex shrink-0 items-center justify-center rounded-full bg-claude/15 ring-1 ring-claude/35 ring-inset",
 					SIZE[size],
 					className,
 				)}
