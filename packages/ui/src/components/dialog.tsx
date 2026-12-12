@@ -35,7 +35,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 /** Classic's way in and out. Liquid Glass: the kit's (`GLASS_MOTION`). */
 const CLASSIC_MOTION =
-	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.94] data-[state=open]:slide-in-from-bottom-2 data-[state=open]:blur-in-[6px] data-[state=closed]:blur-out-[2px] duration-250 ease-out data-[state=closed]:duration-150";
+	"data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.94] data-[state=open]:slide-in-from-bottom-2 data-[state=open]:blur-in-[6px] data-[state=closed]:blur-out-[2px] data-[state=open]:duration-400 data-[state=open]:ease-spring-snap data-[state=closed]:duration-150 data-[state=closed]:ease-out";
 
 /** Where it sits, in both looks (phones: a sheet under the status bar, sliding up). */
 const DIALOG_FRAME =
