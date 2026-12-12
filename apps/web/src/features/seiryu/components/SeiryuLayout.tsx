@@ -47,7 +47,7 @@ export function SeiryuLayout({ projects, cardCounts, claudeCount, user, children
 	return (
 		<SeiryuUserProvider user={user}>
 			<div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] overflow-hidden md:h-[calc(100dvh-3.5rem)]">
-				<aside className="hidden w-60 shrink-0 overflow-y-auto border-r border-(--head-rule) px-3 pt-5 pb-8 md:block [scrollbar-width:thin]">
+				<aside className="hidden w-68 shrink-0 overflow-y-auto border-r border-(--head-rule) pt-8 pr-3 pb-8 pl-8 md:block [scrollbar-width:thin]">
 					<div className="mb-4 flex flex-col gap-0.5">
 						<Link
 							href="/seiryu"

@@ -144,7 +144,7 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 		<header
 			data-scrolled={scrolled || undefined}
 			className={cn(
-				"box-content flex h-14 shrink-0 items-center gap-1 bg-background px-2 pt-[env(safe-area-inset-top)]",
+				"box-content flex h-14 shrink-0 items-center gap-1 bg-background px-2 pt-[env(safe-area-inset-top)] sm:px-6.5",
 				glass
 					? "md:top-0 md:z-30 md:transition-[background-color,box-shadow] md:duration-200 md:pointer-fine:sticky md:data-scrolled:bg-background/70 md:data-scrolled:shadow-[0_1px_0_var(--rule)] md:data-scrolled:backdrop-blur-xl md:data-scrolled:backdrop-saturate-150"
 					: "border-b border-border",
@@ -162,7 +162,7 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 				) : (
 					<Link
 						href={isSettings ? "/settings" : "/"}
-						className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+						className="flex min-w-0 items-center gap-1.5 px-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
 					>
 						<span className="truncate">{isSettings ? "Settings" : "seikatsu"}</span>
 					</Link>
