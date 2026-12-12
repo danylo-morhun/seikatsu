@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { Kbd } from "@/components/Kbd";
 import { useModules } from "@/components/ModulesProvider";
 import { startNavigationProgress } from "@/components/NavigationProgress";
+import { Seal } from "@/components/Seal";
 import { Spinner } from "@/components/Spinner";
 import { FieldError, FOOTER } from "@/features/aisha/components/DialogParts";
 import { parseNumber } from "@/features/aisha/lib/format";
@@ -265,12 +266,7 @@ export function CaptureDialog({
 											"flex min-h-11 w-full items-center gap-3 text-left text-sm outline-none focus-visible:underline",
 										)}
 									>
-										<span
-											aria-hidden
-											className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[13px] font-semibold text-primary"
-										>
-											{app?.kanji ?? "生"}
-										</span>
+										<Seal kanji={app?.kanji ?? "生"} />
 										<span className="min-w-0 flex-1 truncate">Go to {place.name}</span>
 										{i === 0 && <Kbd className="max-sm:hidden">↵</Kbd>}
 									</button>
@@ -397,15 +393,7 @@ function ActionRow({
 				className="mt-1.5"
 				aria-label={`Save: ${title}`}
 			/>
-			<span
-				aria-hidden
-				className={cn(
-					config.theme,
-					"mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[13px] font-semibold text-primary",
-				)}
-			>
-				{config.kanji}
-			</span>
+			<Seal kanji={config.kanji} theme={config.theme} className="mt-0.5" />
 			<div className={cn("min-w-0 flex-1", !row.on && "opacity-50")}>
 				<div className="flex items-start gap-2">
 					<label htmlFor={`${id}-on`} className="block min-w-0 flex-1">

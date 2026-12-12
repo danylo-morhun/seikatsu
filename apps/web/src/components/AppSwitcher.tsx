@@ -21,6 +21,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useModules } from "@/components/ModulesProvider";
 import { startNavigationProgress } from "@/components/NavigationProgress";
+import { Seal } from "@/components/Seal";
 import { shellOrigin } from "@/components/ShellNav";
 import { readAppEntry } from "@/lib/app-entry";
 import { APPS_CONFIG } from "@/lib/app-themes";
@@ -84,17 +85,7 @@ export function AppSwitcher({
 								prefetch
 								aria-current={href === current ? "page" : undefined}
 							>
-								<span
-									aria-hidden
-									className={cn(
-										"flex size-6 shrink-0 items-center justify-center rounded-md text-[12px] font-semibold",
-										href === current
-											? "bg-primary text-primary-foreground"
-											: "bg-primary/10 text-primary",
-									)}
-								>
-									{other.kanji}
-								</span>
+								<Seal kanji={other.kanji} size="sm" active={href === current} />
 								<span className="flex min-w-0 flex-col leading-tight">
 									<span className="truncate">{other.name}</span>
 									<span className="truncate text-xs text-muted-foreground">{other.label}</span>
