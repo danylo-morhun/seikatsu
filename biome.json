@@ -69,7 +69,6 @@
 			"!**/.claude",
 			"!**/.impeccable",
 			"!**/.playwright-mcp",
-			"!**/.vercel",
 			"!**/test-results",
 			"!**/playwright-report",
 			"!**/e2e/.auth",

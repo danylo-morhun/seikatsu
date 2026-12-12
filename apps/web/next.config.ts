@@ -20,11 +20,7 @@ const nextConfig: NextConfig = {
 	},
 	env: {
 		// Versions the service worker URL (features/pwa/lib/sw-client.ts): one worker per deploy.
-		NEXT_PUBLIC_BUILD_ID: (
-			process.env.VERCEL_GIT_COMMIT_SHA ??
-			process.env.GITHUB_SHA ??
-			"dev"
-		).slice(0, 12),
+		NEXT_PUBLIC_BUILD_ID: (process.env.GITHUB_SHA ?? "dev").slice(0, 12),
 	},
 	async headers() {
 		return [
@@ -52,7 +48,7 @@ const nextConfig: NextConfig = {
 	},
 };
 
-// Source maps go to Sentry only when SENTRY_AUTH_TOKEN is set (Vercel production builds).
+// Source maps go to Sentry only when SENTRY_AUTH_TOKEN is set (production builds).
 export default withSentryConfig(nextConfig, {
 	org: "danylo-morhun",
 	project: "seikatsu",
