@@ -191,9 +191,8 @@ export function KanbanBoard({
 			return next;
 		});
 	}, []);
-	const [capture, setCapture] = useState<{ open: boolean; instant: boolean }>({
+	const [capture, setCapture] = useState<{ open: boolean }>({
 		open: false,
-		instant: false,
 	});
 
 	// Card drag state: where it started, and the hold that keeps fresh props out meanwhile.
@@ -282,7 +281,7 @@ export function KanbanBoard({
 				e.preventDefault();
 				return;
 			}
-			if (k === "n") setCapture({ open: true, instant: true });
+			if (k === "n") setCapture({ open: true });
 			else if (k === "f") setFilterOpen(true);
 			else if (k === "v") toggleViewRef.current();
 			// A archives the card in focus or under the pointer; with none, opens the archive.
@@ -295,7 +294,7 @@ export function KanbanBoard({
 			e.preventDefault();
 		}
 		function onRequest() {
-			setCapture({ open: true, instant: false });
+			setCapture({ open: true });
 		}
 		const onArchive = () => setArchiveOpen(true);
 		window.addEventListener("keydown", onKeyDown);
@@ -329,7 +328,7 @@ export function KanbanBoard({
 	const wantsNew = searchParams.get("new") === "1";
 	useEffect(() => {
 		if (!wantsNew) return;
-		setCapture({ open: true, instant: false });
+		setCapture({ open: true });
 		const rest = new URLSearchParams(searchParams.toString());
 		rest.delete("new");
 		const query = rest.toString();
@@ -1367,7 +1366,6 @@ export function KanbanBoard({
 
 			<NewCardDialog
 				open={capture.open}
-				instant={capture.instant}
 				onOpenChange={(open) => setCapture((c) => ({ ...c, open }))}
 				columns={sortedColumns}
 				onAdd={handleAddCard}

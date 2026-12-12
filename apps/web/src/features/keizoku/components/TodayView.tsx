@@ -66,10 +66,8 @@ export function TodayView({
 }) {
 	const router = useRouter();
 	const [, startTransition] = useTransition();
-	const [editingId, setEditingId] = useState<{ id: string; instant: boolean } | null>(null);
-	const [noteTarget, setNoteTarget] = useState<{ target: DayNoteTarget; instant: boolean } | null>(
-		null,
-	);
+	const [editingId, setEditingId] = useState<{ id: string } | null>(null);
+	const [noteTarget, setNoteTarget] = useState<{ target: DayNoteTarget } | null>(null);
 	const [clearing, setClearing] = useState<{ habitId: string; date: string } | null>(null);
 	const [menuId, setMenuId] = useState<string | null>(null);
 
@@ -127,12 +125,11 @@ export function TodayView({
 		else run({ habitId, date, done: false }, () => tickDay(item.habit, date, false));
 	}, []);
 
-	function openNote(habitId: string, instant: boolean) {
+	function openNote(habitId: string) {
 		const item = find(habitId);
 		if (!item) return;
 		const day = item.days[item.days.length - 1];
 		setNoteTarget({
-			instant,
 			target: {
 				habitId,
 				habitName: item.habit.name,
@@ -164,16 +161,15 @@ export function TodayView({
 
 	// ── Keys: on the habit in focus or under the pointer ──
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		const el = targetHabit();
 		const id = el?.dataset.habitId;
 		if (!el || !id) return false;
 		const item = find(id);
 		if (!item) return false;
-		const instant = !e.repeat;
 		if (key === "x") toggle(id, item.days[item.days.length - 1].date);
-		else if (key === "m") openNote(id, instant);
-		else if (key === "e") setEditingId({ id, instant });
+		else if (key === "m") openNote(id);
+		else if (key === "e") setEditingId({ id });
 		else if (key === "a") archive(id);
 		else if (key === ".") openContextMenu(el);
 		else return false;
@@ -275,14 +271,12 @@ export function TodayView({
 								{menuItem.days.at(-1)?.done ? "Not done today" : "Done today"}
 								<ContextMenuShortcut>X</ContextMenuShortcut>
 							</ContextMenuItem>
-							<ContextMenuItem onSelect={() => openNote(menuItem.habit.id, false)}>
+							<ContextMenuItem onSelect={() => openNote(menuItem.habit.id)}>
 								<HugeiconsIcon icon={Note01Icon} />
 								Note & photo…
 								<ContextMenuShortcut>M</ContextMenuShortcut>
 							</ContextMenuItem>
-							<ContextMenuItem
-								onSelect={() => setEditingId({ id: menuItem.habit.id, instant: false })}
-							>
+							<ContextMenuItem onSelect={() => setEditingId({ id: menuItem.habit.id })}>
 								<HugeiconsIcon icon={PencilEdit01Icon} />
 								Edit…
 								<ContextMenuShortcut>E</ContextMenuShortcut>
@@ -357,7 +351,6 @@ export function TodayView({
 			<HabitDialog
 				habit={editing}
 				open={editing != null}
-				instant={editingId?.instant}
 				onOpenChange={(open) => !open && setEditingId(null)}
 				onSave={async (values) => {
 					if (!editing) return;
@@ -367,7 +360,6 @@ export function TodayView({
 			/>
 			<DayNoteDialog
 				target={noteTarget?.target ?? null}
-				instant={noteTarget?.instant}
 				onOpenChange={(open) => !open && setNoteTarget(null)}
 				onSave={async (data) => {
 					// A note belongs to a done day: saving one checks the day in, cancelling leaves it be.

@@ -51,18 +51,14 @@ export function ShortcutsButton() {
 export function KeyboardShortcuts() {
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
-	// From the keyboard it appears without motion (a shortcut is for speed).
-	const [instant, setInstant] = useState(false);
 
 	useEffect(() => {
 		function onKeyDown(e: KeyboardEvent) {
 			if (pageKey(e) !== "?") return;
 			e.preventDefault();
-			setInstant(true);
 			setOpen(true);
 		}
 		function onRequest() {
-			setInstant(false);
 			setOpen(true);
 		}
 		window.addEventListener("keydown", onKeyDown);
@@ -79,10 +75,7 @@ export function KeyboardShortcuts() {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent
-				className={cn(
-					"max-h-[85dvh] gap-0 overflow-y-auto sm:max-w-md [scrollbar-width:thin]",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("max-h-[85dvh] gap-0 overflow-y-auto sm:max-w-md [scrollbar-width:thin]")}
 			>
 				<DialogHeader className="pb-2">
 					<DialogTitle>Keyboard shortcuts</DialogTitle>

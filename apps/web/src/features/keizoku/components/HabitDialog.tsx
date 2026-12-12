@@ -198,7 +198,6 @@ export function HabitDialog({
 	open,
 	onOpenChange,
 	onSave,
-	instant = false,
 }: {
 	/** null = a new habit. */
 	habit: KeizokuHabit | null;
@@ -207,7 +206,6 @@ export function HabitDialog({
 	/** Resolves with an error message, or nothing when saved. */
 	onSave: (values: HabitFormValues | HabitPatch) => Promise<string | undefined>;
 	/** Opened by a key: no entrance motion. */
-	instant?: boolean;
 }) {
 	const habit = useHeld(habitProp, open);
 	const id = useId();
@@ -264,10 +262,7 @@ export function HabitDialog({
 			}}
 		>
 			<DialogContent
-				className={cn(
-					"sm:max-w-md max-sm:flex max-sm:flex-col",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					// A new habit starts at its name; an edit doesn't pull the phone's keyboard up.
 					e.preventDefault();

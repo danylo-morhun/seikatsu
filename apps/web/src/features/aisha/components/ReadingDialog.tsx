@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
 import type { AishaReading } from "@/features/aisha/actions/data";
 import { updateReading } from "@/features/aisha/actions/readings";
-import { FieldError, FOOTER, instantClass } from "@/features/aisha/components/DialogParts";
+import { FieldError, FOOTER } from "@/features/aisha/components/DialogParts";
 import { formatKm, parseNumber } from "@/features/aisha/lib/format";
 import { QUEUED_TOAST, saveReading } from "@/features/aisha/lib/offline";
 import { localToday } from "@/features/aisha/lib/today";
@@ -27,14 +27,12 @@ import { useKeptDraft } from "@/hooks/useKeptDraft";
 export function ReadingDialog({
 	open,
 	onOpenChange,
-	instant,
 	vehicleId,
 	currentKm,
 	reading: readingProp = null,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	instant?: boolean;
 	vehicleId: string;
 	currentKm: number;
 	/** null = a new reading. */
@@ -90,7 +88,7 @@ export function ReadingDialog({
 			}}
 		>
 			<DialogContent
-				className={cn("sm:max-w-sm max-sm:flex max-sm:flex-col", instantClass(instant))}
+				className={cn("sm:max-w-sm max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => {
 					e.preventDefault();
 					document.getElementById(`${id}-km`)?.focus({ preventScroll: true });

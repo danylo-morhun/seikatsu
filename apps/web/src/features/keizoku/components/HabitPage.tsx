@@ -80,13 +80,10 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 	const router = useRouter();
 	const [, startTransition] = useTransition();
 	const [menuOpen, setMenuOpen] = useState(false);
-	const [editing, setEditing] = useState<{ open: boolean; instant: boolean }>({
+	const [editing, setEditing] = useState<{ open: boolean }>({
 		open: false,
-		instant: false,
 	});
-	const [noteTarget, setNoteTarget] = useState<{ target: DayNoteTarget; instant: boolean } | null>(
-		null,
-	);
+	const [noteTarget, setNoteTarget] = useState<{ target: DayNoteTarget } | null>(null);
 	const [clearing, setClearing] = useState<string | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const archived = habit.archivedAt != null;
@@ -121,10 +118,9 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 	// Stable for the memoised calendar.
 	const [onToggle] = useState(() => (date: string) => toggleRef.current(date));
 
-	function openNote(date: string, instant = false) {
+	function openNote(date: string) {
 		const day = byDate.get(date);
 		setNoteTarget({
-			instant,
 			target: {
 				habitId: habit.id,
 				habitName: habit.name,
@@ -153,10 +149,10 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 	}
 
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		if (key === "x" && !archived) onToggle(today);
-		else if (key === "m" && !archived) openNote(today, !e.repeat);
-		else if (key === "e") setEditing({ open: true, instant: true });
+		else if (key === "m" && !archived) openNote(today);
+		else if (key === "e") setEditing({ open: true });
 		else if (key === "a") toggleArchive();
 		else if (key === ".") setMenuOpen(true);
 		else if (key === "delete") setConfirmDelete(true);
@@ -229,7 +225,7 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 								<DropdownMenuShortcut>M</DropdownMenuShortcut>
 							</DropdownMenuItem>
 						)}
-						<DropdownMenuItem onClick={() => setEditing({ open: true, instant: false })}>
+						<DropdownMenuItem onClick={() => setEditing({ open: true })}>
 							<HugeiconsIcon icon={PencilEdit01Icon} className="mr-2 h-4 w-4" />
 							Edit…
 							<DropdownMenuShortcut>E</DropdownMenuShortcut>
@@ -359,7 +355,6 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 			<HabitDialog
 				habit={habit}
 				open={editing.open}
-				instant={editing.instant}
 				onOpenChange={(open) => setEditing((s) => ({ ...s, open }))}
 				onSave={async (values) => {
 					const result = await editHabit(habit, values).catch(() => FAILED);
@@ -368,7 +363,6 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 			/>
 			<DayNoteDialog
 				target={noteTarget?.target ?? null}
-				instant={noteTarget?.instant}
 				onOpenChange={(open) => !open && setNoteTarget(null)}
 				onSave={async (data) => {
 					// A note belongs to a done day: saving one checks the day in, cancelling leaves it be.

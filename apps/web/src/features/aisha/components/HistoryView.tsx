@@ -61,7 +61,7 @@ export function HistoryView({
 	const [readings, removeReading] = useOptimistic(savedReadings, (list, id: string) =>
 		list.filter((r) => r.id !== id),
 	);
-	const [editing, setEditing] = useState<(Target & { instant: boolean }) | null>(null);
+	const [editing, setEditing] = useState<Target | null>(null);
 	const [deleting, setDeleting] = useState<Target | null>(null);
 	const [menu, setMenu] = useState<Target | null>(null);
 
@@ -95,12 +95,12 @@ export function HistoryView({
 
 	// ── Keys: on the row in focus or under the pointer ──
 	const keyRef = useRef<(key: string, e: KeyboardEvent) => boolean>(() => false);
-	keyRef.current = (key, e) => {
+	keyRef.current = (key) => {
 		const el = targetRow();
 		const raw = el?.dataset.aishaId;
 		const t = raw ? parse(raw) : null;
 		if (!el || !t) return false;
-		if (key === "e") setEditing({ ...resolve(t), instant: !e.repeat });
+		if (key === "e") setEditing({ ...resolve(t) });
 		else if (key === "delete") setDeleting(resolve(t));
 		else if (key === ".") openContextMenu(el);
 		else return false;
@@ -136,7 +136,7 @@ export function HistoryView({
 				menu={
 					menu && (
 						<>
-							<ContextMenuItem onSelect={() => setEditing({ ...menu, instant: false })}>
+							<ContextMenuItem onSelect={() => setEditing({ ...menu })}>
 								<HugeiconsIcon icon={PencilEdit01Icon} />
 								Edit…
 								<ContextMenuShortcut>E</ContextMenuShortcut>
@@ -172,7 +172,7 @@ export function HistoryView({
 									<ServiceRow
 										key={s.id}
 										service={s}
-										onOpen={(id) => setEditing({ kind: "service", id, instant: false })}
+										onOpen={(id) => setEditing({ kind: "service", id })}
 									/>
 								))}
 							</ol>
@@ -204,7 +204,6 @@ export function HistoryView({
 									onOpen={() =>
 										setEditing({
 											...resolve({ kind: "reading", id: r.id }),
-											instant: false,
 										})
 									}
 								/>
@@ -219,7 +218,6 @@ export function HistoryView({
 
 			<ServiceDialog
 				open={editingService != null}
-				instant={editing?.instant}
 				onOpenChange={(open) => !open && setEditing(null)}
 				service={editingService}
 				vehicleId={car.vehicleId}
@@ -231,7 +229,6 @@ export function HistoryView({
 			/>
 			<ReadingDialog
 				open={editingReading != null}
-				instant={editing?.instant}
 				onOpenChange={(open) => !open && setEditing(null)}
 				reading={editingReading}
 				vehicleId={car.vehicleId}

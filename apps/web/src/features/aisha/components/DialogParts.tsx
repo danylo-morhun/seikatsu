@@ -4,10 +4,6 @@ import { cn } from "@seikatsu/ui";
 export const FOOTER =
 	"mt-auto flex justify-end gap-2 pt-2 max-sm:sticky max-sm:bottom-0 max-sm:-mx-6 max-sm:-mb-6 max-sm:border-t max-sm:bg-background max-sm:px-6 max-sm:py-4";
 
-/** Opened by a key: no entrance motion. */
-export const instantClass = (instant: boolean | undefined) =>
-	instant ? "data-[state=closed]:animate-none data-[state=open]:animate-none" : undefined;
-
 export function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
 	return (
 		<p id={id} role="alert" className="text-[0.8rem] text-destructive">

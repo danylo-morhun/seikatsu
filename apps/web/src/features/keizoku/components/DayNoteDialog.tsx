@@ -40,13 +40,11 @@ export function DayNoteDialog({
 	target: targetProp,
 	onOpenChange,
 	onSave,
-	instant = false,
 }: {
 	target: DayNoteTarget | null;
 	onOpenChange: (open: boolean) => void;
 	/** Resolves with an error message, or nothing when saved. */
 	onSave: (formData: FormData) => Promise<string | undefined>;
-	instant?: boolean;
 }) {
 	const target = useHeld(targetProp, targetProp != null);
 	const id = useId();
@@ -104,10 +102,7 @@ export function DayNoteDialog({
 	return (
 		<Dialog open={open} onOpenChange={(v) => !isSaving && onOpenChange(v)}>
 			<DialogContent
-				className={cn(
-					"sm:max-w-md max-sm:flex max-sm:flex-col",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("sm:max-w-md max-sm:flex max-sm:flex-col")}
 				onOpenAutoFocus={(e) => e.preventDefault()}
 			>
 				<DialogHeader>

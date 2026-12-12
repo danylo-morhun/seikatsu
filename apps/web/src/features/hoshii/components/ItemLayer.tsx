@@ -77,8 +77,8 @@ export function useItemLayer({
 	hideOnMove?: boolean;
 }) {
 	const [sheetId, setSheetId] = useState<string | null>(null);
-	const [edit, setEdit] = useState<{ item: HoshiiItem; instant: boolean } | null>(null);
-	const [buy, setBuy] = useState<{ item: HoshiiItem; instant: boolean } | null>(null);
+	const [edit, setEdit] = useState<{ item: HoshiiItem } | null>(null);
+	const [buy, setBuy] = useState<{ item: HoshiiItem } | null>(null);
 	const [deleting, setDeleting] = useState<HoshiiItem | null>(null);
 	const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
 
@@ -112,10 +112,10 @@ export function useItemLayer({
 	const actions = useMemo(
 		() => ({
 			open: (item: HoshiiItem) => setSheetId(item.id),
-			edit: (item: HoshiiItem, instant = false) => setEdit({ item, instant }),
-			buy: (item: HoshiiItem, instant = false) => {
+			edit: (item: HoshiiItem) => setEdit({ item }),
+			buy: (item: HoshiiItem) => {
 				if (item.state === "released") return;
-				setBuy({ item, instant });
+				setBuy({ item });
 			},
 			remove: (item: HoshiiItem) => setDeleting(item),
 			keep: (item: HoshiiItem) => {
@@ -160,14 +160,12 @@ export function useItemLayer({
 			/>
 			<ItemDialog
 				open={edit != null}
-				instant={edit?.instant}
 				onOpenChange={(open) => !open && setEdit(null)}
 				chrome={chrome}
 				item={edit?.item ?? null}
 			/>
 			<BuyDialog
 				open={buy != null}
-				instant={buy?.instant}
 				onOpenChange={(open) => !open && setBuy(null)}
 				chrome={chrome}
 				item={buy?.item ?? null}

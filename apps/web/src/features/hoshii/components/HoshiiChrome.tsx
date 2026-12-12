@@ -25,9 +25,8 @@ export function HoshiiChrome({ chrome }: { chrome: ChromeData }) {
 	const pathname = usePathname();
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const [add, setAdd] = useState<{ open: boolean; instant: boolean; url?: string }>({
+	const [add, setAdd] = useState<{ open: boolean; url?: string }>({
 		open: false,
-		instant: false,
 	});
 
 	const lit = pathname.startsWith("/settings/hoshii")
@@ -42,7 +41,7 @@ export function HoshiiChrome({ chrome }: { chrome: ChromeData }) {
 	const shared = searchParams.get("add");
 	useEffect(() => {
 		if (!shared) return;
-		setAdd({ open: true, instant: false, url: shared });
+		setAdd({ open: true, url: shared });
 		router.replace(pathname, { scroll: false });
 	}, [shared, pathname, router]);
 
@@ -54,7 +53,7 @@ export function HoshiiChrome({ chrome }: { chrome: ChromeData }) {
 		}
 		function onKeyDown(e: KeyboardEvent) {
 			const k = pageKey(e);
-			if (k === "n") setAdd({ open: true, instant: true });
+			if (k === "n") setAdd({ open: true });
 			else if (k === "1") go("/hoshii");
 			else if (k === "2") go("/hoshii/lists");
 			else if (k === "3") go("/hoshii/year");
@@ -64,7 +63,7 @@ export function HoshiiChrome({ chrome }: { chrome: ChromeData }) {
 		}
 		function onAdd(e: Event) {
 			const url = (e as CustomEvent<{ url?: string }>).detail?.url;
-			setAdd({ open: true, instant: false, url });
+			setAdd({ open: true, url });
 		}
 		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener(ADD_EVENT, onAdd);
@@ -92,7 +91,6 @@ export function HoshiiChrome({ chrome }: { chrome: ChromeData }) {
 
 			<ItemDialog
 				open={add.open}
-				instant={add.instant}
 				onOpenChange={(open) => setAdd((a) => ({ ...a, open, url: open ? a.url : undefined }))}
 				chrome={chrome}
 				initialUrl={add.url}

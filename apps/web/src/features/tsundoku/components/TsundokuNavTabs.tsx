@@ -32,7 +32,7 @@ export function TsundokuNavTabs() {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const router = useRouter();
-	const [capture, setCapture] = useState({ open: false, instant: false });
+	const [capture, setCapture] = useState({ open: false });
 	const mounted = useOpenedOnce(capture.open);
 
 	const segment = pathname === "/tsundoku" ? searchParams.get("s") : null;
@@ -49,7 +49,7 @@ export function TsundokuNavTabs() {
 		}
 		function onKeyDown(e: KeyboardEvent) {
 			const k = pageKey(e);
-			if (k === "n") setCapture({ open: true, instant: true });
+			if (k === "n") setCapture({ open: true });
 			else if (k === "1" || k === "2") {
 				// Rating keys listen after this one: decide once they've had the event.
 				queueMicrotask(() => {
@@ -61,7 +61,7 @@ export function TsundokuNavTabs() {
 			e.preventDefault();
 		}
 		function onRequest() {
-			setCapture({ open: true, instant: false });
+			setCapture({ open: true });
 		}
 		window.addEventListener("keydown", onKeyDown);
 		window.addEventListener(NEW_BOOK_EVENT, onRequest);
@@ -96,7 +96,6 @@ export function TsundokuNavTabs() {
 			{mounted && (
 				<AddBookDialog
 					open={capture.open}
-					instant={capture.instant}
 					defaultStatus={(segment && ADD_AS[segment]) || "want"}
 					onOpenChange={(open) => setCapture((c) => ({ ...c, open }))}
 				/>

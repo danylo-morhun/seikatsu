@@ -25,11 +25,10 @@ interface Props {
 	onOpenChange: (open: boolean) => void;
 	onSave: (bookId: string, page: number) => void;
 	/** Opened with L: no motion. */
-	instant?: boolean;
 }
 
 /** The library's quick progress update: where you are now, in pages or percent. */
-export function ProgressDialog({ book: bookProp, onOpenChange, onSave, instant = false }: Props) {
+export function ProgressDialog({ book: bookProp, onOpenChange, onSave }: Props) {
 	const id = useId();
 	// Keeps its title and meter while it fades out.
 	const book = useHeld(bookProp, bookProp != null);
@@ -37,10 +36,7 @@ export function ProgressDialog({ book: bookProp, onOpenChange, onSave, instant =
 	return (
 		<Dialog open={bookProp != null} onOpenChange={onOpenChange}>
 			<DialogContent
-				className={cn(
-					"sm:max-w-md",
-					instant && "data-[state=closed]:animate-none data-[state=open]:animate-none",
-				)}
+				className={cn("sm:max-w-md")}
 				onOpenAutoFocus={(e) => {
 					const field = document.getElementById(`${id}-page`);
 					if (!field) return;

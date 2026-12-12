@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { AutoHeight } from "@/components/AutoHeight";
 import { QuietAdd } from "@/components/QuietAdd";
 import { Spinner } from "@/components/Spinner";
-import { FieldError, FOOTER, instantClass } from "@/features/aisha/components/DialogParts";
+import { FieldError, FOOTER } from "@/features/aisha/components/DialogParts";
 import { parseNumber } from "@/features/aisha/lib/format";
 import { localToday } from "@/features/aisha/lib/today";
 import type { ChromeData, HoshiiItem } from "@/features/hoshii/actions/data";
@@ -88,14 +88,12 @@ function formOf(item: HoshiiItem | null, chrome: ChromeData): Form {
 export function ItemDialog({
 	open,
 	onOpenChange,
-	instant,
 	chrome,
 	item: itemProp = null,
 	initialUrl,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	instant?: boolean;
 	chrome: ChromeData;
 	/** null = add a new want. */
 	item?: HoshiiItem | null;
@@ -332,9 +330,7 @@ export function ItemDialog({
 				onOpenChange(v);
 			}}
 		>
-			<DialogContent
-				className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col", instantClass(instant))}
-			>
+			<DialogContent className={cn("sm:max-w-lg max-sm:flex max-sm:flex-col")}>
 				<DialogHeader>
 					<DialogTitle>{editing ? "Edit Want" : "Add a Want"}</DialogTitle>
 					<DialogDescription className="sr-only">
