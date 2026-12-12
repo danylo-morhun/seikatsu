@@ -16,6 +16,7 @@ import {
 } from "@seikatsu/ui";
 import { type CSSProperties, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CheckCircle } from "@/components/CheckCircle";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { Figure, Figures } from "@/components/Figures";
@@ -391,24 +392,11 @@ function QueueRow({
 			data-aisha-row
 			className="group grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md transition-colors duration-150 hover:bg-(--row-hover) md:-mx-2 md:px-2"
 		>
-			<button
-				type="button"
-				aria-label={entry.kind === "item" ? `${name}: log as done` : `${name}: renew`}
-				aria-keyshortcuts="X"
+			<CheckCircle
+				label={entry.kind === "item" ? `${name}: log as done` : `${name}: renew`}
+				icon={entry.kind === "item" ? Tick02Icon : RefreshIcon}
 				onClick={onAct}
-				className="group/act relative flex size-[22px] shrink-0 items-center justify-center rounded-full outline-none before:absolute before:-inset-[9px] before:content-[''] focus-visible:ring-2 focus-visible:ring-ring"
-			>
-				<span
-					aria-hidden
-					className="flex size-[22px] items-center justify-center rounded-full text-transparent shadow-[inset_0_0_0_1.5px_color-mix(in_oklch,var(--muted-foreground)_60%,transparent)] transition-[background-color,box-shadow,color,transform] duration-150 ease-out group-hover/act:bg-primary/10 group-hover/act:text-primary group-hover/act:shadow-[inset_0_0_0_1.5px_var(--primary)] group-active/act:scale-[0.94]"
-				>
-					<HugeiconsIcon
-						icon={entry.kind === "item" ? Tick02Icon : RefreshIcon}
-						className="size-3"
-						strokeWidth={2}
-					/>
-				</span>
-			</button>
+			/>
 			<button
 				type="button"
 				data-aisha-id={keyOf(entry)}

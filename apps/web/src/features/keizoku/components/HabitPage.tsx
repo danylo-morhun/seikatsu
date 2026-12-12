@@ -31,6 +31,7 @@ import {
 	useTransition,
 } from "react";
 import { toast } from "sonner";
+import { CheckCircle } from "@/components/CheckCircle";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { Figure, Figures } from "@/components/Figures";
 import { Page } from "@/components/Page";
@@ -40,7 +41,6 @@ import type { DayCell } from "@/features/keizoku/actions/logs";
 import type { HabitSummary } from "@/features/keizoku/actions/stats";
 import { DayNoteDialog, type DayNoteTarget } from "@/features/keizoku/components/DayNoteDialog";
 import { HabitDialog } from "@/features/keizoku/components/HabitDialog";
-import { CheckButton } from "@/features/keizoku/components/HabitRow";
 import { type HeatDay, Heatmap } from "@/features/keizoku/components/Heatmap";
 import { Photo } from "@/features/keizoku/components/Photo";
 import { formatDay, scheduleLabel, TIME_OF_DAY_LABELS } from "@/features/keizoku/lib/constants";
@@ -257,7 +257,8 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 
 			<header className="flex animate-rise items-center gap-3">
 				{!archived && (
-					<CheckButton
+					<CheckCircle
+						toggle
 						done={doneToday}
 						label={doneToday ? "Done today — clear" : "Mark done today"}
 						onClick={() => onToggle(today)}

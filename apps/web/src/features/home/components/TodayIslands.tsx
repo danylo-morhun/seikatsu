@@ -8,11 +8,11 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CheckCircle } from "@/components/CheckCircle";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { openCapture } from "@/features/capture/lib/key";
 import { type AppHref, LineAction } from "@/features/home/components/Line";
 import type { BookToday, HabitToday } from "@/features/home/lib/today";
-import { CheckButton } from "@/features/keizoku/components/HabitRow";
 import { tickDay } from "@/features/keizoku/lib/offline";
 import { usePendingOps } from "@/features/pwa/lib/use-outbox";
 import { saveProgress as sendProgress } from "@/features/tsundoku/lib/offline";
@@ -108,7 +108,8 @@ export function HabitsToday({ habits: server, today }: { habits: HabitToday[]; t
 			<ul className="-my-1">
 				{habits.map((h) => (
 					<li key={h.id} className="flex min-h-10 items-center gap-1.5">
-						<CheckButton
+						<CheckCircle
+							toggle
 							done={h.done}
 							label={`${h.name}: ${h.done ? "done today" : "mark done today"}`}
 							onClick={() => toggle(h)}

@@ -38,6 +38,7 @@ import {
 import Link from "next/link";
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CheckCircle } from "@/components/CheckCircle";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
@@ -468,25 +469,12 @@ function PlanRow({
 				isDragging && "z-10 bg-surface-2 shadow-lg",
 			)}
 		>
-			<button
-				type="button"
-				aria-label={`${item.title}: bought it`}
-				aria-keyshortcuts="B"
+			<CheckCircle
+				label={`${item.title}: bought it`}
+				shortcut="B"
+				ready={ready}
 				onClick={() => actions.buy(item)}
-				className="group/act relative flex size-[22px] shrink-0 items-center justify-center rounded-full outline-none before:absolute before:-inset-[9px] before:content-[''] focus-visible:ring-2 focus-visible:ring-ring"
-			>
-				<span
-					aria-hidden
-					className={cn(
-						"flex size-[22px] items-center justify-center rounded-full transition-[background-color,box-shadow,color,transform] duration-150 ease-out group-hover/act:bg-primary/10 group-hover/act:text-primary group-hover/act:shadow-[inset_0_0_0_1.5px_var(--primary)] group-active/act:scale-[0.94]",
-						ready
-							? "text-primary shadow-[inset_0_0_0_1.5px_var(--primary)]"
-							: "text-transparent shadow-[inset_0_0_0_1.5px_color-mix(in_oklch,var(--muted-foreground)_60%,transparent)]",
-					)}
-				>
-					<HugeiconsIcon icon={Tick02Icon} className="size-3" strokeWidth={2} />
-				</span>
-			</button>
+			/>
 			<Thumb src={item.imageUrl} className="size-11 max-sm:hidden" />
 			<RowMain
 				item={item}

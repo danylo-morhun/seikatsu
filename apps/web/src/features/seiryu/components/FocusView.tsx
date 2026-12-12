@@ -1,12 +1,13 @@
 "use client";
 
-import { CheckListIcon, HourglassIcon, RepeatIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { CheckListIcon, HourglassIcon, RepeatIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CheckCircle } from "@/components/CheckCircle";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { Page } from "@/components/Page";
 import { SectionHead } from "@/components/Section";
@@ -278,16 +279,7 @@ function FocusRow({
 			}}
 			className="flex min-h-14 items-center gap-3 rounded-md py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
 		>
-			<button
-				type="button"
-				onClick={onFinish}
-				aria-label={`Done: ${card.title}`}
-				aria-keyshortcuts="X"
-				disabled={!card.doneColumnId}
-				className="group flex size-7 shrink-0 items-center justify-center rounded-full border border-input text-transparent outline-none transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
-			>
-				<HugeiconsIcon icon={Tick02Icon} className="size-3.5" />
-			</button>
+			<CheckCircle label={`Done: ${card.title}`} onClick={onFinish} disabled={!card.doneColumnId} />
 			<Link
 				href={`/seiryu/${card.projectId}/${card.id}`}
 				prefetch={false}
