@@ -451,7 +451,7 @@ export function AddTransactionModal({
 				{currencySelect}
 			</div>
 			{!isSplit && amountError?.message && (
-				<p className="text-destructive text-[0.8rem]">{amountError.message}</p>
+				<p className="text-destructive text-xs">{amountError.message}</p>
 			)}
 		</div>
 	);
@@ -477,7 +477,7 @@ export function AddTransactionModal({
 						)}
 					/>
 					{splitErrs[0]?.categoryId?.message && (
-						<p className="text-destructive text-[0.8rem]">{splitErrs[0].categoryId.message}</p>
+						<p className="text-destructive text-xs">{splitErrs[0].categoryId.message}</p>
 					)}
 				</>
 			)}
@@ -505,7 +505,7 @@ export function AddTransactionModal({
 								{...registerAny(`splits.${index}.amount`, { setValueAs: parseAmount })}
 							/>
 							{splitErrs[index]?.amount?.message && (
-								<p className="text-destructive text-[0.8rem]">{splitErrs[index].amount?.message}</p>
+								<p className="text-destructive text-xs">{splitErrs[index].amount?.message}</p>
 							)}
 						</div>
 						<Button
@@ -541,9 +541,7 @@ export function AddTransactionModal({
 			<Label htmlFor="add-date">Date</Label>
 			<Input id="add-date" type="date" {...register("date")} />
 			{(errs.date as { message?: string })?.message && (
-				<p className="text-destructive text-[0.8rem]">
-					{(errs.date as { message?: string }).message}
-				</p>
+				<p className="text-destructive text-xs">{(errs.date as { message?: string }).message}</p>
 			)}
 		</div>
 	);
@@ -666,7 +664,7 @@ export function AddTransactionModal({
 											{...registerAny("received", { setValueAs: parseAmount })}
 										/>
 										{(errs.received as { message?: string })?.message && (
-											<p className="text-destructive text-[0.8rem]">
+											<p className="text-destructive text-xs">
 												{(errs.received as { message?: string }).message}
 											</p>
 										)}

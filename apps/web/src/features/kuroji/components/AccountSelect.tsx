@@ -55,7 +55,7 @@ export function AccountSelect({
 						placeholder={placeholder}
 						invalid={!!error}
 					/>
-					{error && <p className="text-destructive text-[0.8rem]">{error}</p>}
+					{error && <p className="text-destructive text-xs">{error}</p>}
 				</>
 			)}
 		/>

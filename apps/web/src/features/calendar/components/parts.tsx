@@ -172,7 +172,7 @@ export function Seals({ apps }: { apps: Source[] }) {
 	return (
 		<span className="flex flex-wrap justify-center gap-0.5">
 			{apps.slice(0, 4).map((app) => (
-				<Kanji key={app} app={app} className="text-[9px]" />
+				<Kanji key={app} app={app} className="text-[10px]" />
 			))}
 		</span>
 	);

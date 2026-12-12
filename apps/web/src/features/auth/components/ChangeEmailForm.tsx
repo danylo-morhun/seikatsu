@@ -45,7 +45,7 @@ export function ChangeEmailForm({ pendingEmail }: Props) {
 					required
 				/>
 				{state && "error" in state && (
-					<p role="alert" className="text-[0.8rem] text-destructive">
+					<p role="alert" className="text-xs text-destructive">
 						{state.error}
 					</p>
 				)}

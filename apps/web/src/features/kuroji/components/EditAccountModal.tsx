@@ -123,7 +123,7 @@ export function EditAccountModal({ account, workspaceId, open, onOpenChange }: P
 					<div className="space-y-2">
 						<Label htmlFor="edit-acc-name">Name</Label>
 						<Input id="edit-acc-name" {...register("name")} />
-						{errors.name && <p className="text-destructive text-[0.8rem]">{errors.name.message}</p>}
+						{errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
 					</div>
 
 					<div className="space-y-2">
@@ -146,7 +146,7 @@ export function EditAccountModal({ account, workspaceId, open, onOpenChange }: P
 								</Select>
 							)}
 						/>
-						{errors.type && <p className="text-destructive text-[0.8rem]">{errors.type.message}</p>}
+						{errors.type && <p className="text-destructive text-xs">{errors.type.message}</p>}
 					</div>
 
 					<div className="space-y-2">
@@ -186,9 +186,7 @@ export function EditAccountModal({ account, workspaceId, open, onOpenChange }: P
 								placeholder="e.g. 500"
 								{...register("budget", { setValueAs: parseAmount })}
 							/>
-							{errors.budget && (
-								<p className="text-destructive text-[0.8rem]">{errors.budget.message}</p>
-							)}
+							{errors.budget && <p className="text-destructive text-xs">{errors.budget.message}</p>}
 						</div>
 					)}
 

@@ -195,7 +195,7 @@ function ShelfDialog({
 							}}
 						/>
 						{error && (
-							<p id={`${id}-error`} className="text-[0.8rem] text-destructive">
+							<p id={`${id}-error`} className="text-xs text-destructive">
 								{error}
 							</p>
 						)}

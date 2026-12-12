@@ -202,7 +202,7 @@ export function ProfileForm({ name: savedName, image }: Props) {
 			)}
 
 			{error && (
-				<p role="alert" className="text-[0.8rem] text-destructive">
+				<p role="alert" className="text-xs text-destructive">
 					{error}
 				</p>
 			)}

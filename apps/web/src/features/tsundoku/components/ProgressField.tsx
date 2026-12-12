@@ -95,7 +95,7 @@ export const ProgressField = forwardRef<HTMLInputElement, Props>(function Progre
 				<p
 					id={`${id}-hint`}
 					className={cn(
-						"text-[0.8rem]",
+						"text-xs",
 						invalid ? "text-destructive" : back ? "text-foreground" : "text-muted-foreground",
 					)}
 				>

@@ -125,7 +125,7 @@ export function CategorySelect({
 						onValueChange={field.onChange}
 						invalid={!!error}
 					/>
-					{error && <p className="text-destructive text-[0.8rem]">{error}</p>}
+					{error && <p className="text-destructive text-xs">{error}</p>}
 				</>
 			)}
 		/>

@@ -174,7 +174,7 @@ export function ListsView({
 										</span>
 										<span className="line-clamp-2 text-sm leading-snug">{item.title}</span>
 										<span className="flex items-baseline justify-between gap-2 text-xs">
-											<span className="font-figures text-[13px] font-medium">
+											<span className="font-figures text-sm font-medium">
 												{item.price != null ? formatMoney(Number(item.price), item.currency) : "—"}
 											</span>
 											<span

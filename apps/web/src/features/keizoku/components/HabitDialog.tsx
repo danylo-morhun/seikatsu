@@ -293,7 +293,7 @@ export function HabitDialog({
 							}}
 						/>
 						{nameError && (
-							<p id={`${id}-name-error`} role="alert" className="text-[0.8rem] text-destructive">
+							<p id={`${id}-name-error`} role="alert" className="text-xs text-destructive">
 								Name the habit
 							</p>
 						)}
@@ -394,7 +394,7 @@ export function HabitDialog({
 					</div>
 
 					{error && (
-						<p role="alert" className="text-[0.8rem] text-destructive">
+						<p role="alert" className="text-xs text-destructive">
 							{error}
 						</p>
 					)}
