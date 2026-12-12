@@ -20,7 +20,7 @@ import { catchUpRepeats } from "@/features/seiryu/lib/catch-up";
 import { pruneOldRows } from "@/lib/retention";
 import { dayIn } from "@/lib/timezone";
 
-// Daily Vercel Cron (see vercel.json): materializes recurring transactions due today, stores
+// Daily at 00:15 UTC (deploy/vps/sk-cron-recurring.timer): materializes recurring transactions due today, stores
 // today's exchange rates (so page renders never have to), clears week-old finished Seiryu
 // cards into the archive and moves late repeating cards to their latest step. Guarded by CRON_SECRET.
 export async function GET(req: NextRequest) {

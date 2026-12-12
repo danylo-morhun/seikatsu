@@ -3,8 +3,8 @@ import * as Sentry from "@sentry/nextjs";
 import { type NextRequest, NextResponse } from "next/server";
 import { syncConnection } from "@/features/kuroji/lib/bank-sync";
 
-// Daily Vercel Cron (see vercel.json). Syncs every live connection. Guarded by
-// CRON_SECRET: Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
+// Daily at 06:00 UTC (deploy/vps/sk-cron-sync-banks.timer). Syncs every live connection.
+// Guarded by CRON_SECRET: the timer sends `Authorization: Bearer $CRON_SECRET`.
 export async function GET(req: NextRequest) {
 	const secret = process.env.CRON_SECRET;
 	if (!secret) {
@@ -39,6 +39,3 @@ export async function GET(req: NextRequest) {
 		failures,
 	});
 }
-
-// Long-running: allow up to 60s on Vercel.
-export const maxDuration = 60;
