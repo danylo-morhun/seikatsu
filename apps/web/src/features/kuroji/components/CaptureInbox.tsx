@@ -2,11 +2,12 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button } from "@seikatsu/ui";
+import { Button, cn } from "@seikatsu/ui";
 import { format } from "date-fns";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { SectionHead } from "@/components/Section";
 import { dismissCapture } from "@/features/kuroji/actions/capture";
 import type { PendingCapture } from "@/features/kuroji/actions/capture-data";
 import { LazyAddTransactionModal } from "@/features/kuroji/components/LazyAddTransactionModal";
@@ -35,9 +36,12 @@ export function CaptureInbox({
 	workspaceId,
 	baseCurrency,
 	captures,
+	className,
 }: {
 	workspaceId: string;
 	baseCurrency: string;
+	/** Room below it, from the page it sits in. */
+	className?: string;
 	captures: PendingCapture[];
 }) {
 	const router = useRouter();
@@ -126,21 +130,23 @@ export function CaptureInbox({
 	return (
 		<>
 			{shown.length > 0 && (
-				<section aria-labelledby="capture-inbox-title" className="animate-rise px-4 pt-6 sm:px-8">
-					<div className="mb-2 flex items-baseline justify-between gap-3">
-						<h2 id="capture-inbox-title" className="text-xs text-muted-foreground">
-							Apple Pay · {shown.length} to add
-						</h2>
-						{shown.length > 1 && (
-							<button
-								type="button"
-								onClick={() => addAll(shown)}
-								className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-							>
-								Add all, one by one
-							</button>
-						)}
-					</div>
+				<section aria-labelledby="capture-inbox-title" className={cn("animate-rise", className)}>
+					<SectionHead
+						id="capture-inbox-title"
+						title="Apple Pay"
+						note={`${shown.length} to add`}
+						action={
+							shown.length > 1 && (
+								<button
+									type="button"
+									onClick={() => addAll(shown)}
+									className="transition-colors hover:text-foreground"
+								>
+									Add all, one by one
+								</button>
+							)
+						}
+					/>
 					<ul className="inset-group">
 						{shown.map((c) => (
 							<li key={c.id} className="flex items-center gap-2">
