@@ -12,6 +12,11 @@ import { useLook } from "./look";
  * bend close to the rim and a 0.3 px line. Copied from glass-dialog.tsx, which doesn't export it.
  */
 const TINT = 0.6;
+/**
+ * A modal's tint. Apple keeps a form sheet near opaque (only alerts and menus stay see-through):
+ * at the kit's 60% the page's coloured bars showed through a form and bent along its rim.
+ */
+const MODAL_TINT = 0.85;
 const BLUR = 10.25;
 const PANE: GlassOptics = {
 	borderColor: "#000000",
@@ -83,7 +88,7 @@ export function GlassPane({
 	return (
 		<GlassCard
 			data-glass-skip=""
-			tint={TINT}
+			tint={modal ? MODAL_TINT : TINT}
 			blur={BLUR}
 			optics={PANE}
 			className={className}
