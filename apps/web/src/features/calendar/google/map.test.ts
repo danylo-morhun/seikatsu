@@ -41,6 +41,15 @@ describe("fromGoogle", () => {
 		).toMatchObject({ date: "2026-11-26", startTime: "15:00", endTime: "16:00", recurring: true });
 		expect(fromGoogle({ id: "d", status: "cancelled" }, "UTC")).toBeNull();
 	});
+	it("leaves out working location and keeps birthdays", () => {
+		const day = { start: { date: "2026-12-12" }, end: { date: "2026-12-13" } };
+		expect(
+			fromGoogle({ id: "h", summary: "Home", eventType: "workingLocation", ...day }, "UTC"),
+		).toBeNull();
+		expect(
+			fromGoogle({ id: "b", summary: "Ola", eventType: "birthday", ...day }, "UTC"),
+		).toMatchObject({ title: "Ola" });
+	});
 });
 
 describe("toGoogle", () => {
