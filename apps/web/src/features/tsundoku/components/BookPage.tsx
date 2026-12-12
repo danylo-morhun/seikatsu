@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { Page } from "@/components/Page";
 import { QuietAdd } from "@/components/QuietAdd";
+import { SectionHead } from "@/components/Section";
 import { usePendingOps } from "@/features/pwa/lib/use-outbox";
 import {
 	deleteBook,
@@ -313,9 +314,11 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 							className="animate-rise"
 							style={{ "--i": 2 } as React.CSSProperties}
 						>
-							<h2 id={`${id}-progress`} className="mb-3 text-sm font-medium">
-								{finished ? "Finished" : "Progress"}
-							</h2>
+							<SectionHead
+								id={`${id}-progress`}
+								title={finished ? "Finished" : "Progress"}
+								className="mb-3"
+							/>
 							{finished ? (
 								<div className="space-y-3">
 									<div className="flex flex-wrap items-end gap-3">
@@ -403,9 +406,7 @@ export function BookPage({ book: server, sessions, quotes, shelves, seriesBooks,
 
 						{/* What stayed with you */}
 						<section aria-labelledby={`${id}-notes`}>
-							<h2 id={`${id}-notes`} className="mb-3 text-sm font-medium">
-								Notes
-							</h2>
+							<SectionHead id={`${id}-notes`} title="Notes" className="mb-3" />
 							{!notes.draft && !writingNotes ? (
 								<QuietAdd onClick={() => setWritingNotes(true)}>Add notes</QuietAdd>
 							) : !writingNotes && isLong(notes.draft) ? (
@@ -577,9 +578,7 @@ function About({ text }: { text: string }) {
 	const long = text.length > 320;
 	return (
 		<section aria-labelledby={id}>
-			<h2 id={id} className="mb-3 text-sm font-medium">
-				About the book
-			</h2>
+			<SectionHead id={id} title="About the book" className="mb-3" />
 			{long ? (
 				<details className="group/more">
 					<summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getGoal } from "@/features/tsundoku/actions/goals";
 import { getYearQuotes } from "@/features/tsundoku/actions/quotes";
@@ -66,28 +67,26 @@ export default async function TsundokuYearPage({
 				style={rise(5)}
 			>
 				<section aria-labelledby="year-covers">
-					<h2 id="year-covers" className="mb-3 text-sm font-medium">
-						Read in {year}
-					</h2>
+					<SectionHead id="year-covers" title={<>Read in {year}</>} className="mb-3" />
 					<YearCovers books={stats.finished} />
 				</section>
 				<section aria-labelledby="year-months">
-					<h2 id="year-months" className="mb-3 text-sm font-medium">
-						By month
-					</h2>
+					<SectionHead id="year-months" title="By month" className="mb-3" />
 					<MonthRows stats={stats} lastMonth={lastMonth} />
 				</section>
 			</div>
 
 			<section aria-labelledby="year-days" className="animate-rise" style={rise(6)}>
-				<div className="mb-3 flex items-baseline justify-between gap-3">
-					<h2 id="year-days" className="text-sm font-medium">
-						Reading days
-					</h2>
-					<span className="font-figures text-xs text-muted-foreground">
-						{stats.days.length} {stats.days.length === 1 ? "day" : "days"}
-					</span>
-				</div>
+				<SectionHead
+					id="year-days"
+					title="Reading days"
+					action={
+						<span className="font-figures">
+							{stats.days.length} {stats.days.length === 1 ? "day" : "days"}
+						</span>
+					}
+					className="mb-3"
+				/>
 				<ReadingCalendar year={year} days={stats.days} today={today} />
 			</section>
 
@@ -96,24 +95,18 @@ export default async function TsundokuYearPage({
 				style={rise(7)}
 			>
 				<section aria-labelledby="year-top">
-					<h2 id="year-top" className="mb-3 text-sm font-medium">
-						Best of the year
-					</h2>
+					<SectionHead id="year-top" title="Best of the year" className="mb-3" />
 					<TopRated books={stats.finished} />
 				</section>
 				<section aria-labelledby="year-quotes">
-					<h2 id="year-quotes" className="mb-3 text-sm font-medium">
-						Quotes
-					</h2>
+					<SectionHead id="year-quotes" title="Quotes" className="mb-3" />
 					<QuoteFeed quotes={quotes} />
 				</section>
 			</div>
 
 			{stats.finished.length > 0 && (
 				<section aria-labelledby="year-records" className="animate-rise" style={rise(8)}>
-					<h2 id="year-records" className="mb-3 text-sm font-medium">
-						Records
-					</h2>
+					<SectionHead id="year-records" title="Records" className="mb-3" />
 					<Records stats={stats} />
 				</section>
 			)}

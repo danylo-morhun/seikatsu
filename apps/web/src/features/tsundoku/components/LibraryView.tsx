@@ -16,6 +16,7 @@ import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { PageTitle } from "@/components/PageTitle";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import { usePendingOps } from "@/features/pwa/lib/use-outbox";
 import { deleteBook, type LibraryBook, setBookShelves } from "@/features/tsundoku/actions/books";
 import type { TsundokuShelf } from "@/features/tsundoku/actions/shelves";
@@ -338,17 +339,15 @@ function Overview({
 	return (
 		<div className="space-y-10">
 			<section aria-labelledby="lib-reading" className="animate-rise">
-				<h2 id="lib-reading" className="mb-3 text-sm font-medium">
-					{label("reading")}
-				</h2>
+				<SectionHead id="lib-reading" title={label("reading")} className="mb-3" />
 				{onTheGo.length > 0 ? (
 					reading(onTheGo)
 				) : (
-					<p className="py-4 text-sm text-muted-foreground">
+					<EmptyNote>
 						{pile.length > 0
 							? "Nothing on the go. Pick the next one from the pile."
 							: "Nothing on the go."}
-					</p>
+					</EmptyNote>
 				)}
 			</section>
 
@@ -357,24 +356,28 @@ function Overview({
 				className="animate-rise"
 				style={{ "--i": 1 } as React.CSSProperties}
 			>
-				<div className="mb-3 flex items-baseline justify-between gap-3">
-					<h2 id="lib-pile" className="text-sm font-medium">
-						<span className="text-primary">積</span> {label("pile")}
-					</h2>
-					<button
-						type="button"
-						onClick={requestNewBook}
-						className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-					>
-						Add to the pile
-					</button>
-				</div>
+				<SectionHead
+					id="lib-pile"
+					title={
+						<>
+							<span className="text-primary">積</span> {label("pile")}
+						</>
+					}
+					action={
+						<button
+							type="button"
+							onClick={requestNewBook}
+							className="transition-colors hover:text-foreground"
+						>
+							Add to the pile
+						</button>
+					}
+					className="mb-3"
+				/>
 				{pile.length > 0 ? (
 					tiles(pile)
 				) : (
-					<p className="py-4 text-sm text-muted-foreground">
-						The pile is empty. Books you want to read wait here.
-					</p>
+					<EmptyNote>The pile is empty. Books you want to read wait here.</EmptyNote>
 				)}
 			</section>
 

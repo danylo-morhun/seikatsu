@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { Page } from "@/components/Page";
+import { SectionHead } from "@/components/Section";
 import { openCapture } from "@/features/capture/lib/key";
 import { AssigneeAvatar } from "@/features/seiryu/components/AssigneeAvatar";
 import { DueDateChip } from "@/features/seiryu/components/DueDateChip";
@@ -208,29 +209,23 @@ export function FocusView({
 								className="animate-rise"
 								style={{ "--i": s } as React.CSSProperties}
 							>
-								<h2
+								<SectionHead
 									id={`focus-${section.key}`}
-									className={cn(
-										"flex items-baseline justify-between border-b border-(--head-rule) px-(--head-inset) pb-2 text-sm font-medium",
-										section.key === "overdue" ? "text-negative" : "text-muted-foreground",
-									)}
-								>
-									<span>
-										{section.title}{" "}
-										<span className="font-figures text-xs tabular-nums">
-											{section.cards.length}
-										</span>
-									</span>
-									{section.key === "overdue" && (
-										<button
-											type="button"
-											onClick={() => moveAllToTomorrow(section.cards)}
-											className="rounded-button px-1.5 text-xs font-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-										>
-											All to tomorrow
-										</button>
-									)}
-								</h2>
+									title={section.title}
+									tone={section.key === "overdue" ? "negative" : undefined}
+									count={section.cards.length}
+									action={
+										section.key === "overdue" && (
+											<button
+												type="button"
+												onClick={() => moveAllToTomorrow(section.cards)}
+												className="rounded-button text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+											>
+												All to tomorrow
+											</button>
+										)
+									}
+								/>
 								<ol className="inset-group">
 									{section.cards.map((card) => (
 										<FocusRow

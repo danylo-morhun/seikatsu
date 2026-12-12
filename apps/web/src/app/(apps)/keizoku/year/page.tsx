@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getYearStats } from "@/features/keizoku/actions/stats";
 import { Heatmap } from "@/features/keizoku/components/Heatmap";
@@ -34,14 +35,16 @@ export default async function KeizokuYearPage({
 			</div>
 
 			<section aria-labelledby="year-days" className="animate-rise" style={rise(4)}>
-				<div className="mb-3 flex items-baseline justify-between gap-3">
-					<h2 id="year-days" className="text-sm font-medium">
-						Every day
-					</h2>
-					<span className="font-figures text-xs text-muted-foreground">
-						{activeDays} {activeDays === 1 ? "day" : "days"} with check-ins
-					</span>
-				</div>
+				<SectionHead
+					id="year-days"
+					title="Every day"
+					action={
+						<span className="font-figures">
+							{activeDays} {activeDays === 1 ? "day" : "days"} with check-ins
+						</span>
+					}
+					className="mb-3"
+				/>
 				<Heatmap
 					from={`${year}-01-01`}
 					to={`${year}-12-31`}
@@ -58,15 +61,11 @@ export default async function KeizokuYearPage({
 				style={rise(5)}
 			>
 				<section aria-labelledby="year-habits">
-					<h2 id="year-habits" className="mb-3 text-sm font-medium">
-						Habits
-					</h2>
+					<SectionHead id="year-habits" title="Habits" className="mb-3" />
 					<HabitRanking stats={stats} />
 				</section>
 				<section aria-labelledby="year-months">
-					<h2 id="year-months" className="mb-3 text-sm font-medium">
-						By month
-					</h2>
+					<SectionHead id="year-months" title="By month" className="mb-3" />
 					<MonthRows stats={stats} lastMonth={lastMonth} />
 				</section>
 			</div>

@@ -18,6 +18,7 @@ import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { PageTitle } from "@/components/PageTitle";
 import { QuietAdd } from "@/components/QuietAdd";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import type { AishaReading, ServiceWithItems } from "@/features/aisha/actions/data";
 import { deleteReading } from "@/features/aisha/actions/readings";
 import { deleteService } from "@/features/aisha/actions/services";
@@ -159,17 +160,12 @@ export function HistoryView({
 			>
 				<div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
 					<section aria-labelledby="aisha-services" className="animate-rise" style={rise(0)}>
-						<div className="flex items-baseline justify-between gap-3 border-b border-(--head-rule) px-(--head-inset) pb-2">
-							<h2 id="aisha-services" className="text-sm font-medium">
-								Services
-							</h2>
-							<span className="font-figures text-xs text-muted-foreground">{serviceCount}</span>
-						</div>
+						<SectionHead id="aisha-services" title="Services" count={serviceCount} />
 						{services.length === 0 ? (
-							<p className="py-6 text-sm text-muted-foreground">
+							<EmptyNote>
 								No visits logged yet. Log one after the garage: what was done, the mileage, the
 								bill.
-							</p>
+							</EmptyNote>
 						) : (
 							<ol className="inset-group">
 								{services.map((s) => (
@@ -199,12 +195,7 @@ export function HistoryView({
 					</section>
 
 					<section aria-labelledby="aisha-readings" className="animate-rise" style={rise(1)}>
-						<div className="flex items-baseline justify-between gap-3 border-b border-(--head-rule) px-(--head-inset) pb-2">
-							<h2 id="aisha-readings" className="text-sm font-medium">
-								Mileage
-							</h2>
-							<span className="font-figures text-xs text-muted-foreground">{readings.length}</span>
-						</div>
+						<SectionHead id="aisha-readings" title="Mileage" count={readings.length} />
 						<ol className="inset-group">
 							{readings.map((r) => (
 								<ReadingRow

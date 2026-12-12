@@ -2,6 +2,7 @@ import { cn } from "@seikatsu/ui";
 import type { CSSProperties } from "react";
 import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { BAR_FILL, barClip } from "@/lib/bar";
 import type { KyuuStats, Rate } from "../lib/stats";
 import { KyuuFilters } from "./KyuuFilters";
@@ -129,10 +130,7 @@ function Block({
 }) {
 	return (
 		<section className={cn("min-w-0 animate-rise", className)} style={rise(index)}>
-			<div className="mb-2 flex items-baseline justify-between gap-3 px-(--head-inset)">
-				<h2 className="text-sm font-medium">{title}</h2>
-				{note && <p className="truncate text-xs text-muted-foreground">{note}</p>}
-			</div>
+			<SectionHead title={title} action={note} />
 			<div className="group-card">{children}</div>
 		</section>
 	);

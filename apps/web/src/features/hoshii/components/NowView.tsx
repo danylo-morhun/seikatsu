@@ -42,6 +42,7 @@ import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
 import { QuietAdd } from "@/components/QuietAdd";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import type { ChromeData, HoshiiData, HoshiiItem, PlanEntry } from "@/features/hoshii/actions/data";
 import { type ItemActions, stageOf, useItemLayer } from "@/features/hoshii/components/ItemLayer";
 import { Thumb } from "@/features/hoshii/components/Thumb";
@@ -349,20 +350,13 @@ function Section({
 }) {
 	return (
 		<section aria-labelledby={id} className="animate-rise" style={rise(index)}>
-			<div className="flex items-baseline justify-between gap-3 border-b border-(--head-rule) px-(--head-inset) pb-2">
-				<div className="min-w-0 truncate text-sm">
-					<h2 id={id} className="inline font-medium">
-						{title}
-					</h2>
-					{hint && <span className="ml-2 text-muted-foreground max-sm:hidden">{hint}</span>}
-				</div>
-				<span className="font-figures text-xs text-muted-foreground">{count}</span>
-			</div>
-			{count > 0 ? (
-				<ol className="inset-group">{children}</ol>
-			) : (
-				<p className="pt-3 text-sm text-muted-foreground">{empty}</p>
-			)}
+			<SectionHead
+				id={id}
+				title={title}
+				note={hint && <span className="max-sm:hidden">{hint}</span>}
+				count={count}
+			/>
+			{count > 0 ? <ol className="inset-group">{children}</ol> : <EmptyNote>{empty}</EmptyNote>}
 		</section>
 	);
 }
