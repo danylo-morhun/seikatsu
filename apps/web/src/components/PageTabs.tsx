@@ -17,7 +17,16 @@ const Shown = createContext<string | null>(null);
  * control whose selection is the kit's glass lens (LensTrack).
  * Classic: a strip on a rule baseline with one travelling underline. Wide sets scroll sideways.
  */
-export function PageTabs({ label, children }: { label: string; children: React.ReactNode }) {
+export function PageTabs({
+	label,
+	fill = false,
+	children,
+}: {
+	label: string;
+	/** Phones: the set spans the row, tabs sharing it evenly (a view switcher). */
+	fill?: boolean;
+	children: React.ReactNode;
+}) {
 	const glass = useDesign().design === "glass";
 	const navRef = useRef<HTMLElement>(null);
 	const pathname = usePathname();
@@ -50,7 +59,10 @@ export function PageTabs({ label, children }: { label: string; children: React.R
 					value={target ?? location}
 					onClick={onClick}
 					aria-label={label}
-					className="inline-flex max-w-full overflow-x-auto rounded-full bg-black/[0.05] p-0.5 [scrollbar-width:none] dark:bg-white/[0.08]"
+					className={cn(
+						"inline-flex max-w-full overflow-x-auto rounded-full bg-black/[0.05] p-0.5 [scrollbar-width:none] dark:bg-white/[0.08]",
+						fill && "max-sm:flex max-sm:w-full max-sm:*:flex-1 max-sm:*:text-center",
+					)}
 				>
 					{children}
 				</LensTrack>
@@ -63,7 +75,10 @@ export function PageTabs({ label, children }: { label: string; children: React.R
 			ref={navRef}
 			onClick={onClick}
 			aria-label={label}
-			className="relative -mx-4 flex overflow-x-auto border-b border-rule px-1.5 [scrollbar-width:none] sm:-mx-3 sm:px-0"
+			className={cn(
+				"relative -mx-4 flex overflow-x-auto border-b border-rule px-1.5 [scrollbar-width:none] sm:-mx-3 sm:px-0",
+				fill && "max-sm:*:flex-1 max-sm:*:text-center",
+			)}
 		>
 			{children}
 			<TravelUnderline indicator={indicator} />
