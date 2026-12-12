@@ -48,6 +48,7 @@ import { ContextArea } from "@/components/ContextArea";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { deleteProject, reorderProject } from "@/features/seiryu/actions/projects";
 import { ProjectDialog, type ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
+import { boardHref, useSavedFiltersRaw } from "@/features/seiryu/lib/saved-filters";
 import { useServerState } from "@/features/seiryu/lib/server-state";
 import { SORT_TRANSITION } from "@/lib/motion";
 import { generateKeyBetween } from "@/lib/position";
@@ -297,6 +298,8 @@ function ProjectRow({
 		id: project.id,
 		transition: SORT_TRANSITION,
 	});
+	// The link carries the board's saved filters, so the page it prefetches is the one it opens.
+	const savedFilters = useSavedFiltersRaw();
 	// dnd-kit marks the handle role="button"; this one is a link and must stay one.
 	const { role: _role, ...sortable } = attributes;
 	// A drag ends with a click on the link under the pointer: that one must not navigate.
@@ -314,7 +317,7 @@ function ProjectRow({
 			)}
 		>
 			<Link
-				href={`/seiryu/${project.id}`}
+				href={boardHref(project.id, savedFilters)}
 				prefetch
 				{...sortable}
 				{...listeners}

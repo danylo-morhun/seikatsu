@@ -70,12 +70,11 @@ import {
 	addDays,
 	applyFilters,
 	type Filters,
+	hasFilterParams,
 	isLater,
 	nextMonday,
-	parseSavedFilters,
 	readFilters,
-	SAVED_FILTERS_COOKIE,
-	withSavedFilters,
+	savedQueryFor,
 	writeFilters,
 } from "@/features/seiryu/lib/filters";
 import { finishCard } from "@/features/seiryu/lib/finish";
@@ -84,6 +83,7 @@ import { overlayCards } from "@/features/seiryu/lib/overlay";
 import { type ParsedDue, parseDue } from "@/features/seiryu/lib/parse-due";
 import { parseTitle } from "@/features/seiryu/lib/parse-title";
 import { type Due, newCardDue, nextDue } from "@/features/seiryu/lib/reminder";
+import { readSavedFilters, saveFilters } from "@/features/seiryu/lib/saved-filters";
 import { useServerState } from "@/features/seiryu/lib/server-state";
 import {
 	type CardData,
@@ -219,8 +219,25 @@ export function KanbanBoard({
 	useEffect(() => {
 		if (!isFiltering) setLocalFilters(urlFilters);
 	}, [urlFilters, isFiltering]);
-	// Whatever the link shows is what the board reopens with next time.
-	useEffect(() => saveFilters(projectId, urlFilters), [projectId, urlFilters]);
+	// Arriving on a board with no filters in the link (a cached page, a link from elsewhere):
+	// the saved ones come back first. Saving the empty link instead would wipe them. After
+	// that, whatever the link shows is what the board reopens with next time.
+	const restoredFor = useRef<string | null>(null);
+	useEffect(() => {
+		if (restoredFor.current !== projectId) {
+			restoredFor.current = projectId;
+			if (!hasFilterParams(searchParams)) {
+				const saved = savedQueryFor(readSavedFilters(), projectId);
+				if (saved) {
+					const next = new URLSearchParams(saved);
+					for (const [key, value] of searchParams) next.append(key, value);
+					startFilter(() => router.replace(`${pathname}?${next.toString()}`, { scroll: false }));
+					return;
+				}
+			}
+		}
+		saveFilters(projectId, urlFilters);
+	}, [projectId, urlFilters, searchParams, pathname, router]);
 	const filtersRef = useRef(filters);
 	filtersRef.current = filters;
 
@@ -1429,12 +1446,4 @@ function neighbourTile(tile: HTMLElement, key: string): HTMLElement | null {
 		);
 	}
 	return null;
-}
-
-/** Remembers the board's filters for the next visit (the project page reads them back). */
-function saveFilters(projectId: string, filters: Filters) {
-	const raw = document.cookie.match(new RegExp(`(?:^|; )${SAVED_FILTERS_COOKIE}=([^;]*)`))?.[1];
-	const saved = withSavedFilters(parseSavedFilters(raw), projectId, filters);
-	const value = encodeURIComponent(JSON.stringify(saved));
-	document.cookie = `${SAVED_FILTERS_COOKIE}=${value}; path=/seiryu; max-age=31536000; samesite=lax`;
 }
