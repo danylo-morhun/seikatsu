@@ -12,10 +12,11 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
+import { Figures } from "@/components/Figures";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import type { PlanData } from "@/features/kuroji/actions/plan-data";
 import { FundDialog, type FundTarget } from "@/features/kuroji/components/FundDialog";
-import { Figure } from "@/features/kuroji/components/OverviewFigures";
+import { MoneyFigure } from "@/features/kuroji/components/OverviewFigures";
 import { PlanAmountDialog, type PlanTarget } from "@/features/kuroji/components/PlanAmountDialog";
 import { parseLocal } from "@/features/kuroji/lib/dates";
 import { formatCurrency } from "@/features/kuroji/lib/format";
@@ -117,23 +118,21 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 				empty
 			) : (
 				<>
-					<section aria-label="Summary" className="figure-row md:grid-cols-[1.4fr_1fr_1fr]">
-						<div className="col-span-2 md:col-span-1">
-							<Figure
-								lead
-								index={0}
-								label={month === current ? "Free this month" : `Free in ${monthName(month)}`}
-								value={totals.free}
-								currency={currency}
-								tone={totals.free < 0 ? "negative" : undefined}
-								note={
-									totals.incomePlan > 0
-										? `${formatCurrency(totals.incomePlan, currency)} in − ${formatCurrency(totals.expensePlan, currency)} planned${totals.instalments > 0 ? ` − ${formatCurrency(totals.instalments, currency)} funds` : ""}`
-										: "Set expected income to see what's free"
-								}
-							/>
-						</div>
-						<Figure
+					<Figures>
+						<MoneyFigure
+							lead
+							index={0}
+							label={month === current ? "Free this month" : `Free in ${monthName(month)}`}
+							value={totals.free}
+							currency={currency}
+							tone={totals.free < 0 ? "negative" : undefined}
+							note={
+								totals.incomePlan > 0
+									? `${formatCurrency(totals.incomePlan, currency)} in − ${formatCurrency(totals.expensePlan, currency)} planned${totals.instalments > 0 ? ` − ${formatCurrency(totals.instalments, currency)} funds` : ""}`
+									: "Set expected income to see what's free"
+							}
+						/>
+						<MoneyFigure
 							index={1}
 							label="Income"
 							value={totals.incomeActual}
@@ -145,7 +144,7 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 									: undefined
 							}
 						/>
-						<Figure
+						<MoneyFigure
 							index={2}
 							label="Spent"
 							value={totals.expenseActual}
@@ -161,7 +160,7 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 									: undefined
 							}
 						/>
-					</section>
+					</Figures>
 
 					<div
 						className="grid animate-rise gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12"

@@ -1,6 +1,6 @@
 import { cn } from "@seikatsu/ui";
+import { Figure, Figures } from "@/components/Figures";
 import type { ServiceWithItems } from "@/features/aisha/actions/data";
-import { FIGURES_ROW, Figure } from "@/features/aisha/components/Figure";
 import { formatDate, formatKm, formatMoney, formatNumber } from "@/features/aisha/lib/format";
 import type { CarYear } from "@/features/aisha/lib/year";
 import { BAR_FILL, barClip } from "@/lib/bar";
@@ -9,16 +9,14 @@ import { BAR_FILL, barClip } from "@/lib/bar";
 export function YearFigures({ year, currency }: { year: CarYear; currency: string }) {
 	const perThousand = year.driven > 0 ? (year.spent / year.driven) * 1000 : null;
 	return (
-		<section aria-label="Summary" className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					lead
-					index={0}
-					label={`Spent on the car · ${year.year}`}
-					value={formatMoney(year.spent, currency)}
-					note={`${year.services} ${year.services === 1 ? "service" : "services"}`}
-				/>
-			</div>
+		<Figures>
+			<Figure
+				lead
+				index={0}
+				label={`Spent on the car · ${year.year}`}
+				value={formatMoney(year.spent, currency)}
+				note={`${year.services} ${year.services === 1 ? "service" : "services"}`}
+			/>
 			<Figure
 				index={1}
 				label="Driven"
@@ -32,10 +30,8 @@ export function YearFigures({ year, currency }: { year: CarYear; currency: strin
 				value={perThousand == null ? null : formatMoney(Math.round(perThousand), currency)}
 				note="in services"
 			/>
-			<div className="col-span-2 md:col-span-1">
-				<Figure index={3} label="Busiest month" value={busiest(year)} note={busiestNote(year)} />
-			</div>
-		</section>
+			<Figure index={3} label="Busiest month" value={busiest(year)} note={busiestNote(year)} />
+		</Figures>
 	);
 }
 

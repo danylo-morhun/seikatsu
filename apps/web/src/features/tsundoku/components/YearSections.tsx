@@ -1,7 +1,7 @@
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Figure, Figures } from "@/components/Figures";
 import type { FeedQuote } from "@/features/tsundoku/actions/quotes";
 import type { ReadingDay, YearBook, YearStats } from "@/features/tsundoku/actions/stats";
 import { BookCover } from "@/features/tsundoku/components/BookCover";
@@ -11,62 +11,23 @@ import { BAR_FILL, barClip } from "@/lib/bar";
 
 const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 
-function Figure({
-	label,
-	value,
-	note,
-	lead = false,
-	index,
-	decimals = 0,
-	suffix,
-}: {
-	label: string;
-	value: number | null;
-	note?: string;
-	lead?: boolean;
-	index: number;
-	decimals?: number;
-	suffix?: string;
-}) {
-	return (
-		<div className="min-w-0 animate-rise py-1" style={rise(index)}>
-			<p className="text-xs text-muted-foreground">{label}</p>
-			<p
-				data-total={lead ? "lead" : undefined}
-				className={cn(
-					"mt-1 truncate font-figures font-semibold tracking-tight",
-					lead ? "text-3xl md:text-4xl" : "text-2xl md:text-[1.75rem]",
-				)}
-			>
-				{value == null ? "—" : <AnimatedNumber value={value} decimals={decimals} />}
-				{value != null && suffix && (
-					<span className="ml-1 text-base font-medium text-muted-foreground">{suffix}</span>
-				)}
-			</p>
-			{note && <p className="mt-1 truncate text-xs text-muted-foreground">{note}</p>}
-		</div>
-	);
-}
-
 /** The year at a glance: books read leads, then pages, the average rating and the streak. */
 export function YearFigures({ stats, isCurrent }: { stats: YearStats; isCurrent: boolean }) {
 	const streak = isCurrent ? stats.streak.current : longestIn(stats.days);
 	const logged = stats.months.reduce((s, m) => s + m, 0);
 	return (
-		<section aria-label="Summary" className="figure-row md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					lead
-					index={0}
-					label={`Books read · ${stats.year}`}
-					value={stats.finished.length}
-					note={
-						isCurrent && stats.counts.reading > 0
-							? `${stats.counts.reading} on the go · ${stats.counts.want} on the pile`
-							: undefined
-					}
-				/>
-			</div>
+		<Figures>
+			<Figure
+				lead
+				index={0}
+				label={`Books read · ${stats.year}`}
+				value={stats.finished.length}
+				note={
+					isCurrent && stats.counts.reading > 0
+						? `${stats.counts.reading} on the go · ${stats.counts.want} on the pile`
+						: undefined
+				}
+			/>
 			<Figure
 				index={1}
 				label="Pages in finished books"
@@ -78,22 +39,20 @@ export function YearFigures({ stats, isCurrent }: { stats: YearStats; isCurrent:
 				label="Average rating"
 				value={stats.avgRating != null ? stats.avgRating / 2 : null}
 				decimals={1}
-				suffix="★"
+				unit="★"
 			/>
-			<div className="col-span-2 md:col-span-1">
-				<Figure
-					index={3}
-					label={isCurrent ? "Reading streak" : "Longest streak"}
-					value={streak}
-					suffix={streak === 1 ? "day" : "days"}
-					note={
-						isCurrent
-							? `Longest ${stats.streak.longest} ${stats.streak.longest === 1 ? "day" : "days"}`
-							: undefined
-					}
-				/>
-			</div>
-		</section>
+			<Figure
+				index={3}
+				label={isCurrent ? "Reading streak" : "Longest streak"}
+				value={streak}
+				unit={streak === 1 ? "day" : "days"}
+				note={
+					isCurrent
+						? `Longest ${stats.streak.longest} ${stats.streak.longest === 1 ? "day" : "days"}`
+						: undefined
+				}
+			/>
+		</Figures>
 	);
 }
 

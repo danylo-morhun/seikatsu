@@ -18,6 +18,7 @@ import { type CSSProperties, useEffect, useRef, useState, useTransition } from "
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
+import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
 import { QuietAdd } from "@/components/QuietAdd";
 import { Spinner } from "@/components/Spinner";
@@ -30,7 +31,6 @@ import type {
 import { deleteDocument } from "@/features/aisha/actions/documents";
 import { clearBaselines, countDoneAtPurchase, deleteItem } from "@/features/aisha/actions/items";
 import { DocumentDialog } from "@/features/aisha/components/DocumentDialog";
-import { FIGURES_ROW, Figure } from "@/features/aisha/components/Figure";
 import { ItemDialog } from "@/features/aisha/components/ItemDialog";
 import { DOCUMENT_TYPE_LABELS } from "@/features/aisha/lib/constants";
 import { daysBetween } from "@/features/aisha/lib/due";
@@ -168,36 +168,31 @@ export function NextView({
 	return (
 		<>
 			<PageTitle title="Next" subtitle={`${vehicle.make} ${vehicle.model}`} />
-			<section
-				aria-label="The car at a glance"
-				className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr]`}
-			>
-				<div className="col-span-2 md:col-span-1">
-					<Figure
-						lead
-						index={0}
-						label={`Odometer · ${vehicle.make} ${vehicle.model}`}
-						value={formatNumber(car.currentKm)}
-						unit="km"
-						note={
-							<span className="flex min-w-0 items-baseline gap-1.5">
-								<span className="truncate">
-									{car.kmPerDay
-										? `≈ ${formatKm(car.kmPerDay * 30)} a month`
-										: "Update it now and then: due dates follow your driving"}
-								</span>
-								<button
-									type="button"
-									aria-keyshortcuts="M"
-									onClick={requestMileage}
-									className="shrink-0 rounded text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-								>
-									Update
-								</button>
+			<Figures label="The car at a glance">
+				<Figure
+					lead
+					index={0}
+					label={`Odometer · ${vehicle.make} ${vehicle.model}`}
+					value={formatNumber(car.currentKm)}
+					unit="km"
+					note={
+						<span className="flex min-w-0 items-baseline gap-1.5">
+							<span className="truncate">
+								{car.kmPerDay
+									? `≈ ${formatKm(car.kmPerDay * 30)} a month`
+									: "Update it now and then: due dates follow your driving"}
 							</span>
-						}
-					/>
-				</div>
+							<button
+								type="button"
+								aria-keyshortcuts="M"
+								onClick={requestMileage}
+								className="shrink-0 rounded text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								Update
+							</button>
+						</span>
+					}
+				/>
 				<Figure
 					index={1}
 					label="Next up"
@@ -210,7 +205,7 @@ export function NextView({
 					value={formatMoney(spent.amount, spent.currency)}
 					note={`${spent.services} ${spent.services === 1 ? "service" : "services"}`}
 				/>
-			</section>
+			</Figures>
 
 			{showBaseline && firstReading && (
 				<section

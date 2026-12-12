@@ -32,12 +32,12 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { Figure, Figures } from "@/components/Figures";
 import { Page } from "@/components/Page";
 import { deleteHabit, type KeizokuHabit } from "@/features/keizoku/actions/habits";
 import type { DayCell } from "@/features/keizoku/actions/logs";
 import type { HabitSummary } from "@/features/keizoku/actions/stats";
 import { DayNoteDialog, type DayNoteTarget } from "@/features/keizoku/components/DayNoteDialog";
-import { FIGURES_ROW, Figure } from "@/features/keizoku/components/Figure";
 import { HabitDialog } from "@/features/keizoku/components/HabitDialog";
 import { CheckButton } from "@/features/keizoku/components/HabitRow";
 import { type HeatDay, Heatmap } from "@/features/keizoku/components/Heatmap";
@@ -282,31 +282,24 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 				</div>
 			</header>
 
-			<section
-				aria-label="Figures"
-				className={`${FIGURES_ROW} mt-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]`}
-			>
-				<div className="col-span-2 md:col-span-1">
-					<Figure
-						lead
-						index={1}
-						label={archived ? "Last run" : "Current run"}
-						value={streak.current}
-						suffix={unit(streak.current)}
-						note={runNote}
-					/>
-				</div>
-				<Figure index={2} label="Best run" value={streak.best} suffix={unit(streak.best)} />
-				<Figure index={3} label="Last 30 days" value={summary.rate30} suffix="%" />
-				<div className="col-span-2 md:col-span-1">
-					<Figure
-						index={4}
-						label="Check-ins"
-						value={summary.total}
-						note={summary.total > 0 ? "all time" : undefined}
-					/>
-				</div>
-			</section>
+			<Figures label="Figures" className="mt-8">
+				<Figure
+					lead
+					index={1}
+					label={archived ? "Last run" : "Current run"}
+					value={streak.current}
+					unit={unit(streak.current)}
+					note={runNote}
+				/>
+				<Figure index={2} label="Best run" value={streak.best} unit={unit(streak.best)} />
+				<Figure index={3} label="Last 30 days" value={summary.rate30} unit="%" />
+				<Figure
+					index={4}
+					label="Check-ins"
+					value={summary.total}
+					note={summary.total > 0 ? "all time" : undefined}
+				/>
+			</Figures>
 
 			<section aria-labelledby="habit-year" className="mt-10 animate-rise" style={rise(5)}>
 				<div className="mb-3 flex items-baseline justify-between gap-3">

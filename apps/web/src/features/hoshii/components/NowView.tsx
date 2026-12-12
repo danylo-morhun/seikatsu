@@ -39,9 +39,9 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ContextArea, openContextMenu } from "@/components/ContextArea";
+import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
 import { QuietAdd } from "@/components/QuietAdd";
-import { FIGURES_ROW, Figure } from "@/features/aisha/components/Figure";
 import type { ChromeData, HoshiiData, HoshiiItem, PlanEntry } from "@/features/hoshii/actions/data";
 import { type ItemActions, stageOf, useItemLayer } from "@/features/hoshii/components/ItemLayer";
 import { Thumb } from "@/features/hoshii/components/Thumb";
@@ -162,79 +162,74 @@ export function NowView({ data, chrome, today }: Props) {
 	return (
 		<>
 			<PageTitle title="Now" subtitle="What to decide and what to buy" />
-			<section
-				aria-label="Wants at a glance"
-				className={`${FIGURES_ROW} md:grid-cols-[1.4fr_1fr_1fr]`}
-			>
-				<div className="col-span-2 md:col-span-1">
-					{piggy ? (
-						<Figure
-							lead
-							index={index++}
-							label={`Piggy · ${piggy.name}`}
-							value={formatMoney(piggy.balance, currency, true)}
-							note={
-								plan.length === 0
-									? "Keep a want and the piggy saves for it"
-									: ready === plan.length
-										? "Enough for the whole Plan"
-										: ready > 0
-											? `Enough for the first ${plural(ready, "want")} in the Plan`
-											: head?.cost != null
-												? `${formatMoney(head.cost - head.funded, currency, true)} short of the first in the Plan`
-												: "Not enough for the first in the Plan yet"
-							}
-						/>
-					) : (
-						<Figure
-							lead
-							index={index++}
-							label="Plan"
-							value={formatMoney(total, currency, true)}
-							note={
-								<span className="flex min-w-0 items-baseline gap-1.5">
-									<span className="truncate">{plural(plan.length, "want")} to buy</span>
-									<Link
-										href="/settings/hoshii"
-										prefetch
-										className="shrink-0 rounded text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-									>
-										Pick a piggy
-									</Link>
-								</span>
-							}
-						/>
-					)}
-				</div>
+			<Figures label="Wants at a glance">
 				{piggy ? (
-					<div className="min-w-0">
-						<Figure
-							index={index++}
-							label="Plan"
-							value={total > 0 ? `${Math.round((saved / total) * 100)}%` : null}
-							note={
-								total > 0
-									? `${formatMoney(saved, currency, true)} of ${formatMoney(total, currency, true)}`
-									: "Nothing to save for yet"
-							}
-						/>
-						{total > 0 && (
-							<span
-								aria-hidden
-								className="mt-1 block h-[3px] max-w-48 overflow-hidden rounded-full bg-surface-2"
-							>
-								<span
-									className="block h-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out"
-									style={{ transform: `scaleX(${Math.min(1, saved / total)})` }}
-								/>
+					<Figure
+						lead
+						index={index++}
+						label={`Piggy · ${piggy.name}`}
+						value={formatMoney(piggy.balance, currency, true)}
+						note={
+							plan.length === 0
+								? "Keep a want and the piggy saves for it"
+								: ready === plan.length
+									? "Enough for the whole Plan"
+									: ready > 0
+										? `Enough for the first ${plural(ready, "want")} in the Plan`
+										: head?.cost != null
+											? `${formatMoney(head.cost - head.funded, currency, true)} short of the first in the Plan`
+											: "Not enough for the first in the Plan yet"
+						}
+					/>
+				) : (
+					<Figure
+						lead
+						index={index++}
+						label="Plan"
+						value={formatMoney(total, currency, true)}
+						note={
+							<span className="flex min-w-0 items-baseline gap-1.5">
+								<span className="truncate">{plural(plan.length, "want")} to buy</span>
+								<Link
+									href="/settings/hoshii"
+									prefetch
+									className="shrink-0 rounded text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+								>
+									Pick a piggy
+								</Link>
 							</span>
-						)}
-					</div>
+						}
+					/>
+				)}
+				{piggy ? (
+					<Figure
+						index={index++}
+						label="Plan"
+						value={total > 0 ? `${Math.round((saved / total) * 100)}%` : null}
+						note={
+							<>
+								{total > 0
+									? `${formatMoney(saved, currency, true)} of ${formatMoney(total, currency, true)}`
+									: "Nothing to save for yet"}
+								{total > 0 && (
+									<span
+										aria-hidden
+										className="mt-1.5 block h-[3px] max-w-48 overflow-hidden rounded-full bg-surface-2"
+									>
+										<span
+											className="block h-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out"
+											style={{ transform: `scaleX(${Math.min(1, saved / total)})` }}
+										/>
+									</span>
+								)}
+							</>
+						}
+					/>
 				) : (
 					<Figure
 						index={index++}
 						label="To decide"
-						value={String(decide.length)}
+						value={decide.length}
 						note={decide.length > 0 ? "cooled, still wanted?" : "Nothing has cooled yet"}
 					/>
 				)}
@@ -249,13 +244,13 @@ export function NowView({ data, chrome, today }: Props) {
 					<Figure
 						index={index++}
 						label="Cooling"
-						value={String(cooling.length)}
+						value={cooling.length}
 						note={
 							cooling[0] ? `next one ${formatDay(cooling[0].coolUntil, today)}` : "Nothing cooling"
 						}
 					/>
 				)}
-			</section>
+			</Figures>
 
 			<ContextArea
 				attr="data-hoshii-id"

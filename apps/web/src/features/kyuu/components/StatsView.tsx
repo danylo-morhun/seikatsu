@@ -1,7 +1,7 @@
 import { cn } from "@seikatsu/ui";
 import type { CSSProperties } from "react";
+import { Figure, Figures } from "@/components/Figures";
 import { PageTitle } from "@/components/PageTitle";
-import { FIGURES_ROW, Figure } from "@/features/keizoku/components/Figure";
 import { BAR_FILL, barClip } from "@/lib/bar";
 import type { KyuuStats, Rate } from "../lib/stats";
 import { KyuuFilters } from "./KyuuFilters";
@@ -28,32 +28,27 @@ export function StatsView({ stats, sources }: { stats: KyuuStats; sources: strin
 			<PageTitle title="Stats" />
 			<KyuuFilters sources={sources} />
 
-			<section
-				aria-label="Summary"
-				className={`${FIGURES_ROW} mt-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]`}
-			>
-				<div className="col-span-2 md:col-span-1">
-					<Figure
-						lead
-						index={0}
-						label="Answered"
-						value={pct(stats.replyRate)}
-						suffix="%"
-						note={`${stats.answered} of ${stats.sent} sent, rejections included`}
-					/>
-				</div>
+			<Figures className="mt-8">
+				<Figure
+					lead
+					index={0}
+					label="Answered"
+					value={pct(stats.replyRate)}
+					unit="%"
+					note={`${stats.answered} of ${stats.sent} sent, rejections included`}
+				/>
 				<Figure
 					index={1}
 					label="Reached an interview"
 					value={pct(stats.interviewRate)}
-					suffix="%"
+					unit="%"
 					note={`${stats.interviewed} ${stats.interviewed === 1 ? "application" : "applications"}`}
 				/>
 				<Figure
 					index={2}
 					label="First answer"
 					value={stats.firstAnswer?.median ?? null}
-					suffix="days"
+					unit="days"
 					note={
 						stats.firstAnswer
 							? `median of ${stats.firstAnswer.n} with a known day`
@@ -66,7 +61,7 @@ export function StatsView({ stats, sources }: { stats: KyuuStats; sources: strin
 					value={stats.offers}
 					note={`${stats.inProgress} in progress · ${stats.waiting} waiting`}
 				/>
-			</section>
+			</Figures>
 
 			<div className="mt-8 grid gap-6 lg:grid-cols-2">
 				<Block title="How far they got" index={4}>
