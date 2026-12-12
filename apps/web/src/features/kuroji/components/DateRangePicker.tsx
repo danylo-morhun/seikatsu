@@ -138,13 +138,14 @@ export function DateRangePicker() {
 					<Button
 						variant="outline"
 						className={cn(
-							"min-w-0 shrink gap-2 px-3.5 font-normal",
+							// Phones: the calendar alone; the figures already name the period.
+							"min-w-0 shrink gap-2 px-3.5 font-normal max-sm:px-2.5",
 							hasFilter && "rounded-r-none pr-2.5",
 						)}
 						aria-label={`Period: ${label}. Change period`}
 					>
 						<HugeiconsIcon icon={Calendar01Icon} className="h-4 w-4 shrink-0 opacity-70" />
-						<span className="truncate">{label}</span>
+						<span className="truncate max-sm:sr-only">{label}</span>
 					</Button>
 				</PopoverTrigger>
 				{hasFilter && (
