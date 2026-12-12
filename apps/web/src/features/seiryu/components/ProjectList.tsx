@@ -49,12 +49,12 @@ import { startNavigationProgress } from "@/components/NavigationProgress";
 import { deleteProject, reorderProject } from "@/features/seiryu/actions/projects";
 import { ProjectDialog, type ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
 import { useServerState } from "@/features/seiryu/lib/server-state";
+import { SORT_TRANSITION } from "@/lib/motion";
 import { generateKeyBetween } from "@/lib/position";
 
 type Project = ProjectSummary & { position: string };
 
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
-const SORT_TRANSITION = { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
 
 interface Props {
 	projects: Project[];
@@ -236,7 +236,7 @@ export function ProjectList({
 										className={cn(
 											"pointer-events-none absolute inset-x-0 top-0 rounded-md bg-primary/15",
 											pill.moved &&
-												"transition-[transform,height] duration-300 ease-in-out motion-reduce:transition-none",
+												"transition-[transform,height] duration-400 ease-spring-snap motion-reduce:transition-none",
 										)}
 										style={{ transform: `translateY(${pill.y}px)`, height: pill.h }}
 									/>

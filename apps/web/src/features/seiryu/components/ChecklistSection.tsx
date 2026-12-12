@@ -37,6 +37,7 @@ import { overlayChecklist } from "@/features/seiryu/lib/overlay";
 import { type ChecklistItemData, isTempId } from "@/features/seiryu/lib/types";
 import { useDraft } from "@/hooks/useDraft";
 import { BAR_FILL, barClip } from "@/lib/bar";
+import { SORT_TRANSITION } from "@/lib/motion";
 import { generateKeyBetween } from "@/lib/position";
 
 const byPosition = (a: ChecklistItemData, b: ChecklistItemData) =>
@@ -45,7 +46,6 @@ const byPosition = (a: ChecklistItemData, b: ChecklistItemData) =>
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 // Same rhythm as the board: settle on the strong ease-out, quicker than a page move.
-const SORT_TRANSITION = { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
 
 interface Props {
 	cardId: string;
