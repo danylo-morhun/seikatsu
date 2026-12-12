@@ -17,7 +17,7 @@ interface Props {
 	/** A saved book: its cover comes resized from the cover route. Without it (search
 	 * previews), the source loads as is. */
 	bookId?: string;
-	/** The saved book's cover, resized and kept in the blob store: straight from the CDN. */
+	/** The saved book's cover, resized and kept in the file store: served as is. */
 	stored?: string | null;
 	className?: string;
 	/** Above the fold (the book page): load at once instead of lazily. */

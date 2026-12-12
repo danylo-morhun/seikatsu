@@ -1,9 +1,9 @@
 "use server";
 
 import { db, eq, hoshiiItems } from "@seikatsu/db";
-import { del, put } from "@vercel/blob";
 import { isOwnPhoto } from "@/features/hoshii/actions/photo";
 import { IMAGE_MAX } from "@/features/hoshii/lib/fetch-web";
+import { deleteFiles, putFile } from "@/lib/files";
 import { getCurrentWorkspace } from "@/lib/session";
 
 const PHOTO_TYPES: Record<string, string> = {
@@ -28,12 +28,8 @@ export async function uploadPhoto(
 	if (!ext) return { error: "Use a JPEG, PNG, WebP, GIF or HEIC photo." };
 	if (file.size > IMAGE_MAX) return { error: "The photo must be under 5 MB." };
 	try {
-		const blob = await put(`hoshii/${ws.id}/upload.${ext}`, file, {
-			access: "public",
-			contentType: file.type,
-			addRandomSuffix: true,
-		});
-		return { success: true, data: { url: blob.url } };
+		const url = await putFile(`hoshii/${ws.id}/upload.${ext}`, file, { randomSuffix: true });
+		return { success: true, data: { url } };
 	} catch {
 		return { error: "Couldn't upload the photo. Try again in a moment." };
 	}
@@ -50,7 +46,7 @@ export async function discardPhoto(url: string): Promise<void> {
 		.limit(1);
 	if (used) return;
 	try {
-		await del(url);
+		await deleteFiles(url);
 	} catch (error) {
 		console.warn("[hoshii] upload not deleted", error);
 	}

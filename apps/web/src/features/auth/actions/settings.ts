@@ -1,12 +1,12 @@
 "use server";
 
 import { and, authAccounts, authUsers, db, eq, verificationTokens, workspaces } from "@seikatsu/db";
-import { put } from "@vercel/blob";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth, signOut } from "@/auth";
 import { sendEmailChangeVerification } from "@/features/auth/lib/email";
+import { putFile } from "@/lib/files";
 
 export type SettingsState = { error: string } | { success: true } | null;
 
@@ -31,10 +31,9 @@ export async function updateProfile(
 	if (avatarFile instanceof File && avatarFile.size > 0) {
 		if (!avatarFile.type.startsWith("image/")) return { error: "Only image files are allowed." };
 		if (avatarFile.size > 2 * 1024 * 1024) return { error: "Image must be under 2 MB." };
-		const { url } = await put(`avatars/${user.id}/${avatarFile.name}`, avatarFile, {
-			access: "public",
+		imageUrl = await putFile(`avatars/${user.id}/${avatarFile.name}`, avatarFile, {
+			randomSuffix: true,
 		});
-		imageUrl = url;
 	} else {
 		const raw = formData.get("image");
 		const parsed = z

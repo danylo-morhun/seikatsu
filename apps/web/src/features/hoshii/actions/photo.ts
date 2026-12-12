@@ -1,25 +1,18 @@
-// A want's photos (its own and each link's), copied from the shops into our blob store:
+// A want's photos (its own and each link's), copied from the shops into our file store:
 // shop links rot. Not a "use server" module — runs inside actions (often in `after()`).
 
 import { db, eq, type HoshiiLink, hoshiiItems } from "@seikatsu/db";
-import { del, put } from "@vercel/blob";
 import { fetchImage, publicUrl } from "@/features/hoshii/lib/fetch-web";
+import { fileKey, isStoredFile } from "@/lib/file-keys";
+import { deleteFiles, putFile } from "@/lib/files";
 
 type Photos = { imageUrl: string | null; links: HoshiiLink[] };
 
-export const isStoredPhoto = (url: string | null) => {
-	if (!url) return false;
-	try {
-		return new URL(url).hostname.endsWith(".blob.vercel-storage.com");
-	} catch {
-		return false;
-	}
-};
+export const isStoredPhoto = (url: string | null) => isStoredFile(url);
 
 /** Ours to delete: a copy or upload in this workspace's folder. */
 export function isOwnPhoto(url: string | null, workspaceId: string): url is string {
-	if (!url || !isStoredPhoto(url)) return false;
-	return new URL(url).pathname.startsWith(`/hoshii/${workspaceId}/`);
+	return fileKey(url)?.startsWith(`hoshii/${workspaceId}/`) ?? false;
 }
 
 /** Every photo a want shows: its own and its links'. */
@@ -32,13 +25,10 @@ async function copy(itemId: string, workspaceId: string, imageUrl: string) {
 	const url = publicUrl(imageUrl);
 	if (!url) return null;
 	try {
-		const { bytes, type, ext } = await fetchImage(url);
-		const blob = await put(`hoshii/${workspaceId}/${itemId}.${ext}`, Buffer.from(bytes), {
-			access: "public",
-			contentType: type,
-			addRandomSuffix: true,
+		const { bytes, ext } = await fetchImage(url);
+		return await putFile(`hoshii/${workspaceId}/${itemId}.${ext}`, Buffer.from(bytes), {
+			randomSuffix: true,
 		});
-		return blob.url;
 	} catch (error) {
 		console.warn("[hoshii] photo not copied", error);
 		return null;
@@ -72,7 +62,7 @@ export async function keepPhotos(itemId: string, workspaceId: string, item: Phot
 	if (swapped) await db.update(hoshiiItems).set(swapped).where(eq(hoshiiItems.id, itemId));
 	const used = swapped ? photosOf(swapped) : new Set<string>();
 	const unused = [...copies.values()].filter((c) => !used.has(c));
-	if (unused.length > 0) await del(unused).catch(() => {});
+	if (unused.length > 0) await deleteFiles(unused).catch(() => {});
 }
 
 /** The copies an edit or delete left behind. */
@@ -81,7 +71,7 @@ export async function dropPhotos(before: Photos, after: Photos | null, workspace
 	const gone = [...photosOf(before)].filter((u) => !kept.has(u) && isOwnPhoto(u, workspaceId));
 	if (gone.length === 0) return;
 	try {
-		await del(gone);
+		await deleteFiles(gone);
 	} catch (error) {
 		console.warn("[hoshii] photos not deleted", error);
 	}
