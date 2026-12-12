@@ -205,3 +205,10 @@ export function parseDue(text: string, today: string): ParsedDue | null {
 	if (!title) return null;
 	return { title, dueDate: day?.value ?? today, dueTime: time?.value ?? null };
 }
+
+/** The day a short text names on its own ("friday", "до 15 дек", "in 2 weeks"), else null. */
+export function parseDay(text: string, today: string): string | null {
+	const day = take(text.trim(), DAY_RULES, today);
+	if (!day || day.rest.replace(/[\s,;:–—.-]+/g, "")) return null;
+	return day.value;
+}
