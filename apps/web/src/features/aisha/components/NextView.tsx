@@ -206,27 +206,23 @@ export function NextView({
 			</Figures>
 
 			{showBaseline && firstReading && (
-				<section
-					aria-labelledby="aisha-baseline"
-					className="mt-10 animate-rise border-y border-rule py-5"
-					style={rise(3)}
-				>
-					<h2 id="aisha-baseline" className="text-sm font-medium">
-						When was everything last done?
-					</h2>
-					<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-						Aisha counts each item from its last service. If the car was serviced when you got it,
-						count everything as done then: {formatDate(firstReading.date)}, at{" "}
-						{formatKm(firstReading.km)}. A service you log later takes over.
-					</p>
-					<div className="mt-4 flex flex-wrap gap-2">
-						<Button className="gap-1.5" disabled={counting} onClick={countAtPurchase}>
-							{counting && <Spinner />}
-							{counting ? "Counting…" : "Count as done at purchase"}
-						</Button>
-						<Button variant="ghost" onClick={() => requestLogService()}>
-							Log the last service
-						</Button>
+				<section aria-labelledby="aisha-baseline" className="mt-10 animate-rise" style={rise(3)}>
+					<SectionHead id="aisha-baseline" title="When was everything last done?" />
+					<div className="group-card">
+						<p className="max-w-prose text-sm text-muted-foreground">
+							Aisha counts each item from its last service. If the car was serviced when you got it,
+							count everything as done then: {formatDate(firstReading.date)}, at{" "}
+							{formatKm(firstReading.km)}. A service you log later takes over.
+						</p>
+						<div className="mt-4 flex flex-wrap gap-2">
+							<Button className="gap-1.5" disabled={counting} onClick={countAtPurchase}>
+								{counting && <Spinner />}
+								{counting ? "Counting…" : "Count as done at purchase"}
+							</Button>
+							<Button variant="ghost" onClick={() => requestLogService()}>
+								Log the last service
+							</Button>
+						</div>
 					</div>
 				</section>
 			)}
