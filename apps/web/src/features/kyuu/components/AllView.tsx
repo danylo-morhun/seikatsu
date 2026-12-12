@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { PageTab, PageTabs } from "@/components/PageTabs";
+import { EmptyNote } from "@/components/Section";
 import type { KyuuView } from "../lib/kyuu-schemas";
 import { type SortField, VIEW_STATUSES } from "../lib/search-params";
 import { GHOST_DAYS, STATUSES } from "../lib/stages";
@@ -142,11 +143,11 @@ export function AllView({
 					<span />
 				</div>
 				{rows.length === 0 ? (
-					<p className="py-8 text-sm text-muted-foreground">
+					<EmptyNote>
 						{filtered
 							? "Nothing matches these filters."
 							: (VIEWS.find((v) => v.value === view)?.empty ?? "")}
-					</p>
+					</EmptyNote>
 				) : (
 					<ol className="inset-group">
 						{rows.map((row) => (

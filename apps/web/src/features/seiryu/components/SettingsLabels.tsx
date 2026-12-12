@@ -21,6 +21,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ColorSwatches } from "@/components/ColorSwatches";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { EmptyNote } from "@/components/Section";
 import { Spinner } from "@/components/Spinner";
 import { deleteLabel, updateLabel } from "@/features/seiryu/actions/labels";
 
@@ -39,11 +40,7 @@ export function SettingsLabels({ labels }: { labels: Row[] }) {
 	const [deleting, setDeleting] = useState<Row | null>(null);
 
 	if (labels.length === 0) {
-		return (
-			<p className="py-4 text-sm text-muted-foreground">
-				No labels yet. Make them from a card, under Labels.
-			</p>
-		);
+		return <EmptyNote>No labels yet. Make them from a card, under Labels.</EmptyNote>;
 	}
 
 	const groups = new Map<string, { name: string; rows: Row[] }>();
