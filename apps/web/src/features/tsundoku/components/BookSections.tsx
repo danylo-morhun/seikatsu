@@ -136,7 +136,7 @@ export const QuotesSection = forwardRef<
 										Copy
 									</DropdownMenuItem>
 									<DropdownMenuItem
-										className="text-destructive focus:text-destructive"
+										className="text-destructive data-[highlighted]:bg-destructive"
 										onClick={() => handleDelete(q.id)}
 									>
 										<HugeiconsIcon icon={Delete01Icon} className="mr-2 h-4 w-4" />
@@ -286,7 +286,7 @@ export function SessionsSection({
 										Edit…
 									</DropdownMenuItem>
 									<DropdownMenuItem
-										className="text-destructive focus:text-destructive"
+										className="text-destructive data-[highlighted]:bg-destructive"
 										onClick={() => handleDelete(s.id)}
 									>
 										<HugeiconsIcon icon={Delete01Icon} className="mr-2 h-4 w-4" />

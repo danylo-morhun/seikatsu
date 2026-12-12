@@ -215,7 +215,7 @@ export function ApplicationPage({
 									{app.archived ? "Restore" : "Archive"}
 								</DropdownMenuItem>
 								<DropdownMenuItem
-									className="text-destructive focus:text-destructive"
+									className="text-destructive data-[highlighted]:bg-destructive"
 									onClick={() =>
 										requestDeleteApplication({
 											id: app.id,

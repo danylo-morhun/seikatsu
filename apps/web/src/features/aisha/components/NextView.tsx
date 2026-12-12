@@ -253,7 +253,7 @@ export function NextView({
 							</ContextMenuItem>
 							<ContextMenuSeparator />
 							<ContextMenuItem
-								className="text-destructive focus:text-destructive"
+								className="text-destructive data-[highlighted]:bg-destructive"
 								onSelect={() =>
 									setDeleting(
 										menuEntry.kind === "item"

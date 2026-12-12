@@ -1,11 +1,20 @@
 "use client";
 
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "@hugeicons/core-free-icons";
+import { CheckIcon, ChevronRightIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { GlassPane } from "../lib/glass-pane";
+import {
+	MENU_CHECK,
+	MENU_ITEM,
+	MENU_ITEM_PICK,
+	MENU_LABEL,
+	MENU_PANE,
+	MENU_SEPARATOR,
+	MENU_SHORTCUT,
+} from "../lib/menu";
 import { cn } from "../lib/utils";
 
 const DropdownMenu = DropdownMenuPrimitive.Root;
@@ -23,15 +32,11 @@ const DropdownMenuSubTrigger = React.forwardRef<
 >(({ className, inset, children, ...props }, ref) => (
 	<DropdownMenuPrimitive.SubTrigger
 		ref={ref}
-		className={cn(
-			"flex cursor-pointer gap-2 select-none items-center rounded-md px-2 py-1.5 text-sm outline-none focus:bg-foreground/[0.08] data-[state=open]:bg-foreground/[0.08] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-			inset && "pl-8",
-			className,
-		)}
+		className={cn(MENU_ITEM, inset && "pl-8", className)}
 		{...props}
 	>
 		{children}
-		<HugeiconsIcon icon={ChevronRightIcon} className="ml-auto size-4" />
+		<HugeiconsIcon icon={ChevronRightIcon} className="-mr-0.5 ml-auto text-muted-foreground" />
 	</DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayName;
@@ -43,14 +48,7 @@ const DropdownMenuSubContent = React.forwardRef<
 	// In a portal like the menu itself: inside it, the menu's clipping and glass layer would cover it.
 	<DropdownMenuPrimitive.Portal>
 		<DropdownMenuPrimitive.SubContent ref={ref} asChild {...props}>
-			<GlassPane
-				className={cn(
-					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:duration-300 data-[state=open]:ease-spring-snap data-[state=closed]:duration-100 data-[state=closed]:ease-out",
-					className,
-				)}
-			>
-				{children}
-			</GlassPane>
+			<GlassPane className={cn(MENU_PANE, className)}>{children}</GlassPane>
 		</DropdownMenuPrimitive.SubContent>
 	</DropdownMenuPrimitive.Portal>
 ));
@@ -62,14 +60,7 @@ const DropdownMenuContent = React.forwardRef<
 >(({ className, sideOffset = 4, children, ...props }, ref) => (
 	<DropdownMenuPrimitive.Portal>
 		<DropdownMenuPrimitive.Content ref={ref} sideOffset={sideOffset} asChild {...props}>
-			<GlassPane
-				className={cn(
-					"z-50 min-w-[8rem] overflow-hidden rounded-menu p-1.5 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:duration-300 data-[state=open]:ease-spring-snap data-[state=closed]:duration-100 data-[state=closed]:ease-out",
-					className,
-				)}
-			>
-				{children}
-			</GlassPane>
+			<GlassPane className={cn(MENU_PANE, className)}>{children}</GlassPane>
 		</DropdownMenuPrimitive.Content>
 	</DropdownMenuPrimitive.Portal>
 ));
@@ -83,11 +74,7 @@ const DropdownMenuItem = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
 	<DropdownMenuPrimitive.Item
 		ref={ref}
-		className={cn(
-			"relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors focus:bg-foreground/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-			inset && "pl-8",
-			className,
-		)}
+		className={cn(MENU_ITEM, inset && "pl-8", className)}
 		{...props}
 	/>
 ));
@@ -99,16 +86,13 @@ const DropdownMenuCheckboxItem = React.forwardRef<
 >(({ className, children, checked, ...props }, ref) => (
 	<DropdownMenuPrimitive.CheckboxItem
 		ref={ref}
-		className={cn(
-			"relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-foreground/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-			className,
-		)}
+		className={cn(MENU_ITEM_PICK, className)}
 		checked={checked}
 		{...props}
 	>
-		<span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+		<span className={MENU_CHECK}>
 			<DropdownMenuPrimitive.ItemIndicator>
-				<HugeiconsIcon icon={CheckIcon} className="h-4 w-4" />
+				<HugeiconsIcon icon={CheckIcon} />
 			</DropdownMenuPrimitive.ItemIndicator>
 		</span>
 		{children}
@@ -120,17 +104,10 @@ const DropdownMenuRadioItem = React.forwardRef<
 	React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>,
 	React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
-	<DropdownMenuPrimitive.RadioItem
-		ref={ref}
-		className={cn(
-			"relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-foreground/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-			className,
-		)}
-		{...props}
-	>
-		<span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+	<DropdownMenuPrimitive.RadioItem ref={ref} className={cn(MENU_ITEM_PICK, className)} {...props}>
+		<span className={MENU_CHECK}>
 			<DropdownMenuPrimitive.ItemIndicator>
-				<HugeiconsIcon icon={CircleIcon} className="h-2 w-2" />
+				<HugeiconsIcon icon={CheckIcon} />
 			</DropdownMenuPrimitive.ItemIndicator>
 		</span>
 		{children}
@@ -146,7 +123,7 @@ const DropdownMenuLabel = React.forwardRef<
 >(({ className, inset, ...props }, ref) => (
 	<DropdownMenuPrimitive.Label
 		ref={ref}
-		className={cn("px-2 py-1.5 text-sm font-semibold", inset && "pl-8", className)}
+		className={cn(MENU_LABEL, inset && "pl-8", className)}
 		{...props}
 	/>
 ));
@@ -156,18 +133,12 @@ const DropdownMenuSeparator = React.forwardRef<
 	React.ComponentRef<typeof DropdownMenuPrimitive.Separator>,
 	React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-	<DropdownMenuPrimitive.Separator
-		ref={ref}
-		className={cn("-mx-1 my-1 h-px bg-muted", className)}
-		{...props}
-	/>
+	<DropdownMenuPrimitive.Separator ref={ref} className={cn(MENU_SEPARATOR, className)} {...props} />
 ));
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 const DropdownMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
-	return (
-		<span className={cn("ml-auto text-xs tracking-widest opacity-60", className)} {...props} />
-	);
+	return <span className={cn(MENU_SHORTCUT, className)} {...props} />;
 };
 DropdownMenuShortcut.displayName = "DropdownMenuShortcut";
 

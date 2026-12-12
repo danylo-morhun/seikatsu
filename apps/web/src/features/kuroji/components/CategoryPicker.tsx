@@ -1,6 +1,6 @@
 "use client";
 
-import { Popover, PopoverAnchor, PopoverContent } from "@seikatsu/ui";
+import { cn, MENU_ROW, Popover, PopoverAnchor, PopoverContent } from "@seikatsu/ui";
 import { type RefObject, useState } from "react";
 import { CategoryList } from "@/features/kuroji/components/CategoryList";
 
@@ -72,7 +72,10 @@ export function CategoryPicker({
 						<button
 							type="button"
 							onClick={onShowOnly}
-							className="flex h-10 w-full items-center rounded-[0.3rem] px-3 text-left text-sm text-muted-foreground outline-none hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+							className={cn(
+								MENU_ROW,
+								"w-full text-left text-muted-foreground hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground",
+							)}
 						>
 							<span className="truncate">Show only {currentName}</span>
 						</button>

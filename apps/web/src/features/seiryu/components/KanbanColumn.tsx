@@ -263,7 +263,7 @@ export const KanbanColumn = memo(function KanbanColumn({
 						</DropdownMenuCheckboxItem>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem
-							className="text-destructive focus:text-destructive"
+							className="text-destructive data-[highlighted]:bg-destructive"
 							onClick={() => {
 								// Each ask starts by keeping the cards, in the next column over.
 								setMoveTo(others[0]?.id ?? DELETE_CARDS);
@@ -360,7 +360,7 @@ export const KanbanColumn = memo(function KanbanColumn({
 								))}
 								<SelectItem
 									value={DELETE_CARDS}
-									className="text-destructive focus:text-destructive"
+									className="text-destructive data-[highlighted]:bg-destructive"
 								>
 									Delete with the column
 								</SelectItem>

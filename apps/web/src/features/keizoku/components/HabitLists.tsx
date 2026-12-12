@@ -212,7 +212,7 @@ export function ArchivedHabits({ habits: saved }: { habits: ArchivedHabit[] }) {
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
 								<DropdownMenuItem
-									className="text-destructive focus:text-destructive"
+									className="text-destructive data-[highlighted]:bg-destructive"
 									onClick={() => setDeleting(h)}
 								>
 									<HugeiconsIcon icon={Delete01Icon} className="mr-2 size-4" />

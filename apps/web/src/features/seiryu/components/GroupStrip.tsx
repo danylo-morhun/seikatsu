@@ -116,7 +116,7 @@ export function GroupStrip({
 									</DropdownMenuItem>
 									<DropdownMenuSeparator />
 									<DropdownMenuItem
-										className="text-destructive focus:text-destructive"
+										className="text-destructive data-[highlighted]:bg-destructive"
 										onSelect={() => onDelete(group.id)}
 									>
 										<HugeiconsIcon icon={Delete01Icon} />

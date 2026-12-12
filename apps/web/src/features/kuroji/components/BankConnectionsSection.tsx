@@ -187,7 +187,7 @@ function ConnectionCard({
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem
-								className="text-destructive focus:text-destructive"
+								className="text-destructive data-[highlighted]:bg-destructive"
 								onClick={() => setConfirming("delete")}
 							>
 								<HugeiconsIcon icon={Delete01Icon} className="mr-2 size-4" />

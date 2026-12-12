@@ -319,7 +319,7 @@ function RowMenu({
 				<ContextMenuShortcut>A</ContextMenuShortcut>
 			</ContextMenuItem>
 			<ContextMenuItem
-				className="text-destructive focus:text-destructive"
+				className="text-destructive data-[highlighted]:bg-destructive"
 				onSelect={() => requestDeleteApplication({ id, company: row.company })}
 			>
 				<HugeiconsIcon icon={Delete01Icon} />
