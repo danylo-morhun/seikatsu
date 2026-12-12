@@ -74,7 +74,7 @@ const LABEL = cn(
 	"min-w-0 truncate whitespace-nowrap text-[13px] opacity-0 -translate-x-1.5",
 	"transition-[opacity,transform] duration-100 ease-out motion-reduce:transition-none",
 	"group-hover/dock:translate-x-0 group-hover/dock:opacity-100 group-hover/dock:delay-[110ms] group-hover/dock:duration-300",
-	"group-focus-within/dock:translate-x-0 group-focus-within/dock:opacity-100",
+	"group-has-focus-visible/dock:translate-x-0 group-has-focus-visible/dock:opacity-100",
 	"group-data-[open]/dock:translate-x-0 group-data-[open]/dock:opacity-100",
 );
 
@@ -152,7 +152,7 @@ export function AppDock({ user }: { user?: User | null }) {
 				// Closing: quick and plain. Opening: a spring, after a beat so passing by doesn't open it.
 				"w-[62px] transition-[width] delay-[120ms] duration-300 ease-out motion-reduce:transition-none",
 				"hover:w-[204px] hover:delay-[60ms] hover:duration-[600ms] hover:ease-spring",
-				"focus-within:w-[204px] data-[open]:w-[204px]",
+				"has-focus-visible:w-[204px] data-[open]:w-[204px]",
 				glass
 					? "glass glass-thick [--tile-r:16px]"
 					: "border border-border bg-sidebar shadow-[0_8px_24px_-12px_oklch(0_0_0/45%)] [--tile-r:var(--radius-button)]",
