@@ -3,7 +3,7 @@
 seikatsu runs on the same VPS as Well Botany (`ssh wb-vps`), isolated from it. Kept here so it can be rebuilt.
 
 - User `seikatsu` (system user). It owns `/srv/seikatsu`, can restart only `seikatsu.service` (`sudoers` → `/etc/sudoers.d/seikatsu`) and logs in over SSH only with the GitHub Actions key (`AllowUsers deploy seikatsu` in `/etc/ssh/sshd_config.d/00-hardening.conf`).
-- `sk-deploy` → `/usr/local/bin/sk-deploy` (run as `seikatsu`). Releases live in `/srv/seikatsu/releases/<sha>` (git worktrees of `/srv/seikatsu/repo`), `current` / `previous` are symlinks, env is `/srv/seikatsu/shared/.env.production.local` (600), hashed assets pile up in `/srv/seikatsu/shared/static` (served by nginx). Builds run with `nice`/`ionice` so the shop keeps its CPU.
+- `sk-deploy` → `/usr/local/bin/sk-deploy` (run as `seikatsu`). Releases live in `/srv/seikatsu/releases/<sha>` (git worktrees of `/srv/seikatsu/repo`), `current` / `previous` are symlinks, env is `/srv/seikatsu/shared/.env.production.local` (600), hashed assets pile up in `/srv/seikatsu/shared/static` (served by nginx), uploaded files live in `/srv/seikatsu/shared/files` (`FILES_DIR`, served by the app at `/files/*`, backed up nightly with the DB). Builds run with `nice`/`ionice` so the shop keeps its CPU.
 - `sk-deploy-ssh` → `/usr/local/bin/sk-deploy-ssh`, forced command of the Actions key in `~seikatsu/.ssh/authorized_keys` (`command="…",restrict`).
 - systemd (`/etc/systemd/system/`):
   - `seikatsu.service`: `next start` from `current/apps/web` on 127.0.0.1:3100. `CPUWeight=50` (half the shop's), `CPUQuota=150%`, `MemoryMax=1536M`, read-only system except `/srv/seikatsu`.
