@@ -9,9 +9,8 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 		async ({ page }, use) => {
 			const errors: string[] = [];
 			page.on("console", (msg) => {
-				// Speed Insights' script only exists on Vercel; it 404s under `next start`.
 				const source = msg.location().url;
-				if (msg.type() !== "error" || source.includes("/_vercel/")) return;
+				if (msg.type() !== "error") return;
 				errors.push(`${msg.text()} (${source || page.url()})`);
 			});
 			page.on("pageerror", (err) => errors.push(`${err.message} (${page.url()})`));
