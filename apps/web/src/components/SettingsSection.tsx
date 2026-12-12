@@ -21,7 +21,7 @@ export function SettingsPage({
 		<div className={cn("pt-6 md:pt-8 md:pb-8", appNav ? "pb-28" : "pb-8")}>
 			<h1 className="title-large">{title}</h1>
 			{tabs && <div className="mt-4">{tabs}</div>}
-			<div className="mt-6 space-y-8">{children}</div>
+			<div className="mt-6 space-y-10">{children}</div>
 		</div>
 	);
 }

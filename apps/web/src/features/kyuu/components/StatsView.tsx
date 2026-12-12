@@ -60,7 +60,7 @@ export function StatsView({ stats, sources }: { stats: KyuuStats; sources: strin
 				/>
 			</Figures>
 
-			<div className="mt-8 grid gap-6 lg:grid-cols-2">
+			<div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-x-12">
 				<Block title="How far they got" index={4}>
 					<Bars
 						rows={stats.funnel.map((f) => ({
@@ -104,7 +104,7 @@ export function StatsView({ stats, sources }: { stats: KyuuStats; sources: strin
 				</Block>
 			</div>
 
-			<Block title="Sent per week" index={8} className="mt-12">
+			<Block title="Sent per week" index={8} className="mt-10">
 				<Weekly weeks={stats.weekly} />
 			</Block>
 		</>

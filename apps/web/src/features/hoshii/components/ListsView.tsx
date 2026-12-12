@@ -198,7 +198,7 @@ export function ListsView({
 				)}
 			</ContextArea>
 
-			<div className="mt-8">
+			<div className="mt-2">
 				<QuietAdd onClick={() => requestAdd()}>Add a want</QuietAdd>
 			</div>
 			{layer}

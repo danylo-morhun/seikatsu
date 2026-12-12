@@ -350,7 +350,7 @@ export function AccountsOverview({
 	}
 
 	const content = (
-		<div className="space-y-8">
+		<div className="space-y-10">
 			{TYPE_ORDER.map((type, typeIndex) => {
 				const group = grouped[type] ?? [];
 				const parents = group.filter(

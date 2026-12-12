@@ -322,7 +322,7 @@ export function TodayView({
 					{due.length === 0 && <EmptyNote>Nothing is due today.</EmptyNote>}
 
 					{notDue.length > 0 && (
-						<section aria-labelledby="keizoku-not-today" className="mt-8">
+						<section aria-labelledby="keizoku-not-today" className="mt-10">
 							<SectionHead id="keizoku-not-today" title="Not due today" count={notDue.length} />
 							<ol className="inset-group">
 								{notDue.map((item, i) => (
