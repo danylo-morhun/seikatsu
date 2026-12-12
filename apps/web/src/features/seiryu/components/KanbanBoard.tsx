@@ -70,11 +70,12 @@ import {
 	addDays,
 	applyFilters,
 	type Filters,
-	filterCount,
 	isLater,
-	NO_FILTERS,
 	nextMonday,
+	parseSavedFilters,
 	readFilters,
+	SAVED_FILTERS_COOKIE,
+	withSavedFilters,
 	writeFilters,
 } from "@/features/seiryu/lib/filters";
 import { finishCard } from "@/features/seiryu/lib/finish";
@@ -218,7 +219,8 @@ export function KanbanBoard({
 	useEffect(() => {
 		if (!isFiltering) setLocalFilters(urlFilters);
 	}, [urlFilters, isFiltering]);
-	const isFiltered = filterCount(filters) > 0;
+	// Whatever the link shows is what the board reopens with next time.
+	useEffect(() => saveFilters(projectId, urlFilters), [projectId, urlFilters]);
 	const filtersRef = useRef(filters);
 	filtersRef.current = filters;
 
@@ -1080,8 +1082,6 @@ export function KanbanBoard({
 		return () => observer.disconnect();
 	}, [updateEdges, columns.length]);
 
-	const nothingMatches = isFiltered && filteredCards.length === 0 && cards.length > 0;
-
 	return (
 		<div className="flex h-full flex-col">
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-5 pb-4 sm:px-8">
@@ -1119,6 +1119,8 @@ export function KanbanBoard({
 					<FilterMenu
 						filters={filters}
 						labels={projectLabels}
+						groups={sortedGroups}
+						today={today}
 						onChange={setFilters}
 						open={filterOpen}
 						onOpenChange={setFilterOpen}
@@ -1157,7 +1159,13 @@ export function KanbanBoard({
 						counts={whoCounts}
 						onChange={(assignee) => setFilters({ ...filters, assignee })}
 					/>
-					<FilterChips filters={filters} labels={projectLabels} onChange={setFilters} />
+					<FilterChips
+						filters={filters}
+						labels={projectLabels}
+						groups={sortedGroups}
+						today={today}
+						onChange={setFilters}
+					/>
 				</div>
 				<div className="basis-full">
 					<GroupStrip
@@ -1172,19 +1180,6 @@ export function KanbanBoard({
 					/>
 				</div>
 			</div>
-
-			{nothingMatches && (
-				<p className="animate-swap px-4 pb-2 text-sm text-muted-foreground sm:px-8">
-					No cards match these filters.{" "}
-					<button
-						type="button"
-						onClick={() => setFilters(NO_FILTERS)}
-						className="text-foreground underline-offset-4 hover:underline"
-					>
-						Clear filters
-					</button>
-				</p>
-			)}
 
 			{view === "list" && sortedColumns.length > 0 ? (
 				<CardList
@@ -1434,4 +1429,12 @@ function neighbourTile(tile: HTMLElement, key: string): HTMLElement | null {
 		);
 	}
 	return null;
+}
+
+/** Remembers the board's filters for the next visit (the project page reads them back). */
+function saveFilters(projectId: string, filters: Filters) {
+	const raw = document.cookie.match(new RegExp(`(?:^|; )${SAVED_FILTERS_COOKIE}=([^;]*)`))?.[1];
+	const saved = withSavedFilters(parseSavedFilters(raw), projectId, filters);
+	const value = encodeURIComponent(JSON.stringify(saved));
+	document.cookie = `${SAVED_FILTERS_COOKIE}=${value}; path=/seiryu; max-age=31536000; samesite=lax`;
 }
