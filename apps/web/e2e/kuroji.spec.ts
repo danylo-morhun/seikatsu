@@ -4,8 +4,12 @@ test("New Transaction adds an expense", async ({ page }) => {
 	const description = `E2E groceries ${uid()}`;
 	await page.goto("/kuroji?tab=transactions");
 
-	await page.locator("header").getByRole("button", { name: "New Transaction" }).click();
 	const dialog = page.getByRole("dialog", { name: "New Transaction" });
+	// A click before the page hydrates does nothing: click until the dialog opens.
+	await expect(async () => {
+		await page.locator("header").getByRole("button", { name: "New Transaction" }).click();
+		await expect(dialog).toBeVisible({ timeout: 1000 });
+	}).toPass();
 	await dialog.getByRole("combobox").filter({ hasText: "Select account" }).click();
 	await page.getByRole("option", { name: "Wallet" }).click();
 	await dialog.getByRole("button", { name: "More…" }).click();
