@@ -19,6 +19,7 @@ import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { PageTitle } from "@/components/PageTitle";
 import { QuietAdd } from "@/components/QuietAdd";
 import { EmptyNote, SectionHead } from "@/components/Section";
+import { YearSwitch } from "@/components/YearSwitch";
 import type { AishaReading, ServiceWithItems } from "@/features/aisha/actions/data";
 import { deleteReading } from "@/features/aisha/actions/readings";
 import { deleteService } from "@/features/aisha/actions/services";
@@ -47,12 +48,20 @@ export function HistoryView({
 	services: savedServices,
 	serviceCount,
 	readings: savedReadings,
+	readingTotal,
+	years,
+	year,
 }: {
 	car: ChromeData;
 	/** The latest visits; all of them with ?all. */
 	services: ServiceWithItems[];
 	serviceCount: number;
 	readings: HistoryReading[];
+	/** All the car's readings, whatever year is shown: the last one can't go. */
+	readingTotal: number;
+	/** Years with a visit or a reading, newest first; `year` = the one shown, null = all. */
+	years: number[];
+	year: number | null;
 }) {
 	const [, startTransition] = useTransition();
 	const [services, removeService] = useOptimistic(savedServices, (list, id: string) =>
@@ -119,11 +128,16 @@ export function HistoryView({
 	const editingReading = editing?.kind === "reading" ? (readingOf(editing.id) ?? null) : null;
 	const deletingService = deleting?.kind === "service" ? serviceOf(deleting.id) : undefined;
 	const deletingReading = deleting?.kind === "reading" ? readingOf(deleting.id) : undefined;
-	const onlyReading = readings.length <= 1;
+	const onlyReading = readingTotal <= 1;
 
 	return (
 		<>
 			<PageTitle title="History" />
+			{years.length > 1 && (
+				<div className="mb-6">
+					<YearSwitch years={years} year={year} base="/aisha/history" all />
+				</div>
+			)}
 			<ContextArea
 				attr="data-aisha-id"
 				onTarget={(raw) => {
@@ -163,8 +177,9 @@ export function HistoryView({
 						<SectionHead id="aisha-services" title="Services" count={serviceCount} />
 						{services.length === 0 ? (
 							<EmptyNote>
-								No visits logged yet. Log one after the garage: what was done, the mileage, the
-								bill.
+								{year
+									? `No visits in ${year}.`
+									: "No visits logged yet. Log one after the garage: what was done, the mileage, the bill."}
 							</EmptyNote>
 						) : (
 							<ol className="inset-group">
