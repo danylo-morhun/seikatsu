@@ -15,15 +15,16 @@ import { openCapture } from "@/features/capture/lib/key";
 import type { ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
 import { ProjectList } from "@/features/seiryu/components/ProjectList";
 import { requestNewCard } from "@/features/seiryu/lib/events";
+import type { SidebarCards } from "@/features/seiryu/lib/sidebar-counts";
 import { readAppEntry } from "@/lib/app-entry";
 
 interface Props {
 	projects: (ProjectSummary & { position: string })[];
-	cardCounts: Record<string, number>;
+	sidebarCards: SidebarCards;
 }
 
 /** Phones: the glass tab bar — Focus, Board, add, Projects, Settings. */
-export function SeiryuNavTabs({ projects, cardCounts }: Props) {
+export function SeiryuNavTabs({ projects, sidebarCards }: Props) {
 	const pathname = usePathname();
 	const router = useRouter();
 	const [projectsOpen, setProjectsOpen] = useState(false);
@@ -84,7 +85,7 @@ export function SeiryuNavTabs({ projects, cardCounts }: Props) {
 					<ProjectList
 						projects={projects}
 						activeProjectId={projectId}
-						cardCounts={cardCounts}
+						sidebarCards={sidebarCards}
 						onNavigate={() => setProjectsOpen(false)}
 					/>
 				</SheetContent>

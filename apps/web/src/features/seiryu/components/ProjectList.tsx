@@ -50,17 +50,24 @@ import { deleteProject, reorderProject } from "@/features/seiryu/actions/project
 import { ProjectDialog, type ProjectSummary } from "@/features/seiryu/components/ProjectDialog";
 import { boardHref, useSavedFiltersRaw } from "@/features/seiryu/lib/saved-filters";
 import { useServerState } from "@/features/seiryu/lib/server-state";
+import {
+	type SidebarCards,
+	type SidebarCount,
+	sidebarCounts,
+} from "@/features/seiryu/lib/sidebar-counts";
 import { SORT_TRANSITION } from "@/lib/motion";
 import { generateKeyBetween } from "@/lib/position";
 
 type Project = ProjectSummary & { position: string };
+
+const NO_COUNT: SidebarCount = { total: 0, shown: null };
 
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 interface Props {
 	projects: Project[];
 	activeProjectId?: string;
-	cardCounts: Record<string, number>;
+	sidebarCards: SidebarCards;
 	/** Phones: the list lives in a sheet that closes once a project is picked. */
 	onNavigate?: () => void;
 }
@@ -72,9 +79,16 @@ interface Props {
 export function ProjectList({
 	projects: serverProjects,
 	activeProjectId,
-	cardCounts,
+	sidebarCards,
 	onNavigate,
 }: Props) {
+	// Each link carries its board's saved filters (so the page it prefetches is the one it
+	// opens), and each count is taken under them.
+	const savedFilters = useSavedFiltersRaw();
+	const counts = useMemo(
+		() => sidebarCounts(sidebarCards, savedFilters),
+		[sidebarCards, savedFilters],
+	);
 	const router = useRouter();
 	const dndId = useId();
 	const { state: projects, setState, track, reset } = useServerState(serverProjects);
@@ -247,7 +261,8 @@ export function ProjectList({
 										key={project.id}
 										project={project}
 										lit={project.id === litId}
-										count={cardCounts[project.id] ?? 0}
+										href={boardHref(project.id, savedFilters)}
+										count={counts[project.id] ?? NO_COUNT}
 										onPick={() => {
 											setPendingId(project.id);
 											onNavigate?.();
@@ -282,6 +297,7 @@ export function ProjectList({
 function ProjectRow({
 	project,
 	lit,
+	href,
 	count,
 	onPick,
 	onEdit,
@@ -289,7 +305,8 @@ function ProjectRow({
 }: {
 	project: Project;
 	lit: boolean;
-	count: number;
+	href: string;
+	count: SidebarCount;
 	onPick: () => void;
 	onEdit: () => void;
 	onDelete: () => void;
@@ -298,8 +315,6 @@ function ProjectRow({
 		id: project.id,
 		transition: SORT_TRANSITION,
 	});
-	// The link carries the board's saved filters, so the page it prefetches is the one it opens.
-	const savedFilters = useSavedFiltersRaw();
 	// dnd-kit marks the handle role="button"; this one is a link and must stay one.
 	const { role: _role, ...sortable } = attributes;
 	// A drag ends with a click on the link under the pointer: that one must not navigate.
@@ -317,7 +332,7 @@ function ProjectRow({
 			)}
 		>
 			<Link
-				href={boardHref(project.id, savedFilters)}
+				href={href}
 				prefetch
 				{...sortable}
 				{...listeners}
@@ -344,12 +359,7 @@ function ProjectRow({
 					style={{ backgroundColor: project.color ?? "var(--muted-foreground)" }}
 				/>
 				<span className="min-w-0 flex-1 truncate">{project.name}</span>
-				{count > 0 && (
-					<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-						{count}
-						<span className="sr-only"> open cards</span>
-					</span>
-				)}
+				<RowCount count={count} />
 			</Link>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
@@ -378,5 +388,32 @@ function ProjectRow({
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</li>
+	);
+}
+
+/**
+ * The open cards a board shows; with filters on, "3 / 8": what the filters leave, then the
+ * board's total, quieter.
+ */
+function RowCount({ count: { total, shown } }: { count: SidebarCount }) {
+	if (total === 0) return null;
+	if (shown === null) {
+		return (
+			<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+				{total}
+				<span className="sr-only"> open cards</span>
+			</span>
+		);
+	}
+	return (
+		<span className="shrink-0 text-xs tabular-nums">
+			<span aria-hidden>
+				<span className="text-foreground">{shown}</span>
+				<span className="text-muted-foreground/60"> / {total}</span>
+			</span>
+			<span className="sr-only">
+				{shown} of {total} open cards match the filters
+			</span>
+		</span>
 	);
 }
