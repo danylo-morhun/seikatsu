@@ -118,7 +118,8 @@ export function CardDetail({
 					className="-mx-2 block w-[calc(100%+1rem)] resize-none rounded-md bg-transparent px-2 py-1 text-lg leading-snug font-semibold tracking-tight break-words outline-none transition-colors duration-150 [field-sizing:content] hover:bg-surface focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-ring"
 				/>
 
-				<div className="grid gap-4 sm:grid-cols-2">
+				{/* Block labels: one height in every field, so the fields of a row line up. */}
+				<div className="grid gap-4 sm:grid-cols-2 [&_label]:block">
 					<div className="space-y-2">
 						<Label htmlFor={`${id}-column`}>Column</Label>
 						<Select value={card.columnId} onValueChange={onMove} disabled={readOnly}>
@@ -170,7 +171,11 @@ export function CardDetail({
 								if (isAssignee(v) && v !== card.assignee) onSave({ assignee: v });
 							}}
 						>
-							<SelectTrigger id={`${id}-assignee`}>
+							{/* The value is a face and a name: one centred row, not inline text on a baseline. */}
+							<SelectTrigger
+								id={`${id}-assignee`}
+								className="[&>span]:flex [&>span]:items-center [&>span]:gap-2"
+							>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
@@ -212,11 +217,17 @@ export function CardDetail({
 					</div>
 
 					<div className="space-y-2">
-						<div className="flex items-baseline justify-between gap-2">
+						{/* The chip sits out of flow, so the label keeps the same box as every other one. */}
+						<div className="relative">
 							<Label htmlFor={`${id}-due`}>Due</Label>
 							{/* The tile's wording beside the browser's own date format. */}
 							{card.dueDate && (
-								<DueDateChip dueDate={card.dueDate} dueTime={card.dueTime} today={today} />
+								<DueDateChip
+									dueDate={card.dueDate}
+									dueTime={card.dueTime}
+									today={today}
+									className="absolute top-1/2 right-0 -translate-y-1/2"
+								/>
 							)}
 						</div>
 						<div className="flex gap-2">
