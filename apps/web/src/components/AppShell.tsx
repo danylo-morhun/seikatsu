@@ -1,10 +1,10 @@
 "use client";
 
-import { SidebarInset, SidebarProvider } from "@seikatsu/ui";
+import { cn, SidebarProvider } from "@seikatsu/ui";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { AppDock, DOCK_ROOM } from "@/components/AppDock";
 import { AppHeader } from "@/components/AppHeader";
-import { AppSidebar } from "@/components/AppSidebar";
 import { DesignProvider } from "@/components/DesignProvider";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { ModulesProvider } from "@/components/ModulesProvider";
@@ -25,7 +25,6 @@ interface User {
 }
 
 interface Props {
-	workspaceName: string;
 	modules: ModuleHref[];
 	workspaceId?: string;
 	baseCurrency?: string;
@@ -36,7 +35,6 @@ interface Props {
 }
 
 export function AppShell({
-	workspaceName,
 	modules,
 	workspaceId,
 	baseCurrency,
@@ -76,11 +74,16 @@ export function AppShell({
 		<DesignProvider initial={design}>
 			<ModulesProvider on={modules}>
 				<SidebarProvider defaultOpen={sidebarDefaultOpen} className={theme}>
-					<AppSidebar workspaceName={workspaceName} user={user} />
-					<SidebarInset className="min-w-0">
+					<AppDock user={user} />
+					<main
+						className={cn(
+							"relative flex min-h-svh w-full min-w-0 flex-1 flex-col bg-background",
+							DOCK_ROOM,
+						)}
+					>
 						<AppHeader workspaceId={workspaceId} baseCurrency={baseCurrency} />
 						{children}
-					</SidebarInset>
+					</main>
 					<ShellNav />
 					<KeyboardShortcuts />
 					<OfflineWarmup />

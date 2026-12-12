@@ -2,7 +2,7 @@
 
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Button, cn, SidebarTrigger } from "@seikatsu/ui";
+import { Button, cn } from "@seikatsu/ui";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -151,13 +151,6 @@ export function AppHeader({ workspaceId, baseCurrency }: Props) {
 			<div className={cn("flex min-w-0 items-center", glass ? "gap-3" : "gap-1")}>
 				{/* Phones: the shell's own pages have its bar below; anywhere else, back to it. */}
 				{!shellPage && <BackToShell className="md:hidden max-md:-ml-2" />}
-				<SidebarTrigger
-					className={cn(
-						"[&>svg]:h-4 [&>svg]:w-4 max-md:hidden",
-						glass ? "glass size-10 rounded-full md:size-9" : "size-10 max-md:-ml-2 md:size-8",
-					)}
-				/>
-				{!glass && <div aria-hidden className="mr-1 h-4 w-px shrink-0 bg-border max-md:hidden" />}
 				{app ? (
 					<AppSwitcher
 						current={app.href as keyof typeof APPS_CONFIG}

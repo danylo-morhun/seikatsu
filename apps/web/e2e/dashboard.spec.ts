@@ -65,10 +65,9 @@ test("widgets move with the keyboard, and the sidebar follows", async ({ page })
 
 	await page.reload();
 	const apps = page
-		.locator('[data-sidebar="sidebar"]')
-		.getByRole("link")
-		.filter({ hasText: /^(.)?(Kuroji|Seiryu)$/ });
-	await expect(apps.first()).toContainText("Seiryu");
+		.getByRole("navigation", { name: "Dock" })
+		.locator('a[aria-label="Kuroji"], a[aria-label="Seiryu"]');
+	await expect(apps.first()).toHaveAttribute("aria-label", "Seiryu");
 });
 
 test("the home's old widgets view leads to Apps", async ({ page }) => {

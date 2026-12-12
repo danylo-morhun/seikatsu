@@ -17,9 +17,9 @@ test("Kuroji tabs switch content", async ({ page }) => {
 	await expect(page).not.toHaveURL(/tab=/);
 });
 
-test("the sidebar lists the calendar, Apps and every app that's on", async ({ page }) => {
+test("the dock lists the calendar, Apps and every app that's on", async ({ page }) => {
 	await page.goto("/");
-	const sidebar = page.locator('[data-sidebar="sidebar"]');
+	const sidebar = page.getByRole("navigation", { name: "Dock" });
 	for (const name of ["Calendar", "Apps"])
 		await expect(sidebar.getByRole("link", { name, exact: true })).toBeVisible();
 	for (const name of ["Home", "Week", "Goals"])
@@ -36,7 +36,7 @@ test("the sidebar lists the calendar, Apps and every app that's on", async ({ pa
 		const link = sidebar.getByRole("link", { name, exact: true });
 		await link.click();
 		await expect(page).toHaveURL(new RegExp(path));
-		await expect(link).toHaveAttribute("data-active", "true");
+		await expect(link).toHaveAttribute("aria-current", "page");
 	}
 });
 

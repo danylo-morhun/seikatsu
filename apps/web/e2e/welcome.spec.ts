@@ -41,7 +41,7 @@ test("a new user sets up their apps and lands on the calendar", async ({ page })
 	await page.getByRole("button", { name: "Start", exact: true }).click();
 
 	await expect(page).toHaveURL(/\/$/);
-	const nav = page.locator("[data-sidebar=sidebar]");
+	const nav = page.getByRole("navigation", { name: "Dock" });
 	await expect(nav.getByRole("link", { name: "Seiryu" })).toBeVisible();
 	await expect(nav.getByRole("link", { name: "Kyuu" })).toHaveCount(0);
 
