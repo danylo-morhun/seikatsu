@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
+import { SectionHead } from "@/components/Section";
 import { CarLine, figureOf, Habits, ReadingLine } from "@/features/home/components/AppsView";
 import { LineSkeleton } from "@/features/home/components/Line";
 import { TodayQueue } from "@/features/home/components/TodayQueue";
@@ -272,8 +273,8 @@ function FreshWidget({ href, size }: { href: AppHref; size: WidgetSize }) {
 
 function TodayWidget({ ws, today }: Ctx) {
 	return (
-		<section aria-label="To do" className="h-full min-w-0">
-			<h2 className="mb-2 px-1 text-sm font-medium text-muted-foreground">To do</h2>
+		<section aria-labelledby="widget-todo" className="h-full min-w-0">
+			<SectionHead id="widget-todo" title="To do" />
 			<Suspense fallback={<RowsSkeleton group />}>
 				<AllRows ws={ws} today={today} />
 			</Suspense>

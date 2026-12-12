@@ -52,7 +52,7 @@ export function SettingsSection({
 			<div className="flex items-start justify-between gap-4 px-(--head-inset)">
 				<div className="min-w-0">
 					{title && (
-						<h2 id={id} className="text-sm font-semibold">
+						<h2 id={id} className="text-sm font-medium">
 							{title}
 						</h2>
 					)}

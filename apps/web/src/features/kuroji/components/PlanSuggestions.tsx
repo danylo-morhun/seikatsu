@@ -44,7 +44,7 @@ export function PlanSuggestions({ workspaceId, currency, suggestions }: Props) {
 	return (
 		<section aria-labelledby="plan-start" className="max-w-xl animate-rise space-y-4">
 			<div className="space-y-1">
-				<h2 id="plan-start" className="text-base font-medium">
+				<h2 id="plan-start" className="text-sm font-medium">
 					Plan your month
 				</h2>
 				<p className="text-sm text-muted-foreground">
