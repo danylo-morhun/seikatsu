@@ -1,5 +1,6 @@
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import type { MonthlyTrend } from "@/features/kuroji/actions/trends";
 import { formatCurrency } from "@/features/kuroji/lib/format";
 import { flowRows } from "@/features/kuroji/lib/monthly-flow";
@@ -67,45 +68,46 @@ export function MonthlyFlow({
 
 	return (
 		<section aria-labelledby="flow-title">
-			<div className="mb-3 flex items-center justify-between gap-3">
-				<h2 id="flow-title" className="text-sm font-medium">
-					Monthly flow
-				</h2>
-				{!hasDateFilter && (
-					<nav aria-label="Range" className="relative flex rounded-button bg-surface p-0.5">
-						{/* One chip slides under the chosen range; segments share a width so it can. */}
-						<span
-							aria-hidden
-							className="absolute inset-y-0.5 left-0.5 w-9 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-250 ease-in-out motion-reduce:transition-none"
-							style={{
-								transform: `translateX(${
-									Math.max(
-										RANGES.findIndex((r) => r.value === trendParam),
-										0,
-									) * 100
-								}%)`,
-							}}
-						/>
-						{RANGES.map((r) => (
-							<Link
-								key={r.value}
-								href={rangeHref(r.value)}
-								prefetch
-								aria-current={trendParam === r.value ? "true" : undefined}
-								className={cn(
-									"relative w-9 rounded-button-inset py-1 text-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
-									trendParam === r.value && "text-foreground",
-								)}
-							>
-								{r.label}
-							</Link>
-						))}
-					</nav>
-				)}
-			</div>
+			<SectionHead
+				id="flow-title"
+				title="Monthly flow"
+				action={
+					!hasDateFilter && (
+						<nav aria-label="Range" className="relative flex rounded-button bg-surface p-0.5">
+							{/* One chip slides under the chosen range; segments share a width so it can. */}
+							<span
+								aria-hidden
+								className="absolute inset-y-0.5 left-0.5 w-9 rounded-button-inset bg-surface-2 shadow-sm transition-transform duration-250 ease-in-out motion-reduce:transition-none"
+								style={{
+									transform: `translateX(${
+										Math.max(
+											RANGES.findIndex((r) => r.value === trendParam),
+											0,
+										) * 100
+									}%)`,
+								}}
+							/>
+							{RANGES.map((r) => (
+								<Link
+									key={r.value}
+									href={rangeHref(r.value)}
+									prefetch
+									aria-current={trendParam === r.value ? "true" : undefined}
+									className={cn(
+										"relative w-9 rounded-button-inset py-1 text-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
+										trendParam === r.value && "text-foreground",
+									)}
+								>
+									{r.label}
+								</Link>
+							))}
+						</nav>
+					)
+				}
+			/>
 
 			{rows.length === 0 ? (
-				<p className="py-6 text-sm text-muted-foreground">No income or spending in this range.</p>
+				<EmptyNote>No income or spending in this range.</EmptyNote>
 			) : (
 				<ol className="inset-group">
 					{rows.map((m, i) => {

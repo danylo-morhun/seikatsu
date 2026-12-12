@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
 import { Figures } from "@/components/Figures";
 import { startNavigationProgress } from "@/components/NavigationProgress";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import type { PlanData } from "@/features/kuroji/actions/plan-data";
 import { FundDialog, type FundTarget } from "@/features/kuroji/components/FundDialog";
 import { MoneyFigure } from "@/features/kuroji/components/OverviewFigures";
@@ -168,20 +169,19 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 					>
 						<div className="space-y-10">
 							<section aria-labelledby="plan-categories">
-								<div className="mb-3 flex items-baseline justify-between gap-3">
-									<h2 id="plan-categories" className="text-sm font-medium">
-										Categories
-									</h2>
-									{showPace && (
-										<p className="font-figures text-xs text-muted-foreground">
-											Day {progress.elapsed} of {progress.days}
-										</p>
-									)}
-								</div>
+								<SectionHead
+									id="plan-categories"
+									title="Categories"
+									action={
+										showPace && (
+											<span className="font-figures">
+												Day {progress.elapsed} of {progress.days}
+											</span>
+										)
+									}
+								/>
 								{data.expense.length === 0 ? (
-									<p className="py-4 text-sm text-muted-foreground">
-										No category is planned for {monthName(month)}.
-									</p>
+									<EmptyNote>No category is planned for {monthName(month)}.</EmptyNote>
 								) : (
 									<div className="space-y-6">
 										{fixed.length > 0 && variable.length > 0 ? (
@@ -228,12 +228,11 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 
 							{data.unplanned.length > 0 && (
 								<section aria-labelledby="plan-unplanned">
-									<h2 id="plan-unplanned" className="mb-1 text-sm font-medium">
-										Not planned
-									</h2>
-									<p className="mb-2 text-xs text-muted-foreground">
-										Spending in categories without a plan. Tap one to plan it.
-									</p>
+									<SectionHead
+										id="plan-unplanned"
+										title="Not planned"
+										note="Spending in categories without a plan. Tap one to plan it."
+									/>
 									<ol className="inset-group">
 										{data.unplanned.map((u) => {
 											const category = data.categories.find((c) => c.id === u.accountId);
@@ -274,9 +273,7 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 						<div className="space-y-10">
 							{data.income.length > 0 && (
 								<section aria-labelledby="plan-income">
-									<h2 id="plan-income" className="mb-3 text-sm font-medium">
-										Income
-									</h2>
+									<SectionHead id="plan-income" title="Income" />
 									<ol className="inset-group">
 										{data.income.map((r) => (
 											<IncomeRow
@@ -291,25 +288,24 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 							)}
 
 							<section aria-labelledby="plan-funds">
-								<div className="mb-3 flex items-baseline justify-between gap-3">
-									<h2 id="plan-funds" className="text-sm font-medium">
-										Funds
-									</h2>
-									{data.assetAccounts.length > 0 && (
-										<button
-											type="button"
-											aria-keyshortcuts="F"
-											onClick={() => editFund(null)}
-											className="text-xs text-muted-foreground underline-offset-2 transition-colors hover:text-primary hover:underline"
-										>
-											New fund
-										</button>
-									)}
-								</div>
+								<SectionHead
+									id="plan-funds"
+									title="Funds"
+									action={
+										data.assetAccounts.length > 0 && (
+											<button
+												type="button"
+												aria-keyshortcuts="F"
+												onClick={() => editFund(null)}
+												className="underline-offset-2 transition-colors hover:text-primary hover:underline"
+											>
+												New fund
+											</button>
+										)
+									}
+								/>
 								{data.funds.length === 0 ? (
-									<p className="text-sm text-muted-foreground">
-										Put money aside for a date — a trip, a big purchase.
-									</p>
+									<EmptyNote>Put money aside for a date — a trip, a big purchase.</EmptyNote>
 								) : (
 									<ol className="inset-group">
 										{data.funds.map((f) => (
@@ -357,13 +353,9 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 							</section>
 
 							<section aria-labelledby="plan-upcoming">
-								<h2 id="plan-upcoming" className="mb-3 text-sm font-medium">
-									Still to come
-								</h2>
+								<SectionHead id="plan-upcoming" title="Still to come" />
 								{data.upcoming.length === 0 ? (
-									<p className="text-sm text-muted-foreground">
-										No recurring transactions left in {monthName(month)}.
-									</p>
+									<EmptyNote>No recurring transactions left in {monthName(month)}.</EmptyNote>
 								) : (
 									<ol className="inset-group">
 										{data.upcoming.map((u) => (

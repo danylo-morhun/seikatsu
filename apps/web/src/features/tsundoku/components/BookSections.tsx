@@ -21,6 +21,7 @@ import Link from "next/link";
 import { forwardRef, useId, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { QuietAdd } from "@/components/QuietAdd";
+import { SectionHead } from "@/components/Section";
 import { Spinner } from "@/components/Spinner";
 import type { SeriesBook } from "@/features/tsundoku/actions/books";
 import { createQuote, deleteQuote, type TsundokuQuote } from "@/features/tsundoku/actions/quotes";
@@ -45,14 +46,7 @@ function SectionTitle({
 	children: React.ReactNode;
 	aside?: React.ReactNode;
 }) {
-	return (
-		<div className="mb-3 flex items-baseline justify-between gap-3">
-			<h2 id={id} className="text-sm font-medium">
-				{children}
-			</h2>
-			{aside}
-		</div>
-	);
+	return <SectionHead id={id} title={children} action={aside} className="mb-3" />;
 }
 
 // ─── Quotes ──────────────────────────────────────────────────────────────────
@@ -367,20 +361,21 @@ export function ShelfPicker({
 
 	return (
 		<section aria-labelledby={`${inputId}-title`} className="space-y-3">
-			<div className="flex items-baseline justify-between gap-3">
-				<h2 id={`${inputId}-title`} className="text-sm font-medium">
-					Shelves
-				</h2>
-				{shelves.length > 0 && (
-					<Link
-						href="/settings/tsundoku"
-						prefetch
-						className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-					>
-						Edit shelves
-					</Link>
-				)}
-			</div>
+			<SectionHead
+				id={`${inputId}-title`}
+				title="Shelves"
+				action={
+					shelves.length > 0 && (
+						<Link
+							href="/settings/tsundoku"
+							prefetch
+							className="transition-colors hover:text-foreground"
+						>
+							Edit shelves
+						</Link>
+					)
+				}
+			/>
 			{shelves.length > 0 && (
 				<div className="flex flex-wrap gap-1.5">
 					{shelves.map((shelf) => {

@@ -25,6 +25,7 @@ import {
 import Link from "next/link";
 import { type CSSProperties, useId, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SectionHead } from "@/components/Section";
 import { QUEUED_TOAST } from "@/features/pwa/lib/run";
 import { useDraft } from "@/hooks/useDraft";
 import { patchApplication } from "../actions/applications";
@@ -354,14 +355,8 @@ function Section({
 }) {
 	const id = useId();
 	return (
-		<section
-			aria-labelledby={id}
-			className="mt-10 animate-rise border-t border-rule pt-6"
-			style={rise(index)}
-		>
-			<h2 id={id} className="mb-4 text-sm font-medium text-muted-foreground">
-				{title}
-			</h2>
+		<section aria-labelledby={id} className="mt-10 animate-rise" style={rise(index)}>
+			<SectionHead id={id} title={title} className="mb-3" />
 			{children}
 		</section>
 	);

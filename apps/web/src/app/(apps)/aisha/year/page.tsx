@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getCar, getCurrentVehicle } from "@/features/aisha/actions/data";
 import { MonthRows, YearFigures, YearServices } from "@/features/aisha/components/YearSections";
@@ -45,15 +46,11 @@ export default async function AishaYearPage({
 				style={rise(4)}
 			>
 				<section aria-labelledby="year-months">
-					<h2 id="year-months" className="mb-3 text-sm font-medium">
-						By month
-					</h2>
+					<SectionHead id="year-months" title="By month" className="mb-3" />
 					<MonthRows year={stats} lastMonth={lastMonth} currency={currency} />
 				</section>
 				<section aria-labelledby="year-services">
-					<h2 id="year-services" className="mb-3 text-sm font-medium">
-						Services
-					</h2>
+					<SectionHead id="year-services" title="Services" className="mb-3" />
 					<YearServices services={car.services.filter((s) => s.date.startsWith(String(year)))} />
 				</section>
 			</div>

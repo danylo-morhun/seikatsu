@@ -4,6 +4,7 @@ import { Button, cn, Input } from "@seikatsu/ui";
 import { useId, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { QuietAdd } from "@/components/QuietAdd";
+import { SectionHead } from "@/components/Section";
 import { Spinner } from "@/components/Spinner";
 import { clearGoal, setGoal } from "@/features/tsundoku/actions/goals";
 import { BAR_FILL, barClip } from "@/lib/bar";
@@ -71,20 +72,23 @@ export function GoalSection({ year, target: saved, booksRead, yearShare }: Props
 
 	return (
 		<section aria-labelledby={`${id}-title`}>
-			<div className="mb-3 flex items-baseline justify-between gap-3">
-				<h2 id={`${id}-title`} className="text-sm font-medium">
-					Goal
-				</h2>
-				{target != null && !editing && (
-					<button
-						type="button"
-						onClick={open}
-						className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-					>
-						Change
-					</button>
-				)}
-			</div>
+			<SectionHead
+				id={`${id}-title`}
+				title="Goal"
+				action={
+					target != null &&
+					!editing && (
+						<button
+							type="button"
+							onClick={open}
+							className="transition-colors hover:text-foreground"
+						>
+							Change
+						</button>
+					)
+				}
+				className="mb-3"
+			/>
 
 			{editing ? (
 				<form onSubmit={save} className="animate-swap flex flex-wrap items-center gap-2">

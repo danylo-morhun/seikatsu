@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { Figure, Figures } from "@/components/Figures";
 import { Page } from "@/components/Page";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import { deleteHabit, type KeizokuHabit } from "@/features/keizoku/actions/habits";
 import type { DayCell } from "@/features/keizoku/actions/logs";
 import type { HabitSummary } from "@/features/keizoku/actions/stats";
@@ -302,14 +303,12 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 			</Figures>
 
 			<section aria-labelledby="habit-year" className="mt-10 animate-rise" style={rise(5)}>
-				<div className="mb-3 flex items-baseline justify-between gap-3">
-					<h2 id="habit-year" className="text-sm font-medium">
-						The last year
-					</h2>
-					<span className="text-xs text-muted-foreground">
-						{archived ? "" : "Tap a day to fill it in"}
-					</span>
-				</div>
+				<SectionHead
+					id="habit-year"
+					title="The last year"
+					action={archived ? undefined : "Tap a day to fill it in"}
+					className="mb-3"
+				/>
 				<Heatmap
 					from={yearFrom}
 					to={today}
@@ -323,13 +322,11 @@ export function HabitPage({ habit, summary, days: server, journal, today }: Prop
 			</section>
 
 			<section aria-labelledby="habit-journal" className="mt-10 animate-rise" style={rise(6)}>
-				<h2 id="habit-journal" className="mb-3 text-sm font-medium">
-					Notes & photos
-				</h2>
+				<SectionHead id="habit-journal" title="Notes & photos" className="mb-3" />
 				{journal.length === 0 ? (
-					<p className="py-6 text-sm text-muted-foreground">
+					<EmptyNote>
 						Nothing written yet. A done day can carry a note or a photo — press M for today's.
-					</p>
+					</EmptyNote>
 				) : (
 					<ul className="inset-group">
 						{journal.map((d) => (

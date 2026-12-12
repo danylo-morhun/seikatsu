@@ -1,3 +1,4 @@
+import { SectionHead } from "@/components/Section";
 import type { AccountActivity } from "@/features/kuroji/actions/account-detail";
 import type { AccountType } from "@/features/kuroji/lib/balance";
 import { formatCurrency } from "@/features/kuroji/lib/format";
@@ -33,9 +34,7 @@ export function AccountActivityChart({ data, currency, type }: Props) {
 
 	return (
 		<section aria-labelledby="activity-title">
-			<h2 id="activity-title" className="mb-3 text-sm font-medium">
-				Last 6 months
-			</h2>
+			<SectionHead id="activity-title" title="Last 6 months" className="mb-3" />
 			{months.length === 0 ? (
 				<p className="py-4 text-sm text-muted-foreground">No movement in the last six months.</p>
 			) : (

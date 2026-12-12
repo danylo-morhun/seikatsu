@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { auth } from "@/auth";
 import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { getBalances } from "@/features/kuroji/actions/balances";
 import {
 	getAccounts,
@@ -164,9 +165,7 @@ export default async function KurojiPage({
 							style={{ "--i": 4 } as CSSProperties}
 						>
 							<section aria-labelledby="spending-title">
-								<h2 id="spending-title" className="mb-3 text-sm font-medium">
-									Where it went
-								</h2>
+								<SectionHead id="spending-title" title="Where it went" />
 								{income === 0 && expenses === 0 ? (
 									<ExpensesEmptyState
 										from={from}

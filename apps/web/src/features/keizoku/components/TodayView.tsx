@@ -25,6 +25,7 @@ import { ContextArea, openContextMenu } from "@/components/ContextArea";
 import { Figure, Figures } from "@/components/Figures";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { PageTitle } from "@/components/PageTitle";
+import { EmptyNote, SectionHead } from "@/components/Section";
 import type { TodayHabit } from "@/features/keizoku/actions/logs";
 import { DayNoteDialog, type DayNoteTarget } from "@/features/keizoku/components/DayNoteDialog";
 import { HabitDialog } from "@/features/keizoku/components/HabitDialog";
@@ -324,18 +325,11 @@ export function TodayView({
 							<HabitRow key={item.habit.id} item={item} index={i} onToggle={toggle} />
 						))}
 					</ol>
-					{due.length === 0 && (
-						<p className="py-6 text-sm text-muted-foreground">Nothing is due today.</p>
-					)}
+					{due.length === 0 && <EmptyNote>Nothing is due today.</EmptyNote>}
 
 					{notDue.length > 0 && (
 						<section aria-labelledby="keizoku-not-today" className="mt-8">
-							<h2
-								id="keizoku-not-today"
-								className="border-b border-(--head-rule) px-(--head-inset) pb-2 text-sm font-medium text-muted-foreground"
-							>
-								Not due today
-							</h2>
+							<SectionHead id="keizoku-not-today" title="Not due today" count={notDue.length} />
 							<ol className="inset-group">
 								{notDue.map((item, i) => (
 									<HabitRow
@@ -356,9 +350,7 @@ export function TodayView({
 				className="mt-12 animate-rise"
 				style={{ "--i": 4 } as React.CSSProperties}
 			>
-				<h2 id="keizoku-year" className="mb-4 text-sm font-medium">
-					The last year
-				</h2>
+				<SectionHead id="keizoku-year" title="The last year" className="mb-3" />
 				{heatmap}
 			</section>
 

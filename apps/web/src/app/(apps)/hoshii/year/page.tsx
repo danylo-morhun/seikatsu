@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { Page } from "@/components/Page";
 import { PageTitle } from "@/components/PageTitle";
+import { SectionHead } from "@/components/Section";
 import { YearSwitch } from "@/components/YearSwitch";
 import { getHoshii, getSummaryItems } from "@/features/hoshii/actions/data";
 import {
@@ -56,9 +57,7 @@ export default async function HoshiiSummaryPage({
 				style={rise(4)}
 			>
 				<section aria-labelledby="summary-months">
-					<h2 id="summary-months" className="mb-3 text-sm font-medium">
-						By month
-					</h2>
+					<SectionHead id="summary-months" title="By month" className="mb-3" />
 					<SummaryMonths
 						summary={summary}
 						year={year}
@@ -67,9 +66,7 @@ export default async function HoshiiSummaryPage({
 					/>
 				</section>
 				<section aria-labelledby="summary-wants">
-					<h2 id="summary-wants" className="mb-3 text-sm font-medium">
-						Bought and let go
-					</h2>
+					<SectionHead id="summary-wants" title="Bought and let go" className="mb-3" />
 					<SummaryWants items={ended} today={today} currency={data.currency} />
 				</section>
 			</div>
