@@ -186,11 +186,13 @@ export function ArchivedHabits({ habits: saved }: { habits: ArchivedHabit[] }) {
 						<Button
 							variant="outline"
 							size="sm"
-							className="shrink-0 gap-1.5"
+							className="shrink-0 gap-1.5 max-sm:size-9 max-sm:px-0"
+							aria-label={`Restore ${h.name}`}
 							onClick={() => restore(h)}
 						>
 							<HugeiconsIcon icon={ArchiveArrowUpIcon} className="size-4" />
-							Restore
+							{/* Phones: the icon alone, so the habit's name has the room. */}
+							<span className="max-sm:sr-only">Restore</span>
 						</Button>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
