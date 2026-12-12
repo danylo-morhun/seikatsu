@@ -71,6 +71,21 @@ export function MonthlyFlow({
 			<SectionHead
 				id="flow-title"
 				title="Monthly flow"
+				note={
+					// The legend sits with the bars it explains (ui-rules.md rule 3).
+					rows.length > 0 && (
+						<span className="inline-flex items-center gap-3 text-[11px]">
+							<span className="flex items-center gap-1.5">
+								<span aria-hidden className="h-1.5 w-3 rounded-full bg-positive" />
+								Income
+							</span>
+							<span className="flex items-center gap-1.5">
+								<span aria-hidden className="h-1.5 w-3 rounded-full bg-foreground/70" />
+								Spent
+							</span>
+						</span>
+					)
+				}
 				action={
 					!hasDateFilter && (
 						<nav aria-label="Range" className="relative flex rounded-button bg-surface p-0.5">
@@ -168,16 +183,6 @@ export function MonthlyFlow({
 					})}
 				</ol>
 			)}
-			<p className="mt-2 flex items-center gap-4 text-[11px] text-muted-foreground">
-				<span className="flex items-center gap-1.5">
-					<span aria-hidden className="h-1.5 w-3 rounded-full bg-positive" />
-					Income
-				</span>
-				<span className="flex items-center gap-1.5">
-					<span aria-hidden className="h-1.5 w-3 rounded-full bg-foreground/70" />
-					Spent
-				</span>
-			</p>
 		</section>
 	);
 }
