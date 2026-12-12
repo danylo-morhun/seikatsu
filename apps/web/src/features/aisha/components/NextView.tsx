@@ -389,7 +389,7 @@ function QueueRow({
 	return (
 		<li
 			data-aisha-row
-			className="group grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md transition-colors duration-150 hover:bg-(--row-hover) md:-mx-2 md:px-2"
+			className="group grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md transition-colors duration-150 hover:bg-(--row-hover) md:-mx-(--row-bleed) md:px-(--row-bleed)"
 		>
 			<CheckCircle
 				label={entry.kind === "item" ? `${name}: log as done` : `${name}: renew`}

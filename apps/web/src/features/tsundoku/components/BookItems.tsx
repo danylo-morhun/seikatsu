@@ -102,7 +102,7 @@ export const BookRow = memo(function BookRow({
 				href={`/tsundoku/${book.id}`}
 				prefetch={false}
 				data-book-id={book.id}
-				className="flex items-center gap-3 rounded-md py-2.5 outline-none transition-colors hover:bg-(--row-hover) focus-visible:ring-2 focus-visible:ring-ring md:-mx-2 md:px-2"
+				className="flex items-center gap-3 rounded-md py-2.5 outline-none transition-colors hover:bg-(--row-hover) focus-visible:ring-2 focus-visible:ring-ring md:-mx-(--row-bleed) md:px-(--row-bleed)"
 			>
 				<BookCover
 					coverUrl={book.coverUrl}
@@ -146,7 +146,10 @@ export const ReadingRow = memo(function ReadingRow({
 	const entrance = useEntrance(book.id);
 	return (
 		<li
-			className={cn("relative flex items-center gap-4 py-3 md:-mx-2 md:px-2", entrance)}
+			className={cn(
+				"relative flex items-center gap-4 py-3 md:-mx-(--row-bleed) md:px-(--row-bleed)",
+				entrance,
+			)}
 			style={stagger(index)}
 		>
 			<BookCover

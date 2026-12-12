@@ -265,6 +265,8 @@
 	/* A hovered row: one tone above whatever it sits on (a group here, the page in Classic). */
 	--row-hover: var(--surface-2);
 	--lane-px: 0.5rem;
+	/* A hoverable row reaches this far past the text, into the group's padding. */
+	--row-bleed: 0.5rem;
 	/* Section heads sit just inside the group's edge, with no rule under them. */
 	--head-inset: 0.25rem;
 	--head-rule: transparent;
@@ -293,6 +295,8 @@
 	--card-bg: var(--surface);
 	--row-hover: var(--surface);
 	--lane-px: 0px;
+	/* No group padding to reach into: a row's rule stays on the content edge. */
+	--row-bleed: 0px;
 	--head-inset: 0px;
 	--head-rule: var(--rule);
 	--search-bg: transparent;
