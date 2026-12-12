@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import {
+	getBoardCardCounts,
 	getClaudeOpenCount,
-	getOpenCardCounts,
 	getProjects,
 } from "@/features/seiryu/actions/projects";
 import { SeiryuLayout } from "@/features/seiryu/components/SeiryuLayout";
@@ -15,7 +15,7 @@ export default async function SeiryuRootLayout({ children }: { children: React.R
 
 	const [projects, cardCounts, claudeCount, session] = await Promise.all([
 		getProjects(),
-		getOpenCardCounts(),
+		getBoardCardCounts(),
 		getClaudeOpenCount(),
 		auth(),
 	]);

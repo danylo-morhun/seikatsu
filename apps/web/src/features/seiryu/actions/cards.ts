@@ -324,7 +324,8 @@ export async function updateCard(input: unknown): Promise<{ error: string } | { 
 		.set({ ...rest, ...due })
 		.where(eq(seiryuCards.id, cardId));
 
-	revalidatePath(`/seiryu/${card.projectId}`);
+	// "Later" (startOn) changes what the sidebar counts, so the layout reads again too.
+	revalidatePath("/seiryu", "layout");
 	revalidateShell(workspace.id);
 	return { success: true };
 }
