@@ -7,7 +7,7 @@ import { expect, test, workspaceId } from "./fixtures";
 const setOff = async (off: string[]) =>
 	db
 		.update(workspaces)
-		.set({ modulesOff: off })
+		.set({ modulesOff: off, dashboard: null })
 		.where(eq(workspaces.id, await workspaceId()));
 
 test.afterEach(async () => {

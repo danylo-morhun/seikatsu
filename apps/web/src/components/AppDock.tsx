@@ -103,7 +103,7 @@ function Row({
 				aria-label={label}
 				aria-current={active ? "page" : undefined}
 				className={cn(
-					"flex w-full items-center gap-3 rounded-[14px] p-1 outline-none transition-colors duration-150",
+					"flex w-full items-center gap-3 rounded-[var(--row-r)] p-1 outline-none transition-colors duration-150",
 					"focus-visible:ring-2 focus-visible:ring-ring",
 					active
 						? theme
@@ -137,10 +137,7 @@ export function AppDock({ user }: { user?: User | null }) {
 	const on = useModules().filter(isAppHref);
 	const [menuOpen, setMenuOpen] = useState(false);
 
-	const tile = cn(
-		"flex size-10 shrink-0 items-center justify-center",
-		glass ? "rounded-[12px]" : "rounded-[7px]",
-	);
+	const tile = cn("flex size-10 shrink-0 items-center justify-center", "rounded-[var(--tile-r)]");
 	const rule = <div aria-hidden className="my-2 ml-[22px] h-px w-5 bg-border" />;
 
 	return (
@@ -148,14 +145,16 @@ export function AppDock({ user }: { user?: User | null }) {
 			aria-label="Dock"
 			data-open={menuOpen || undefined}
 			className={cn(
+				// Concentric corners, from the tile out: each inset (4 px, then 6 px) adds its width.
+				"[--row-r:calc(var(--tile-r)+4px)] [--dock-r:calc(var(--tile-r)+10px)] rounded-[var(--dock-r)]",
 				"group/dock fixed top-1/2 left-3 z-40 max-h-[calc(100svh-24px)] -translate-y-1/2 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:none] max-md:hidden",
 				// Closing: quick and plain. Opening: a spring, after a beat so passing by doesn't open it.
 				"w-[62px] transition-[width] delay-[120ms] duration-300 ease-out motion-reduce:transition-none",
 				"hover:w-[204px] hover:delay-[60ms] hover:duration-[600ms] hover:ease-spring",
 				"focus-within:w-[204px] data-[open]:w-[204px]",
 				glass
-					? "glass glass-thick rounded-[26px]"
-					: "rounded-group border border-border bg-sidebar shadow-[0_8px_24px_-12px_oklch(0_0_0/45%)]",
+					? "glass glass-thick [--tile-r:16px]"
+					: "border border-border bg-sidebar shadow-[0_8px_24px_-12px_oklch(0_0_0/45%)] [--tile-r:var(--radius-button)]",
 			)}
 		>
 			<ul className="flex flex-col gap-0.5">
@@ -203,7 +202,7 @@ export function AppDock({ user }: { user?: User | null }) {
 			<DropdownMenu onOpenChange={setMenuOpen}>
 				<DropdownMenuTrigger
 					aria-label="Account"
-					className="flex w-full items-center gap-3 rounded-[14px] p-1 text-sidebar-foreground/75 outline-none transition-colors duration-150 hover:bg-foreground/6 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-foreground/10"
+					className="flex w-full items-center gap-3 rounded-[var(--row-r)] p-1 text-sidebar-foreground/75 outline-none transition-colors duration-150 hover:bg-foreground/6 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-foreground/10"
 				>
 					<span className={tile}>
 						<Avatar src={user?.image} name={user?.name} size="sm" />
