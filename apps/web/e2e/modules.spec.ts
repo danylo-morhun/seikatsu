@@ -23,7 +23,8 @@ test("an app switched off leaves the menus and Apps", async ({ page }) => {
 	await expect(kyuu).not.toBeChecked();
 
 	await page.goto("/apps");
-	await expect(page.getByRole("region", { name: "Seiryu" })).toBeVisible();
+	await expect(page.getByRole("region", { name: "Dashboard" })).toBeVisible();
+	await expect(page.getByRole("region", { name: "Kyuu" })).toHaveCount(0);
 	await expect(
 		page.getByRole("navigation", { name: "Dock" }).getByRole("link", { name: "Kyuu" }),
 	).toHaveCount(0);
