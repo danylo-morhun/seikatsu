@@ -55,10 +55,10 @@ import { QUEUED_TOAST, sendReorder } from "@/features/hoshii/lib/offline";
 import { linksText } from "@/features/hoshii/lib/product";
 import { fundPlan } from "@/features/hoshii/lib/queue";
 import { pageKey } from "@/lib/capture-shortcut";
+import { SORT_TRANSITION } from "@/lib/motion";
 import { generateKeyBetween } from "@/lib/position";
 
 const rise = (i: number) => ({ "--i": i }) as CSSProperties;
-const SORT_TRANSITION = { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 const MONTH = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 
