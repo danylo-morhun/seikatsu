@@ -3,69 +3,13 @@
 import { cn } from "@seikatsu/ui";
 import Link from "next/link";
 import { type CSSProperties, memo, useState } from "react";
+import { CheckCircle } from "@/components/CheckCircle";
 import type { TodayHabit } from "@/features/keizoku/actions/logs";
 import { formatDay, scheduleLabel } from "@/features/keizoku/lib/constants";
 import { takeFresh } from "@/features/keizoku/lib/habit-nav";
 import { isScheduled, runUnit } from "@/features/keizoku/lib/streak";
 
 const stagger = (index: number) => ({ "--i": Math.min(index, 8) }) as CSSProperties;
-
-/** The one daily action: a 22px round check as in Reminders (40px to tap), the pigment when done, the tick drawn in. */
-export function CheckButton({
-	done,
-	label,
-	onClick,
-	className,
-}: {
-	done: boolean;
-	label: string;
-	onClick: () => void;
-	className?: string;
-}) {
-	return (
-		<button
-			type="button"
-			aria-pressed={done}
-			aria-label={label}
-			aria-keyshortcuts="X"
-			onClick={onClick}
-			className={cn(
-				// The circle is the whole box, so rows inset it like any other content; the hit area
-				// still reaches 40px through ::before.
-				"group/check relative flex size-[22px] shrink-0 items-center justify-center rounded-full outline-none before:absolute before:-inset-[9px] before:content-[''] focus-visible:ring-2 focus-visible:ring-ring",
-				className,
-			)}
-		>
-			<span
-				aria-hidden
-				className={cn(
-					"flex size-[22px] items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-150 ease-out group-active/check:scale-[0.94]",
-					done
-						? "bg-primary text-primary-foreground"
-						: "shadow-[inset_0_0_0_1.5px_color-mix(in_oklch,var(--muted-foreground)_60%,transparent)] group-hover/check:bg-primary/10 group-hover/check:shadow-[inset_0_0_0_1.5px_var(--primary)]",
-				)}
-			>
-				{done && (
-					<svg
-						viewBox="0 0 12 12"
-						className="size-3"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.75"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					>
-						<path
-							d="M2 6l3 3 5-5"
-							pathLength={1}
-							className="[stroke-dasharray:1] animate-[check-draw_240ms_var(--ease-out)_backwards] motion-reduce:animate-none"
-						/>
-					</svg>
-				)}
-			</span>
-		</button>
-	);
-}
 
 const NARROW = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 const SHORT = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
@@ -230,7 +174,8 @@ export const HabitRow = memo(
 				)}
 				style={stagger(index)}
 			>
-				<CheckButton
+				<CheckCircle
+					toggle
 					done={today.done}
 					label={`${habit.name}: ${today.done ? "done today" : "mark done today"}`}
 					onClick={() => onToggle(habit.id, today.date)}
