@@ -12,7 +12,6 @@ import {
 	keizokuHabitLogs,
 	keizokuHabits,
 } from "@seikatsu/db";
-import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getOwnedHabit, type KeizokuHabit } from "@/features/keizoku/actions/guard";
@@ -22,6 +21,7 @@ import {
 	habitFormSchema,
 	habitPatchSchema,
 } from "@/features/keizoku/lib/keizoku-schemas";
+import { deleteFiles } from "@/lib/files";
 import { revalidateShell } from "@/lib/revalidate";
 import { getCurrentWorkspace, requireWorkspace } from "@/lib/session";
 
@@ -156,7 +156,7 @@ export async function unarchiveHabit(habitId: string): Promise<Result> {
 	return { success: true };
 }
 
-/** Deletes the habit with its history; its photos leave Blob after the response. */
+/** Deletes the habit with its history; its photos are deleted after the response. */
 export async function deleteHabit(habitId: string): Promise<Result> {
 	const habit = await getOwnedHabit(habitId);
 	if (!habit) return { error: "Habit not found" };
@@ -170,7 +170,7 @@ export async function deleteHabit(habitId: string): Promise<Result> {
 	await db.delete(keizokuHabits).where(eq(keizokuHabits.id, habitId));
 
 	const urls = photos.map((p) => p.url).filter((u): u is string => !!u);
-	if (urls.length > 0) after(() => del(urls).catch(() => undefined));
+	if (urls.length > 0) after(() => deleteFiles(urls).catch(() => undefined));
 
 	revalidate();
 	return { success: true };

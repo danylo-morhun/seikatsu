@@ -7,7 +7,7 @@ import { getCurrentWorkspace } from "@/lib/session";
 const CACHE = "private, max-age=31536000, immutable";
 
 /**
- * One of the user's book covers. A stored cover redirects to the blob store; otherwise it's
+ * One of the user's book covers. A stored cover redirects to the file store; otherwise it's
  * fetched from its source, resized to WebP, and stored after the response for next time.
  * Only the owner's books resolve, so this can't be used as an open image proxy. The URL
  * carries a hash of the source, so the browser may keep the image for a year.

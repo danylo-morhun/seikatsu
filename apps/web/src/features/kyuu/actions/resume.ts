@@ -1,7 +1,7 @@
 "use server";
 
-import { put } from "@vercel/blob";
 import { auth } from "@/auth";
+import { putFile } from "@/lib/files";
 
 const ALLOWED_TYPES = new Set([
 	"application/pdf",
@@ -22,8 +22,8 @@ export async function uploadResumeFile(
 	if (!ALLOWED_TYPES.has(file.type)) return { error: "Only PDF or Word documents are allowed" };
 	if (file.size > MAX_SIZE) return { error: "File must be under 5 MB" };
 
-	const { url } = await put(`kyuu-resumes/${session.user.id}/${Date.now()}-${file.name}`, file, {
-		access: "public",
+	const url = await putFile(`kyuu-resumes/${session.user.id}/${Date.now()}-${file.name}`, file, {
+		randomSuffix: true,
 	});
 
 	return { success: true, fileUrl: url, fileName: file.name };

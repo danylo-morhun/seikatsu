@@ -32,9 +32,9 @@ describe("coverSrc", () => {
 });
 
 describe("stored covers", () => {
-	it("round-trips a blob URL to its widths", () => {
-		const path = coverBlobPath("production", "b1", "https://a.test/1.jpg", 96);
-		expect(path).toMatch(/^tsundoku\/covers\/production\/b1\/[0-9a-z]+-96\.webp$/);
+	it("round-trips a stored cover URL to its widths", () => {
+		const path = coverBlobPath("b1", "https://a.test/1.jpg", 96);
+		expect(path).toMatch(/^tsundoku\/covers\/b1\/[0-9a-z]+-96\.webp$/);
 		const base = coverBlobBase(`https://store.test/${path}`);
 		expect(storedCoverSrc(base, 384)).toBe(`https://store.test/${path.replace("-96", "-384")}`);
 	});

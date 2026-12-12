@@ -15,7 +15,6 @@ import {
 	lte,
 	or,
 } from "@seikatsu/db";
-import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import {
@@ -34,6 +33,7 @@ import {
 	type StreakResult,
 	thisWeek,
 } from "@/features/keizoku/lib/streak";
+import { deleteFiles, putFile } from "@/lib/files";
 import { revalidateShell } from "@/lib/revalidate";
 import { getCurrentWorkspace } from "@/lib/session";
 import { dayIn, getUserTimeZone, getUserToday } from "@/lib/timezone";
@@ -77,10 +77,10 @@ function revalidate(habitId: string) {
 	revalidatePath(`/keizoku/${habitId}`);
 }
 
-/** Photos that left a log go from Blob once the response is out; a failure only leaks a file. */
+/** Photos that left a log are deleted once the response is out; a failure only leaks a file. */
 function dropPhotos(urls: (string | null | undefined)[]) {
 	const gone = urls.filter((u): u is string => !!u);
-	if (gone.length > 0) after(() => del(gone).catch(() => undefined));
+	if (gone.length > 0) after(() => deleteFiles(gone).catch(() => undefined));
 }
 
 /** Today's list: every active habit with its week, its run and whether it's due today. */
@@ -188,7 +188,7 @@ export async function uncheckDay(habitId: string, date: string): Promise<Result>
 
 /**
  * The note and photo of a done day. `photoFile` replaces the photo, `removePhoto` clears it;
- * otherwise the photo stays. The old file leaves Blob once it's no longer referenced.
+ * otherwise the photo stays. The old file is deleted once it's no longer referenced.
  */
 export async function saveDayNote(formData: FormData): Promise<Result> {
 	const parsed = dayNoteSchema.safeParse({
@@ -216,12 +216,10 @@ export async function saveDayNote(formData: FormData): Promise<Result> {
 		if (!ext) return { error: "Use a JPEG, PNG, WebP, GIF or HEIC photo." };
 		if (file.size > PHOTO_MAX) return { error: "The photo must be under 5 MB." };
 		try {
-			const blob = await put(`habit-logs/${habit.workspaceId}/${habit.id}/${date}.${ext}`, file, {
-				access: "public",
-				// Every upload gets its own name: a second photo for the day never collides.
-				addRandomSuffix: true,
+			// Every upload gets its own name: a second photo for the day never collides.
+			photoUrl = await putFile(`habit-logs/${habit.workspaceId}/${habit.id}/${date}.${ext}`, file, {
+				randomSuffix: true,
 			});
-			photoUrl = blob.url;
 		} catch {
 			return { error: "Couldn't upload the photo. Try again in a moment." };
 		}
