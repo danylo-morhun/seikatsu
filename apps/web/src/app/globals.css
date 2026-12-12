@@ -138,6 +138,8 @@
 	--color-positive: var(--positive);
 	--color-negative: var(--negative);
 	--color-flow: var(--flow);
+	/* Claude's own mark (Seiryu assignee): a brand colour, the same in both themes. */
+	--color-claude: #d97757;
 	--font-figures: var(--figures-font);
 }
 
