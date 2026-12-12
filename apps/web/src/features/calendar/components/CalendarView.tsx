@@ -116,10 +116,13 @@ export async function CalendarView({
 							{line ?? (current ? "Today" : "")}
 						</p>
 					</div>
-					<div className="flex max-w-full flex-wrap items-center gap-2">
+					<div className="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full">
 						<CalendarSearch q={q} />
 						<NewEvent day={current ? today : anchor} />
-						<nav aria-label="Dates" className="flex items-center rounded-button bg-surface p-0.5">
+						<nav
+							aria-label="Dates"
+							className="flex items-center rounded-button bg-surface p-0.5 max-sm:ml-auto"
+						>
 							<StepLink href={prev} label="Back">
 								<HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" />
 							</StepLink>
@@ -139,7 +142,7 @@ export async function CalendarView({
 								<HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
 							</StepLink>
 						</nav>
-						<PageTabs label="Home view">
+						<PageTabs label="Home view" fill>
 							{CALENDAR_VIEWS.map((v) => (
 								<PageTab key={v} href={hrefOf(v, anchor, today)} current={v === view}>
 									{VIEW_KEYS[v].name}
