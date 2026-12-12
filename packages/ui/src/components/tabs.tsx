@@ -59,7 +59,7 @@ const TabsList = React.forwardRef<
 					className={cn(
 						"bg-background pointer-events-none absolute inset-y-1 left-0 rounded-button shadow",
 						chip.moved &&
-							"transition-[translate,width] duration-250 ease-in-out motion-reduce:transition-none",
+							"transition-[translate,width] duration-400 ease-spring-snap motion-reduce:transition-none",
 					)}
 					style={{ width: chip.w, translate: `${chip.x}px 0` }}
 				/>
