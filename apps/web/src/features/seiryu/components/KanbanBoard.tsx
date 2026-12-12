@@ -95,6 +95,7 @@ import {
 	withCardUpdates,
 } from "@/features/seiryu/lib/types";
 import { pageKey } from "@/lib/capture-shortcut";
+import { SPRING_SNAP } from "@/lib/motion";
 import { generateKeyBetween, generateNKeysBetween } from "@/lib/position";
 
 interface Props {
@@ -118,10 +119,10 @@ function positionAt(others: CardData[], index: number) {
 	return generateKeyBetween(others[index - 1]?.position ?? null, others[index]?.position ?? null);
 }
 
-// The dropped card settles into its slot on the strong ease-out; the slot holds until it lands.
+// The dropped card springs into its slot; the slot holds until it lands.
 const DROP_ANIMATION: DropAnimation = {
-	duration: 220,
-	easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+	duration: 400,
+	easing: SPRING_SNAP,
 	sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } }),
 };
 

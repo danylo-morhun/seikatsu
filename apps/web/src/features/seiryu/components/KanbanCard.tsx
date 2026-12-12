@@ -31,7 +31,9 @@ const MAX_LABELS = 3;
 export const freshCards = new Set<string>();
 
 // Neighbours make room on the strong ease-out, a beat quicker than a page move.
-export const SORT_TRANSITION = { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+import { SORT_TRANSITION } from "@/lib/motion";
+
+export { SORT_TRANSITION };
 
 // Labels and the due day ride in small hairline capsules, as one row of facts.
 const PILL =
