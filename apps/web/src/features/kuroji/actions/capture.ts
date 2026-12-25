@@ -1,9 +1,20 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { and, db, eq, kurojiCaptureKeys, kurojiCaptures } from "@seikatsu/db";
+import {
+	accounts,
+	and,
+	db,
+	eq,
+	isNotNull,
+	kurojiCaptureKeys,
+	kurojiCaptures,
+	kurojiPushCards,
+} from "@seikatsu/db";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { auth } from "@/auth";
+import { PUSH_BANKS } from "@/features/kuroji/lib/bank-push";
 import { hashCaptureKey } from "@/features/kuroji/lib/capture-intake";
 import { getOwnedWorkspace, isUuid } from "@/lib/session";
 
@@ -56,5 +67,46 @@ export async function deleteCaptureKey(workspaceId: string): Promise<Result> {
 	if (!(await owned(workspaceId))) return { error: "Forbidden" };
 	await db.delete(kurojiCaptureKeys).where(eq(kurojiCaptureKeys.workspaceId, workspaceId));
 	revalidatePath("/settings/kuroji");
+	return { success: true };
+}
+
+// ── Bank notifications ──
+
+const pushAccountSchema = z.object({
+	bank: z.enum(PUSH_BANKS.map((b) => b.id)),
+	accountId: z.uuid().nullable(),
+});
+
+/** Where a bank's notifications post to; null turns them off. */
+export async function setPushAccount(
+	workspaceId: string,
+	input: z.infer<typeof pushAccountSchema>,
+): Promise<Result> {
+	if (!(await owned(workspaceId))) return { error: "Forbidden" };
+	const parsed = pushAccountSchema.safeParse(input);
+	if (!parsed.success) return { error: "Invalid account" };
+	const { bank, accountId } = parsed.data;
+	if (accountId) {
+		const [account] = await db
+			.select({ type: accounts.type })
+			.from(accounts)
+			.where(and(eq(accounts.id, accountId), eq(accounts.workspaceId, workspaceId)))
+			.limit(1);
+		if (account?.type !== "ASSET") return { error: "Account not found" };
+	}
+	await db.transaction(async (tx) => {
+		await tx
+			.delete(kurojiPushCards)
+			.where(
+				and(
+					eq(kurojiPushCards.workspaceId, workspaceId),
+					eq(kurojiPushCards.bank, bank),
+					isNotNull(kurojiPushCards.accountId),
+				),
+			);
+		if (accountId) await tx.insert(kurojiPushCards).values({ workspaceId, bank, accountId });
+	});
+	revalidatePath("/settings/kuroji");
+	revalidatePath("/kuroji", "layout");
 	return { success: true };
 }
