@@ -84,7 +84,8 @@ describe("locked accounts", () => {
 		for (let i = 0; i < 4; i++) await wrong(later(16));
 		expect(await wrong(later(16))).toEqual({ error: "Too many tries. Wait 30 min." });
 		expect(await locked.enterPin(ws.id, PIN, later(47))).toHaveProperty("pass");
-	});
+		// Each try hashes the PIN, slowly on purpose.
+	}, 30_000);
 
 	it("a payment moves the balance, and taking it back returns it", async () => {
 		await locked.saveLockedAccount(ws.id, null, CARD);
