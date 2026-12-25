@@ -1,0 +1,9 @@
+[Unit]
+Description=seikatsu Binance sync every hour
+
+[Timer]
+OnCalendar=*:20
+Unit=sk-cron@binance.service
+
+[Install]
+WantedBy=timers.target
