@@ -27,6 +27,7 @@ import { type BankPush, PUSH_BANKS, type PushBank, parseBankPush } from "./bank-
 import { CAPTURE_EXTERNAL_PREFIX } from "./capture-intake";
 import { getExchangeRate } from "./exchange-rates";
 import { matchRule } from "./import-core";
+import { followLockedPush } from "./locked";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Card = typeof kurojiPushCards.$inferSelect;
@@ -247,6 +248,7 @@ export async function recordPush(
 	const push = parseBankPush(text);
 	if (!push) return { status: "unread" };
 
+	const day = dayIn(await timeZoneOf(ws.id), now);
 	const step = await db.transaction(async (tx) => {
 		// Two pushes of one transfer arrive together: the lock takes them one at a time.
 		const cards: Card[] = await tx
@@ -268,13 +270,17 @@ export async function recordPush(
 		if (!pick) {
 			// The first push of a card with no account: from now on its balance tells it.
 			await tx.insert(kurojiPushCards).values({ workspaceId: ws.id, bank, ...seen });
+			await followLockedPush(tx, ws.id, bank, push, day);
 			return { status: "ignored" as const };
 		}
 		if (pick.duplicate) return { status: "duplicate" as const };
 		const card = cards[pick.index];
 		await tx.update(kurojiPushCards).set(seen).where(eq(kurojiPushCards.id, card.id));
 		const accountId = card.accountId;
-		if (!accountId) return { status: "ignored" as const };
+		if (!accountId) {
+			await followLockedPush(tx, ws.id, bank, push, day);
+			return { status: "ignored" as const };
+		}
 
 		let capture = await joinWalletCapture(tx, ws.id, accountId, push, now);
 		if (!capture) {
