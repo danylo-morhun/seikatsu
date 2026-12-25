@@ -16,6 +16,7 @@ import {
 } from "@seikatsu/db";
 import { type AccountType, accountScope } from "@/features/kuroji/lib/balance";
 import { formatCurrency } from "@/features/kuroji/lib/format";
+import { lockedDue } from "@/features/kuroji/lib/locked";
 import type { Notifier } from "@/features/pwa/lib/notifiers";
 import { sendNew, sendOnce } from "@/features/pwa/lib/push";
 import { isTimeDue } from "@/features/pwa/lib/schedule";
@@ -156,6 +157,22 @@ export const notifyKurojiBudget: Notifier = async ({ workspaceId, prefs, clock }
 		body: fresh.map((c) => c.line).join(" · "),
 		url: "/kuroji?tab=plan",
 		tag: "kuroji-budget",
+	}));
+	return sent ? 1 : 0;
+};
+
+/**
+ * A locked account's payment, three days ahead and on the day. The push shows on the lock
+ * screen, so it names neither the account nor the amount.
+ */
+export const notifyKurojiLocked: Notifier = async ({ workspaceId, prefs, clock }) => {
+	if (!isTimeDue(prefs.morningTime, clock)) return 0;
+	const due = await lockedDue(workspaceId, clock.day);
+	const sent = await sendNew(workspaceId, due, (fresh) => ({
+		title: "Reminder",
+		body: fresh.some((d) => d.daysLeft === 0) ? "Due today" : "Due in 3 days",
+		url: "/kuroji",
+		tag: "kuroji-reminder",
 	}));
 	return sent ? 1 : 0;
 };
