@@ -1,5 +1,6 @@
 import { Figure, type FigureProps, Figures } from "@/components/Figures";
 import { AnimatedAmount } from "@/features/kuroji/components/AnimatedAmount";
+import { LockedAccounts } from "@/features/kuroji/components/LockedAccounts";
 import { formatCurrency } from "@/features/kuroji/lib/format";
 
 interface Props {
@@ -36,42 +37,44 @@ export function OverviewFigures({
 	const net = income - expenses;
 
 	return (
-		<Figures>
-			<MoneyFigure
-				lead
-				index={0}
-				label="Net worth"
-				value={netWorth}
-				currency={currency}
-				tone={netWorth < 0 ? "negative" : undefined}
-				note={
-					// Debts only earn a mention when there are any.
-					liabilities !== 0
-						? `${formatCurrency(assets, currency)} assets · ${formatCurrency(liabilities, currency)} debts`
-						: undefined
-				}
-			/>
-			<MoneyFigure
-				index={1}
-				label={`Income · ${periodLabel}`}
-				value={income}
-				currency={currency}
-				tone="positive"
-			/>
-			<MoneyFigure
-				index={2}
-				label={`Expenses · ${periodLabel}`}
-				value={expenses}
-				currency={currency}
-			/>
-			<MoneyFigure
-				index={3}
-				label="Net flow"
-				value={net}
-				currency={currency}
-				tone={net < 0 ? "negative" : net > 0 ? "positive" : undefined}
-				note={net < 0 ? "Spent more than earned" : net > 0 ? "Earned more than spent" : undefined}
-			/>
-		</Figures>
+		<LockedAccounts>
+			<Figures>
+				<MoneyFigure
+					lead
+					index={0}
+					label="Net worth"
+					value={netWorth}
+					currency={currency}
+					tone={netWorth < 0 ? "negative" : undefined}
+					note={
+						// Debts only earn a mention when there are any.
+						liabilities !== 0
+							? `${formatCurrency(assets, currency)} assets · ${formatCurrency(liabilities, currency)} debts`
+							: undefined
+					}
+				/>
+				<MoneyFigure
+					index={1}
+					label={`Income · ${periodLabel}`}
+					value={income}
+					currency={currency}
+					tone="positive"
+				/>
+				<MoneyFigure
+					index={2}
+					label={`Expenses · ${periodLabel}`}
+					value={expenses}
+					currency={currency}
+				/>
+				<MoneyFigure
+					index={3}
+					label="Net flow"
+					value={net}
+					currency={currency}
+					tone={net < 0 ? "negative" : net > 0 ? "positive" : undefined}
+					note={net < 0 ? "Spent more than earned" : net > 0 ? "Earned more than spent" : undefined}
+				/>
+			</Figures>
+		</LockedAccounts>
 	);
 }

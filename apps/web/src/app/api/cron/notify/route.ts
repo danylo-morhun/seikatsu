@@ -5,7 +5,11 @@ import { notifyAisha } from "@/features/aisha/lib/notify";
 import { notifyCalendar } from "@/features/calendar/lib/notify";
 import { notifyToday } from "@/features/home/lib/notify";
 import { notifyKeizoku } from "@/features/keizoku/lib/notify";
-import { notifyKurojiBudget, notifyKurojiRecurring } from "@/features/kuroji/lib/notify";
+import {
+	notifyKurojiBudget,
+	notifyKurojiLocked,
+	notifyKurojiRecurring,
+} from "@/features/kuroji/lib/notify";
 import type { Notifier } from "@/features/pwa/lib/notifiers";
 import { localClock, safeTimeZone } from "@/features/pwa/lib/schedule";
 import { notifySeiryu } from "@/features/seiryu/lib/notify";
@@ -18,6 +22,7 @@ const NOTIFIERS: Record<string, [Notifier, ModuleHref | null]> = {
 	aisha: [notifyAisha, "/aisha"],
 	kurojiRecurring: [notifyKurojiRecurring, "/kuroji"],
 	kurojiBudget: [notifyKurojiBudget, "/kuroji"],
+	kurojiLocked: [notifyKurojiLocked, "/kuroji"],
 	seiryu: [notifySeiryu, "/seiryu"],
 	calendar: [notifyCalendar, null],
 };
