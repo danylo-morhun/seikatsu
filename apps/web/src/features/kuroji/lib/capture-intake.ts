@@ -75,11 +75,15 @@ type Booked = {
 /**
  * A payment the bank booked may already be in the ledger: saved from Apple Pay, typed into
  * the form or Capture, posted by Aisha, Hoshii or a recurring rule. If so it takes the bank's
- * id (so later syncs skip it) and true is returned. Apple Pay saves are tried first; then any
+ * id (so later syncs skip it) and its own id is returned. Apple Pay saves are tried first; then any
  * entry on that account with no bank id yet, the same amount (to the cent) and a day within
  * the booking lag. Inflows match a positive entry, outflows a negative one.
  */
-export async function claimSavedEntry(tx: Tx, booked: Booked, isInflow: boolean): Promise<boolean> {
+export async function claimSavedEntry(
+	tx: Tx,
+	booked: Booked,
+	isInflow: boolean,
+): Promise<string | null> {
 	const signed = isInflow ? booked.amount : -booked.amount;
 	const [saved] = await tx
 		.select({ id: transactions.id, externalId: transactions.externalId })
@@ -108,12 +112,12 @@ export async function claimSavedEntry(tx: Tx, booked: Booked, isInflow: boolean)
 			desc(transactions.date),
 		)
 		.limit(1);
-	if (!saved) return false;
+	if (!saved) return null;
 	await tx
 		.update(transactions)
 		.set({ externalId: booked.externalId })
 		.where(eq(transactions.id, saved.id));
-	return true;
+	return saved.id;
 }
 
 /** A payment still waiting in the inbox that the bank just booked leaves the inbox. */

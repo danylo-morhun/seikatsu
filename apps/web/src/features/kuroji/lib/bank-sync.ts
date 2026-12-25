@@ -16,12 +16,14 @@ import {
 } from "@seikatsu/db";
 import {
 	type EbTransaction,
+	ebTransactionCounterpartyIban,
 	ebTransactionDate,
 	ebTransactionDescription,
 	ebTransactionExternalId,
 	ebTransactionIsInflow,
 	getAccountBalance,
 	getAccountTransactions,
+	normalizeIban,
 } from "./enablebanking";
 import {
 	dayBefore,
@@ -92,6 +94,20 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 		.where(and(eq(bankAccounts.connectionId, connection.id), isNotNull(bankAccounts.accountId)));
 
 	if (links.length === 0) return { imported: 0, skipped: 0 };
+
+	// The user's own accounts at every connected bank, to tell a move between them from a payment.
+	const own = await db
+		.select({ iban: bankAccounts.iban, accountId: bankAccounts.accountId })
+		.from(bankAccounts)
+		.innerJoin(bankConnections, eq(bankConnections.id, bankAccounts.connectionId))
+		.where(
+			and(
+				eq(bankConnections.workspaceId, connection.workspaceId),
+				isNotNull(bankAccounts.accountId),
+				isNotNull(bankAccounts.iban),
+			),
+		);
+	const ownByIban = new Map(own.map((o) => [normalizeIban(o.iban ?? ""), o.accountId]));
 
 	const rules = await db
 		.select({ matchText: bankRules.matchText, accountId: bankRules.accountId })
@@ -167,6 +183,8 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 
 				const description = ebTransactionDescription(t);
 				const counterpartId = resolveCounterpart(description, isInflow, rules, uncategorized);
+				const iban = ebTransactionCounterpartyIban(t);
+				const ownAccountId = iban ? ownByIban.get(iban) : undefined;
 				const created = await insertImported({
 					workspaceId: connection.workspaceId,
 					externalId,
@@ -178,6 +196,9 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 					amount: Math.abs(raw),
 					currency: t.transaction_amount.currency,
 					baseCurrency,
+					counterparty: ownAccountId
+						? { kind: "own", accountId: ownAccountId }
+						: { kind: iban ? "other" : "unknown" },
 				});
 				if (created) imported++;
 				else skipped++;
