@@ -195,7 +195,7 @@ function moneyItems(money: MoneyAgenda, fmt: Money): QueueItem[] {
 			key: "kuroji:captures",
 			app: "/kuroji",
 			title: `${plural(money.captures, "payment")} to add`,
-			note: "Apple Pay payments waiting in Kuroji",
+			note: "New payments waiting in Kuroji",
 			href: "/kuroji?capture=all",
 			tone: "due",
 			act: { kind: "open" },

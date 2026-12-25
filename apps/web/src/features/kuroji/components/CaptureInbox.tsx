@@ -18,7 +18,7 @@ import type { AddTransactionFormValues } from "@/features/kuroji/lib/transaction
 
 function formValues(c: PendingCapture): AddTransactionFormValues {
 	return {
-		txType: "expense",
+		txType: c.isInflow ? "income" : "expense",
 		description: c.merchant,
 		currency: toCurrency(c.currency),
 		date: c.day,
@@ -28,7 +28,7 @@ function formValues(c: PendingCapture): AddTransactionFormValues {
 }
 
 /**
- * Apple Pay payments the iPhone Shortcut sent, waiting to be added. A push opens
+ * Payments the iPhone Shortcuts sent (Apple Pay, bank notifications), waiting to be added. A push opens
  * `/kuroji?capture=<id>`, which opens that payment's dialog straight away; `?capture=all`
  * (Today, the evening) and "Add all" go through them one after another, each in its own form.
  */
@@ -133,7 +133,7 @@ export function CaptureInbox({
 				<section aria-labelledby="capture-inbox-title" className={cn("animate-rise", className)}>
 					<SectionHead
 						id="capture-inbox-title"
-						title="Apple Pay"
+						title="New payments"
 						note={`${shown.length} to add`}
 						action={
 							shown.length > 1 && (
@@ -160,6 +160,7 @@ export function CaptureInbox({
 										{format(parseLocal(c.day), "d MMM")}, {c.time}
 									</span>
 									<span className="ml-auto shrink-0 font-figures text-sm tabular-nums">
+										{c.isInflow && "+"}
 										{formatCurrency(c.amount, c.currency)}
 									</span>
 								</button>
