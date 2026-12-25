@@ -421,6 +421,13 @@
 			"when": 1796403885325,
 			"tag": "0059_google_accounts",
 			"breakpoints": true
+		},
+		{
+			"idx": 60,
+			"version": "7",
+			"when": 1798202225812,
+			"tag": "0060_kuroji_push_cards",
+			"breakpoints": true
 		}
 	]
 }
