@@ -222,6 +222,8 @@ export type EbTransaction = {
 	remittance_information?: string[];
 	creditor?: { name?: string };
 	debtor?: { name?: string };
+	creditor_account?: { iban?: string } | null;
+	debtor_account?: { iban?: string } | null;
 };
 
 // Fetch booked transactions, following continuation keys until exhausted.
@@ -268,6 +270,18 @@ export function ebTransactionDescription(t: EbTransaction): string {
 	const remittance = (t.remittance_information ?? []).join(" ");
 	const party = t.creditor?.name ?? t.debtor?.name ?? "";
 	return [party, remittance].filter(Boolean).join(" — ").trim() || "Bank transaction";
+}
+
+/** The other side's IBAN, when the bank gives it. */
+export function ebTransactionCounterpartyIban(t: EbTransaction): string | null {
+	const account = ebTransactionIsInflow(t) ? t.debtor_account : t.creditor_account;
+	return account?.iban ? normalizeIban(account.iban) : null;
+}
+
+/** Banks write one IBAN with or without spaces, and Polish ones without the country too. */
+export function normalizeIban(iban: string): string {
+	const compact = iban.replace(/\s/g, "").toUpperCase();
+	return /^\d{26}$/.test(compact) ? `PL${compact}` : compact;
 }
 
 // CRDT = money in (inflow); DBIT = money out (outflow).

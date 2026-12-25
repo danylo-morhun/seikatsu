@@ -2,9 +2,18 @@
 // (bank-sync.ts) and the Privat24 statement importer (privat24-import.ts).
 // No auth here — callers must authorize first.
 
-import { accounts, and, db, eq, transactionEntries, transactions } from "@seikatsu/db";
+import {
+	accounts,
+	and,
+	bankBookings,
+	db,
+	eq,
+	transactionEntries,
+	transactions,
+} from "@seikatsu/db";
 import { claimSavedEntry, settlePendingCapture } from "./capture-intake";
 import { getExchangeRate } from "./exchange-rates";
+import { type Counterparty, joinOwnTransfer } from "./own-transfer";
 
 export function isoDate(d: Date): string {
 	return d.toISOString().slice(0, 10);
@@ -88,7 +97,7 @@ export async function ensureOpeningBalanceAccount(
 
 // Insert one imported transaction as a balanced double-entry, deduped by
 // (workspaceId, externalId). A card payment already saved from Apple Pay is claimed
-// instead of doubled. Returns true if a new row was created.
+// instead of doubled, and so is the other side of a move between own accounts. Returns true if a new row was created.
 export async function insertImported(opts: {
 	workspaceId: string;
 	externalId: string;
@@ -100,6 +109,8 @@ export async function insertImported(opts: {
 	amount: number;
 	currency: string;
 	baseCurrency: string;
+	/** Who the bank says is on the other side. */
+	counterparty?: Counterparty;
 }): Promise<boolean> {
 	const {
 		workspaceId,
@@ -112,6 +123,7 @@ export async function insertImported(opts: {
 		amount,
 		currency,
 		baseCurrency,
+		counterparty = { kind: "unknown" },
 	} = opts;
 
 	const rate = currency === baseCurrency ? 1 : await getExchangeRate(currency, baseCurrency, date);
@@ -122,17 +134,55 @@ export async function insertImported(opts: {
 	const toAccountId = isInflow ? bankAccountId : counterpartId;
 
 	return db.transaction(async (tx) => {
+		const [booking] = await tx
+			.select({ id: bankBookings.transactionId })
+			.from(bankBookings)
+			.where(
+				and(
+					eq(bankBookings.workspaceId, workspaceId),
+					eq(bankBookings.accountId, bankAccountId),
+					eq(bankBookings.externalId, externalId),
+				),
+			)
+			.limit(1);
+		if (booking) return false; // already imported
+		// Imported before bookings were kept.
 		const [seen] = await tx
 			.select({ id: transactions.id })
 			.from(transactions)
+			.innerJoin(transactionEntries, eq(transactionEntries.transactionId, transactions.id))
 			.where(
-				and(eq(transactions.workspaceId, workspaceId), eq(transactions.externalId, externalId)),
+				and(
+					eq(transactions.workspaceId, workspaceId),
+					eq(transactions.externalId, externalId),
+					eq(transactionEntries.accountId, bankAccountId),
+				),
 			)
 			.limit(1);
-		if (seen) return false; // already imported
+		if (seen) return false;
 
+		const keep = (transactionId: string) =>
+			tx
+				.insert(bankBookings)
+				.values({ workspaceId, accountId: bankAccountId, externalId, transactionId });
 		const booked = { workspaceId, externalId, date, bankAccountId, amount, currency };
-		if (await claimSavedEntry(tx, booked, isInflow)) return false;
+		const other = await joinOwnTransfer(tx, {
+			...booked,
+			isInflow,
+			description,
+			counterparty,
+			baseCurrency,
+			baseAmount,
+		});
+		if (other) {
+			await keep(other);
+			return false;
+		}
+		const claimed = await claimSavedEntry(tx, booked, isInflow);
+		if (claimed) {
+			await keep(claimed);
+			return false;
+		}
 
 		const [txn] = await tx
 			.insert(transactions)
@@ -141,6 +191,7 @@ export async function insertImported(opts: {
 			.returning({ id: transactions.id });
 
 		if (!txn) return false; // imported by a run alongside this one
+		await keep(txn.id);
 		if (!isInflow) await settlePendingCapture(tx, { ...booked, transactionId: txn.id });
 
 		await tx.insert(transactionEntries).values([
