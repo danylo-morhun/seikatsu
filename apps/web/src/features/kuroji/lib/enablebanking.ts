@@ -74,7 +74,27 @@ async function ebFetch<T>(
 
 // ── ASPSPs (banks) ──────────────────────────────────────────────────────────
 
-export type Aspsp = { name: string; country: string; logo?: string };
+/** Whose accounts a consent covers: a bank keeps personal and business ones apart. */
+export const PSU_TYPES = ["personal", "business"] as const;
+export type PsuType = (typeof PSU_TYPES)[number];
+
+export type Aspsp = {
+	name: string;
+	country: string;
+	logo?: string;
+	psu_types?: PsuType[];
+	/** The longest access the bank grants, in seconds. */
+	maximum_consent_validity?: number;
+};
+
+const DEFAULT_ACCESS_DAYS = 90;
+
+/** When access asked for now ends: as late as the bank allows. */
+export function accessEnd(maxSeconds: number | undefined, now = new Date()): Date {
+	const seconds = maxSeconds && maxSeconds > 0 ? maxSeconds : DEFAULT_ACCESS_DAYS * 86_400;
+	// A minute short, so the request is still within the limit when it reaches the bank.
+	return new Date(now.getTime() + (seconds - 60) * 1000);
+}
 
 export async function listAspsps(country = "PL"): Promise<Aspsp[]> {
 	const data = await ebFetch<{ aspsps: Aspsp[] }>(`/aspsps?country=${country}`);
@@ -91,6 +111,7 @@ export async function startAuth(opts: {
 	redirectUrl: string;
 	state: string;
 	validUntil: string; // ISO timestamp
+	psuType: PsuType;
 }): Promise<StartAuthResult> {
 	const data = await ebFetch<{ url: string; authorization_id?: string }>("/auth", {
 		method: "POST",
@@ -99,7 +120,7 @@ export async function startAuth(opts: {
 			aspsp: { name: opts.aspspName, country: opts.aspspCountry },
 			state: opts.state,
 			redirect_url: opts.redirectUrl,
-			psu_type: "personal",
+			psu_type: opts.psuType,
 		}),
 	});
 	return { url: data.url, authorizationId: data.authorization_id };
