@@ -40,7 +40,8 @@ import { formatDateTime } from "@/features/kuroji/lib/dates";
 
 type Account = Awaited<ReturnType<typeof getAccounts>>[number];
 type Connection = Awaited<ReturnType<typeof getBankConnections>>[number];
-type Institution = { id: string; name: string; logo?: string };
+type AccountType = "personal" | "business";
+type Institution = { id: string; name: string; logo?: string; types: AccountType[] };
 
 const NONE = "__none__";
 
@@ -263,6 +264,7 @@ export function ConnectBankButton({ workspaceId }: { workspaceId: string }) {
 	const [institutions, setInstitutions] = useState<Institution[]>([]);
 	const [connectingId, setConnectingId] = useState<string | null>(null);
 	const [importFrom, setImportFrom] = useState("");
+	const [accountType, setAccountType] = useState<AccountType>("personal");
 
 	async function loadInstitutions() {
 		setLoading(true);
@@ -282,7 +284,13 @@ export function ConnectBankButton({ workspaceId }: { workspaceId: string }) {
 
 	async function handleConnect(inst: Institution) {
 		setConnectingId(inst.id);
-		const result = await connectBank(workspaceId, inst.name, "PL", importFrom || undefined);
+		const result = await connectBank(
+			workspaceId,
+			inst.name,
+			"PL",
+			importFrom || undefined,
+			accountType,
+		);
 		if ("error" in result) {
 			toast.error(result.error);
 			setConnectingId(null);
@@ -292,9 +300,9 @@ export function ConnectBankButton({ workspaceId }: { workspaceId: string }) {
 		window.location.href = result.link;
 	}
 
-	const filtered = query
-		? institutions.filter((i) => i.name.toLowerCase().includes(query.toLowerCase()))
-		: institutions;
+	const filtered = institutions.filter(
+		(i) => i.types.includes(accountType) && i.name.toLowerCase().includes(query.toLowerCase()),
+	);
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
@@ -321,6 +329,18 @@ export function ConnectBankButton({ workspaceId }: { workspaceId: string }) {
 					<p className="text-xs text-muted-foreground">
 						Leave empty for full history (up to ~730 days).
 					</p>
+				</div>
+				<div className="space-y-1.5">
+					<Label htmlFor="account-type">Accounts</Label>
+					<Select value={accountType} onValueChange={(v) => setAccountType(v as AccountType)}>
+						<SelectTrigger id="account-type" className="w-44">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="personal">Personal</SelectItem>
+							<SelectItem value="business">Business</SelectItem>
+						</SelectContent>
+					</Select>
 				</div>
 				<Input
 					placeholder="Search (e.g. Pekao)"

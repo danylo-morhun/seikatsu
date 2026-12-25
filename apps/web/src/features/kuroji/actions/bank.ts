@@ -16,9 +16,12 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { syncConnection } from "@/features/kuroji/lib/bank-sync";
 import {
+	accessEnd,
 	createSession,
 	listAspsps,
 	newAuthState,
+	PSU_TYPES,
+	type PsuType,
 	startAuth,
 } from "@/features/kuroji/lib/enablebanking";
 import { getOwnedWorkspace } from "@/lib/session";
@@ -41,7 +44,9 @@ function callbackUrl() {
 
 export async function listBankInstitutions(
 	country = "PL",
-): Promise<Result<{ institutions: { id: string; name: string; logo?: string }[] }>> {
+): Promise<
+	Result<{ institutions: { id: string; name: string; logo?: string; types: PsuType[] }[] }>
+> {
 	const session = await auth();
 	if (!session?.user?.id) return { error: "Unauthorized" };
 	try {
@@ -49,7 +54,12 @@ export async function listBankInstitutions(
 		// Enable Banking identifies an ASPSP by (name, country); use name as the id.
 		return {
 			success: true,
-			institutions: list.map((i) => ({ id: i.name, name: i.name, logo: i.logo })),
+			institutions: list.map((i) => ({
+				id: i.name,
+				name: i.name,
+				logo: i.logo,
+				types: i.psu_types ?? ["personal"],
+			})),
 		};
 	} catch (e) {
 		return { error: e instanceof Error ? e.message : "Failed to load banks" };
@@ -65,15 +75,17 @@ export async function connectBank(
 	aspspName: string,
 	aspspCountry = "PL",
 	importFrom?: string,
+	psuType: PsuType = "personal",
 ): Promise<Result<{ link: string }>> {
 	const owner = await ownedWorkspace(workspaceId);
 	if (owner) return owner;
 	if (importFrom && !ISO_DATE_RE.test(importFrom)) return { error: "Invalid import date" };
+	if (!PSU_TYPES.includes(psuType)) return { error: "Invalid account type" };
 	try {
 		const state = newAuthState();
-		// 90-day access window starts now.
-		const validUntil = new Date();
-		validUntil.setDate(validUntil.getDate() + 90);
+		const bank = (await listAspsps(aspspCountry)).find((b) => b.name === aspspName);
+		if (!bank) return { error: "Bank not found" };
+		const validUntil = accessEnd(bank.maximum_consent_validity);
 
 		const { url } = await startAuth({
 			aspspName,
@@ -81,13 +93,14 @@ export async function connectBank(
 			redirectUrl: callbackUrl(),
 			state,
 			validUntil: validUntil.toISOString(),
+			psuType,
 		});
 
 		await db.insert(bankConnections).values({
 			workspaceId,
 			aspspName,
 			aspspCountry,
-			displayName: aspspName,
+			displayName: psuType === "business" ? `${aspspName} (business)` : aspspName,
 			authState: state,
 			status: "CREATED",
 			accessExpiresAt: validUntil,
