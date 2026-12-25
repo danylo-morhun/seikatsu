@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { PageTab, PageTabs } from "@/components/PageTabs";
 import { SettingsPage, SettingsSection } from "@/components/SettingsSection";
 import { getBalances } from "@/features/kuroji/actions/balances";
-import { getCaptureKeyStatus } from "@/features/kuroji/actions/capture-data";
+import { getCaptureKeyStatus, getPushAccounts } from "@/features/kuroji/actions/capture-data";
 import {
 	getAccounts,
 	getBankConnections,
@@ -20,6 +20,7 @@ import {
 	BankConnectionsSection,
 	ConnectBankButton,
 } from "@/features/kuroji/components/BankConnectionsSection";
+import { BankPushSection } from "@/features/kuroji/components/BankPushSection";
 import { BankRulesManager } from "@/features/kuroji/components/BankRulesManager";
 import { Privat24ImportSection } from "@/features/kuroji/components/Privat24ImportSection";
 import { RecurringTransactionsList } from "@/features/kuroji/components/RecurringTransactionsList";
@@ -101,10 +102,11 @@ export default async function KurojiSettingsPage({
 			</SettingsSection>
 		);
 	} else {
-		const [bankConnections, bankRules, captureKey] = await Promise.all([
+		const [bankConnections, bankRules, captureKey, pushAccounts] = await Promise.all([
 			getBankConnections(workspace.id),
 			getBankRules(workspace.id),
 			getCaptureKeyStatus(workspace.id),
+			getPushAccounts(workspace.id),
 		]);
 		body = (
 			<>
@@ -124,6 +126,17 @@ export default async function KurojiSettingsPage({
 					description="An iPhone Shortcut sends each payment here; tap its notification to add it. The bank import later matches it instead of adding it twice."
 				>
 					<ApplePaySection workspaceId={workspace.id} status={captureKey} />
+				</SettingsSection>
+				<SettingsSection
+					title="Bank notifications"
+					description="An iPhone Shortcut sends the text of the bank's notifications here. A payee you've had before goes to its category; a new one waits in Kuroji."
+				>
+					<BankPushSection
+						workspaceId={workspace.id}
+						accounts={accounts.filter((a) => a.type === "ASSET")}
+						linked={pushAccounts}
+						hasKey={captureKey !== null}
+					/>
 				</SettingsSection>
 				<SettingsSection
 					title="Privat24 statement"
