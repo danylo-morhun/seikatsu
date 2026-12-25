@@ -9,7 +9,9 @@ import {
 	bankRules,
 	db,
 	eq,
+	inArray,
 	isNotNull,
+	transactionEntries,
 	workspaces,
 } from "@seikatsu/db";
 import {
@@ -116,6 +118,23 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 	// with the bank. Track net signed flow + earliest date per linked account.
 	const isFirstSync = !connection.lastSyncedAt;
 	const flowByAccount = new Map<string, { net: number; earliest: string }>();
+	// An account that already has a history keeps its own balance: an opening balance on top
+	// would count the money twice. Also true when a bank is connected again.
+	const withHistory = new Set(
+		isFirstSync
+			? (
+					await db
+						.selectDistinct({ accountId: transactionEntries.accountId })
+						.from(transactionEntries)
+						.where(
+							inArray(
+								transactionEntries.accountId,
+								links.flatMap((l) => l.accountId ?? []),
+							),
+						)
+				).map((r) => r.accountId)
+			: [],
+	);
 
 	try {
 		for (const link of links) {
@@ -167,7 +186,7 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 
 		if (isFirstSync) {
 			for (const link of links) {
-				if (!link.accountId) continue;
+				if (!link.accountId || withHistory.has(link.accountId)) continue;
 				const flow = flowByAccount.get(link.accountId);
 				const openingDate = connection.importFromDate
 					? dayBefore(connection.importFromDate)
