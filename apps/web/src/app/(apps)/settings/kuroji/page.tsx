@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { PageTab, PageTabs } from "@/components/PageTabs";
 import { SettingsPage, SettingsSection } from "@/components/SettingsSection";
 import { getBalances } from "@/features/kuroji/actions/balances";
+import { getBinance } from "@/features/kuroji/actions/binance-data";
 import { getCaptureKeyStatus, getPushAccounts } from "@/features/kuroji/actions/capture-data";
 import {
 	getAccounts,
@@ -22,6 +23,7 @@ import {
 } from "@/features/kuroji/components/BankConnectionsSection";
 import { BankPushSection } from "@/features/kuroji/components/BankPushSection";
 import { BankRulesManager } from "@/features/kuroji/components/BankRulesManager";
+import { BinanceSection } from "@/features/kuroji/components/BinanceSection";
 import { Privat24ImportSection } from "@/features/kuroji/components/Privat24ImportSection";
 import { RecurringTransactionsList } from "@/features/kuroji/components/RecurringTransactionsList";
 import { WorkspaceSettingsForm } from "@/features/kuroji/components/WorkspaceSettingsForm";
@@ -102,11 +104,12 @@ export default async function KurojiSettingsPage({
 			</SettingsSection>
 		);
 	} else {
-		const [bankConnections, bankRules, captureKey, pushAccounts] = await Promise.all([
+		const [bankConnections, bankRules, captureKey, pushAccounts, binance] = await Promise.all([
 			getBankConnections(workspace.id),
 			getBankRules(workspace.id),
 			getCaptureKeyStatus(workspace.id),
 			getPushAccounts(workspace.id),
+			getBinance(workspace.id),
 		]);
 		body = (
 			<>
@@ -136,6 +139,16 @@ export default async function KurojiSettingsPage({
 						accounts={accounts.filter((a) => a.type === "ASSET")}
 						linked={pushAccounts}
 						hasKey={captureKey !== null}
+					/>
+				</SettingsSection>
+				<SettingsSection
+					title="Binance"
+					description="USDT coming in, going out and sold over P2P, every hour. A sale joins the money it brought to your bank account."
+				>
+					<BinanceSection
+						workspaceId={workspace.id}
+						accounts={accounts.filter((a) => a.type === "ASSET" && a.currency === "USD")}
+						status={binance}
 					/>
 				</SettingsSection>
 				<SettingsSection
