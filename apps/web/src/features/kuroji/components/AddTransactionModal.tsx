@@ -108,7 +108,8 @@ export function AddTransactionModal({
 		setOpenState(val);
 		onOpenChangeProp?.(val);
 	};
-	const initialType: TxType = editing?.values.txType ?? start?.txType ?? "expense";
+	const initialType: TxType =
+		editing?.values.txType ?? prefill?.values.txType ?? start?.txType ?? "expense";
 	const [selectedTagIds, setSelectedTagIds] = React.useState<string[]>(editing?.tagIds ?? []);
 	const [txType, setTxType] = React.useState<TxType>(initialType);
 	// Text as typed ("12,50"); the form holds the parsed number.

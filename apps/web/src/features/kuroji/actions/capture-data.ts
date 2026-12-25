@@ -10,9 +10,12 @@ import {
 	desc,
 	eq,
 	inArray,
+	isNotNull,
 	isNull,
 	kurojiCaptureKeys,
 	kurojiCaptures,
+	kurojiPushCards,
+	sum,
 	transactionEntries,
 } from "@seikatsu/db";
 import { auth } from "@/auth";
@@ -36,6 +39,7 @@ export type PendingCapture = {
 	currency: string;
 	merchant: string;
 	card: string | null;
+	isInflow: boolean;
 	/** When it was paid, in the user's zone: YYYY-MM-DD and HH:mm. */
 	day: string;
 	time: string;
@@ -90,6 +94,7 @@ export async function getPendingCaptures(workspaceId: string): Promise<PendingCa
 				and(
 					eq(kurojiCaptures.workspaceId, workspaceId),
 					eq(kurojiCaptures.state, "added"),
+					eq(kurojiCaptures.isInflow, false),
 					isNull(accounts.archivedAt),
 				),
 			)
@@ -190,12 +195,21 @@ export async function getPendingCaptures(workspaceId: string): Promise<PendingCa
 				currency: c.currency,
 				merchant: c.merchant,
 				card: c.card,
+				isInflow: c.isInflow,
 				day,
 				time: clock.format(c.paidAt),
-				walletId: c.card ? (walletByCard.get(c.card) ?? walletByName(c.card)) : null,
-				categoryId:
-					categoryByMerchant.get(c.merchant.toLowerCase()) ?? matchRule(c.merchant, rules),
-				rates: await ratesFor(c.currency, day),
+				walletId:
+					c.accountId ?? (c.card ? (walletByCard.get(c.card) ?? walletByName(c.card)) : null),
+				categoryId: c.isInflow
+					? null
+					: (categoryByMerchant.get(c.merchant.toLowerCase()) ?? matchRule(c.merchant, rules)),
+				// The bank's push said what left the card: no estimate needed.
+				rates: {
+					...(await ratesFor(c.currency, day)),
+					...(c.cardAmount && c.cardCurrency && c.cardCurrency !== c.currency
+						? { [c.cardCurrency]: Number(c.cardAmount) / Number(c.amount) }
+						: {}),
+				},
 			};
 		}),
 	);
@@ -213,4 +227,74 @@ export async function getCaptureKeyStatus(workspaceId: string): Promise<CaptureK
 	return row
 		? { createdAt: row.createdAt.toISOString(), lastUsedAt: row.lastUsedAt?.toISOString() ?? null }
 		: null;
+}
+
+// ── Bank notifications ──
+
+export type PushAccount = {
+	bank: string;
+	accountId: string;
+	accountName: string;
+	currency: string;
+	/** The balance in the bank's last notification, and what Kuroji has with the inbox added. */
+	bankBalance: number | null;
+	kurojiBalance: number;
+	lastPushAt: string | null;
+};
+
+/**
+ * Accounts that bank notifications post to. Cards with no account are left out.
+ * When the two balances differ, a payment is missing from Kuroji (or is in it twice).
+ */
+export async function getPushAccounts(workspaceId: string): Promise<PushAccount[]> {
+	if (!(await owned(workspaceId))) return [];
+	const cards = await db
+		.select({
+			bank: kurojiPushCards.bank,
+			accountId: accounts.id,
+			accountName: accounts.name,
+			currency: accounts.currency,
+			balance: kurojiPushCards.balance,
+			lastPushAt: kurojiPushCards.lastPushAt,
+		})
+		.from(kurojiPushCards)
+		.innerJoin(accounts, eq(accounts.id, kurojiPushCards.accountId))
+		.where(eq(kurojiPushCards.workspaceId, workspaceId));
+	if (cards.length === 0) return [];
+	const ids = cards.map((c) => c.accountId);
+	const [ledger, waiting] = await Promise.all([
+		db
+			.select({ accountId: transactionEntries.accountId, total: sum(transactionEntries.amount) })
+			.from(transactionEntries)
+			.where(inArray(transactionEntries.accountId, ids))
+			.groupBy(transactionEntries.accountId),
+		db
+			.select({
+				accountId: kurojiCaptures.accountId,
+				cardAmount: kurojiCaptures.cardAmount,
+				isInflow: kurojiCaptures.isInflow,
+			})
+			.from(kurojiCaptures)
+			.where(
+				and(
+					eq(kurojiCaptures.workspaceId, workspaceId),
+					eq(kurojiCaptures.state, "pending"),
+					inArray(kurojiCaptures.accountId, ids),
+					isNotNull(kurojiCaptures.cardAmount),
+				),
+			),
+	]);
+	return cards.map((c) => ({
+		bank: c.bank,
+		accountId: c.accountId,
+		accountName: c.accountName,
+		currency: c.currency,
+		bankBalance: c.balance === null ? null : Number(c.balance),
+		kurojiBalance:
+			Number(ledger.find((l) => l.accountId === c.accountId)?.total ?? 0) +
+			waiting
+				.filter((w) => w.accountId === c.accountId)
+				.reduce((n, w) => n + (w.isInflow ? 1 : -1) * Number(w.cardAmount), 0),
+		lastPushAt: c.lastPushAt?.toISOString() ?? null,
+	}));
 }
