@@ -5,6 +5,7 @@ import { parseWalletAmount } from "@/features/kuroji/lib/apple-pay";
 import { recordCapture, workspaceOfCaptureKey } from "@/features/kuroji/lib/capture-intake";
 import { toCurrency } from "@/features/kuroji/lib/constants";
 import { formatCurrency } from "@/features/kuroji/lib/format";
+import { joinPushCapture } from "@/features/kuroji/lib/push-intake";
 import { sendToWorkspace } from "@/features/pwa/lib/push";
 
 // The iPhone Shortcut (Settings → Kuroji → Banks & import → Apple Pay) posts every Wallet
@@ -31,6 +32,10 @@ export async function POST(req: NextRequest) {
 	const fallback = toCurrency(currency?.trim().toUpperCase() || owner.baseCurrency);
 	const payment = parseWalletAmount(String(rawAmount), fallback);
 	if (!payment) return NextResponse.json({ error: "Unreadable amount" }, { status: 400 });
+
+	// The bank's own push may have brought this payment already.
+	const known = await joinPushCapture(owner.id, { ...payment, card: card?.trim() || null });
+	if (known) return NextResponse.json({ id: known });
 
 	const what = merchant?.trim() || "Apple Pay";
 	const id = await recordCapture(owner.id, {
