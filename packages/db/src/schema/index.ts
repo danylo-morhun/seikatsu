@@ -9,6 +9,7 @@ export * from "./keizoku";
 export * from "./kuroji";
 export * from "./kuroji-bank";
 export * from "./kuroji-capture";
+export * from "./kuroji-exchange";
 export * from "./kuroji-locked";
 export * from "./kyuu";
 export * from "./mcp";
