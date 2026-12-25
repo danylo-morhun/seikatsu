@@ -5,12 +5,13 @@ import {
 	integer,
 	pgEnum,
 	pgTable,
+	primaryKey,
 	text,
 	timestamp,
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
-import { accounts, workspaces } from "./kuroji";
+import { accounts, transactions, workspaces } from "./kuroji";
 
 // CREATED  → authorization started, awaiting end-user bank consent
 // LINKED   → session established, at least one account available, syncing
@@ -74,6 +75,31 @@ export const bankAccounts = pgTable(
 	(t) => [
 		index("bank_accounts_connection_id_idx").on(t.connectionId),
 		uniqueIndex("bank_accounts_account_uid_idx").on(t.accountUid),
+	],
+);
+
+/**
+ * Which bank bookings a transaction stands for, one per account. A move between two of the
+ * user's own accounts is booked by both, and is still one transaction.
+ */
+export const bankBookings = pgTable(
+	"bank_bookings",
+	{
+		workspaceId: uuid("workspace_id")
+			.notNull()
+			.references(() => workspaces.id, { onDelete: "cascade" }),
+		accountId: uuid("account_id")
+			.notNull()
+			.references(() => accounts.id, { onDelete: "cascade" }),
+		/** The bank's id of the booking. */
+		externalId: text("external_id").notNull(),
+		transactionId: uuid("transaction_id")
+			.notNull()
+			.references(() => transactions.id, { onDelete: "cascade" }),
+	},
+	(t) => [
+		primaryKey({ columns: [t.workspaceId, t.accountId, t.externalId] }),
+		index("bank_bookings_transaction_id_idx").on(t.transactionId),
 	],
 );
 
