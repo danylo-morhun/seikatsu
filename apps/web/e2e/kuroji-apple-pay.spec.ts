@@ -7,6 +7,7 @@ import {
 	exchangeRates,
 	kurojiCaptureKeys,
 	kurojiCaptures,
+	kurojiPushCards,
 	transactionEntries,
 	transactions,
 } from "@seikatsu/db";
@@ -56,7 +57,7 @@ test("an Apple Pay payment opens the dialog filled in", async ({ page, request }
 
 	await expect(dialog).toBeHidden();
 	// Saved, it leaves the inbox (and the inbox, now empty, goes too).
-	await expect(page.getByRole("heading", { name: /Apple Pay/ })).toHaveCount(0);
+	await expect(page.getByRole("heading", { name: /New payments/ })).toHaveCount(0);
 	const [saved] = await db
 		.select({ externalId: transactions.externalId })
 		.from(transactions)
@@ -139,4 +140,52 @@ test("a UAH card paying in PLN is entered in UAH, learning the bank's markup", a
 	await expect(dialog.getByRole("combobox", { name: "Paid from" })).toHaveText(wallet);
 	// 10 PLN × 10 × (240 ÷ 234)
 	await expect(dialog.getByLabel("Amount")).toHaveValue("102,56");
+});
+
+test("a bank notification waits with the bank's own amount, then books itself", async ({
+	page,
+	request,
+}) => {
+	await seedKey();
+	const wsId = await workspaceId();
+	const wallet = `E2E Abank ${uid()}`;
+	const shop = `shop-${uid()}.pl`;
+	const [account] = await db
+		.insert(accounts)
+		.values({ workspaceId: wsId, name: wallet, type: "ASSET", currency: "UAH" })
+		.returning();
+	await db.delete(kurojiPushCards).where(eq(kurojiPushCards.workspaceId, wsId));
+
+	await page.goto("/settings/kuroji?section=banks");
+	await page.getByRole("combobox", { name: "Account for Abank notifications" }).click();
+	await page.getByRole("option", { name: wallet }).click();
+	await expect(page.getByText("Waiting for the first notification")).toBeVisible();
+
+	const notify = (balance: string) =>
+		request.post("/api/kuroji/push", {
+			headers: { Authorization: `Bearer ${KEY}` },
+			data: {
+				bank: "abank",
+				text: `🏠 -30.00 PLN\nТелеком послуги ${shop}\nБаланс: ${balance} ₴\nКурс 10.9876  ₴/PLN`,
+			},
+		});
+	expect((await notify("4 670.37")).status()).toBe(201);
+
+	await page.goto("/kuroji?capture=all");
+	const dialog = page.getByRole("dialog", { name: "New Transaction" });
+	await expect(dialog.getByRole("combobox", { name: "Paid from" })).toHaveText(wallet);
+	await expect(dialog.getByLabel("Amount")).toHaveValue("329,63");
+	await dialog.getByRole("radio", { name: "Groceries" }).click();
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await expect(dialog).toBeHidden();
+
+	// The payee is known now: the next one needs no tap.
+	expect((await notify("4 340.74")).status()).toBe(201);
+	const legs = await db
+		.select({ amount: transactionEntries.amount })
+		.from(transactionEntries)
+		.where(eq(transactionEntries.accountId, account.id));
+	expect(legs).toEqual([{ amount: "-329.6300" }, { amount: "-329.6300" }]);
+	await page.reload();
+	await expect(page.getByRole("heading", { name: /New payments/ })).toHaveCount(0);
 });
