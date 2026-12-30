@@ -126,7 +126,7 @@ export default async function KurojiSettingsPage({
 				</SettingsSection>
 				<SettingsSection
 					title="Apple Pay"
-					description="An iPhone Shortcut sends each payment here; tap its notification to add it. The bank import later matches it instead of adding it twice."
+					description="An iPhone Shortcut sends each payment here, and a connected bank books it by itself. With no bank connected, tap the notification to add it."
 				>
 					<ApplePaySection workspaceId={workspace.id} status={captureKey} />
 				</SettingsSection>
