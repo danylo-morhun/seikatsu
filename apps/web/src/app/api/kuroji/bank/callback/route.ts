@@ -7,7 +7,9 @@ export async function GET(req: NextRequest) {
 	const code = req.nextUrl.searchParams.get("code");
 	const state = req.nextUrl.searchParams.get("state");
 	const error = req.nextUrl.searchParams.get("error");
-	const settings = new URL("/settings/kuroji", req.nextUrl.origin);
+	// Behind nginx the request's own origin is localhost.
+	const origin = process.env.AUTH_URL?.replace(/\/$/, "") ?? req.nextUrl.origin;
+	const settings = new URL("/settings/kuroji?section=banks", origin);
 
 	if (error || !code || !state) {
 		settings.searchParams.set("bank", "error");
