@@ -1,8 +1,9 @@
 [Unit]
-Description=seikatsu bank sync daily
+Description=seikatsu bank sync
 
 [Timer]
-OnCalendar=*-*-* 06:00 UTC
+# EU rules let an app read an account four times a day while its owner is away: one is left for "Sync now".
+OnCalendar=*-*-* 08,14,20:00:00 Europe/Warsaw
 Persistent=true
 Unit=sk-cron@sync-banks.service
 
