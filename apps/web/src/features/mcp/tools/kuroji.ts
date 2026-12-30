@@ -8,6 +8,8 @@ import {
 	updateAccount,
 } from "@/features/kuroji/actions/accounts";
 import { readBalances } from "@/features/kuroji/actions/balances";
+import { dismissCapture } from "@/features/kuroji/actions/capture";
+import { getPendingCaptures } from "@/features/kuroji/actions/capture-data";
 import {
 	getRecentTransactions,
 	getRecurringTransactions,
@@ -15,7 +17,7 @@ import {
 } from "@/features/kuroji/actions/data";
 import { createFund, deleteFund, updateFund } from "@/features/kuroji/actions/plan";
 import { getPlan } from "@/features/kuroji/actions/plan-data";
-import { createTransaction } from "@/features/kuroji/actions/transactions";
+import { createTransaction, deleteTransaction } from "@/features/kuroji/actions/transactions";
 import { getMonthlyTrends } from "@/features/kuroji/actions/trends";
 import { day } from "./shell";
 import { tool } from "./types";
@@ -177,6 +179,45 @@ export const kurojiTools = [
 		idempotent: true,
 		run: ({ requestId, date, ...input }, { ws, today }) =>
 			createTransaction({ workspaceId: ws.id, id: requestId, date: date ?? today, ...input }),
+	}),
+	tool({
+		name: "kuroji_delete_transaction",
+		title: "Delete a Kuroji transaction",
+		description:
+			"Delete one transaction for good (id from kuroji_transactions): balances change as if it never happened, and there is no undo. For a duplicate or a mistake the user asked to remove; never to make a balance fit.",
+		input: { transactionId: z.uuid() },
+		write: true,
+		destructive: true,
+		run: ({ transactionId }) => deleteTransaction(transactionId),
+	}),
+	tool({
+		name: "kuroji_inbox",
+		title: "Kuroji inbox",
+		description:
+			"Payments from Apple Pay and bank notifications waiting to be added, newest first, at most 20. They are not transactions yet and change no balance.",
+		input: {},
+		run: async (_a, { ws }) =>
+			(await getPendingCaptures(ws.id)).map((c) => ({
+				id: c.id,
+				date: c.day,
+				time: c.time,
+				merchant: c.merchant,
+				amount: c.amount,
+				currency: c.currency,
+				card: c.card,
+				isInflow: c.isInflow || undefined,
+			})),
+	}),
+	tool({
+		name: "kuroji_dismiss_payment",
+		title: "Dismiss a Kuroji inbox payment",
+		description:
+			"Take a payment out of the inbox without adding it (id from kuroji_inbox), for one that is already a transaction. Saved transactions stay.",
+		input: { paymentId: z.uuid() },
+		write: true,
+		destructive: true,
+		idempotent: true,
+		run: ({ paymentId }) => dismissCapture(paymentId),
 	}),
 	tool({
 		name: "kuroji_create_account",
