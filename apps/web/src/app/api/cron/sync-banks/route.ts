@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/nextjs";
 import { type NextRequest, NextResponse } from "next/server";
 import { syncConnection } from "@/features/kuroji/lib/bank-sync";
 
-// Daily at 06:00 UTC (deploy/vps/sk-cron-sync-banks.timer). Syncs every live connection.
+// Three times a day (deploy/vps/sk-cron-sync-banks.timer). Syncs every live connection.
 // Guarded by CRON_SECRET: the timer sends `Authorization: Bearer $CRON_SECRET`.
 export async function GET(req: NextRequest) {
 	const secret = process.env.CRON_SECRET;

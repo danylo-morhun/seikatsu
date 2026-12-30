@@ -3,9 +3,9 @@ import { differenceInCalendarDays } from "date-fns";
 import { formatShortDate, parseLocal } from "./dates";
 
 /**
- * The cron syncs every connection once a day. Three calendar days without a sync means
- * at least two runs failed in a row: past a one-off bank hiccup, and the totals are
- * now visibly behind.
+ * The cron syncs every connection three times a day. Three calendar days without a
+ * sync means at least six runs failed in a row: past a one-off bank hiccup, and the totals
+ * are now visibly behind.
  */
 export const STALE_AFTER_DAYS = 3;
 

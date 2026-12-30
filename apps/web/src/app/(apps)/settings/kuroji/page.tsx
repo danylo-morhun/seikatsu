@@ -115,7 +115,7 @@ export default async function KurojiSettingsPage({
 			<>
 				<SettingsSection
 					title="Bank connections"
-					description="Polish banks over Open Banking; new transactions arrive daily."
+					description="Polish banks over Open Banking; new transactions arrive three times a day."
 					action={<ConnectBankButton workspaceId={workspace.id} />}
 				>
 					<BankConnectionsSection
