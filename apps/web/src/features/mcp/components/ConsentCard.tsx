@@ -55,8 +55,8 @@ export function ConsentCard({
 							<Label htmlFor="consent-write" className="block cursor-pointer font-normal">
 								<span className="block font-medium">Make changes</span>
 								<span className="text-muted-foreground block text-xs">
-									Add transactions, cards, wants; tick habits; log reading, mileage, job events.
-									Never deletes.
+									Add transactions, cards, wants; tick habits; log reading, mileage, job events. Can
+									delete transactions.
 								</span>
 							</Label>
 						</li>
