@@ -5,12 +5,12 @@ import { parseWalletAmount } from "@/features/kuroji/lib/apple-pay";
 import { recordCapture, workspaceOfCaptureKey } from "@/features/kuroji/lib/capture-intake";
 import { toCurrency } from "@/features/kuroji/lib/constants";
 import { formatCurrency } from "@/features/kuroji/lib/format";
-import { joinPushCapture } from "@/features/kuroji/lib/push-intake";
+import { banksReport, joinPushCapture } from "@/features/kuroji/lib/push-intake";
 import { sendToWorkspace } from "@/features/pwa/lib/push";
 
 // The iPhone Shortcut (Settings → Kuroji → Banks & import → Apple Pay) posts every Wallet
-// payment here with `Authorization: Bearer <key>`. It waits in Kuroji's inbox, and a push
-// opens the transaction dialog with it filled in.
+// payment here with `Authorization: Bearer <key>`. It waits in Kuroji's inbox for the bank to
+// book it. With no bank connected, a push opens the transaction dialog with it filled in.
 
 const bodySchema = z.object({
 	// Wallet text in the phone's locale ("12,50 zł"), or a plain number.
@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
 
 	after(async () => {
 		revalidatePath("/kuroji", "layout");
+		if (await banksReport(owner.id)) return;
 		await sendToWorkspace(owner.id, {
 			title: `${formatCurrency(payment.amount, payment.currency)} · ${what}`,
 			body: "Tap to add it to Kuroji",

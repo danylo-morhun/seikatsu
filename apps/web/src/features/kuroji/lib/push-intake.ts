@@ -5,6 +5,7 @@ import {
 	accounts,
 	and,
 	asc,
+	bankConnections,
 	bankRules,
 	db,
 	desc,
@@ -26,7 +27,7 @@ import { dayIn, isValidZone } from "@/lib/timezone";
 import { type BankPush, PUSH_BANKS, type PushBank, parseBankPush } from "./bank-push";
 import { CAPTURE_EXTERNAL_PREFIX } from "./capture-intake";
 import { getExchangeRate } from "./exchange-rates";
-import { matchRule } from "./import-core";
+import { ensureUncategorized, matchRule } from "./import-core";
 import { followLockedPush } from "./locked";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -65,8 +66,13 @@ export function pickCard(
 	return fallback === -1 ? null : { index: fallback, duplicate: false };
 }
 
-/** Where this payee's money went last time, else the first import rule that matches it. */
-async function knownCategory(tx: Tx, workspaceId: string, payee: string): Promise<string | null> {
+/** Where this payee's money went (or came from) last time, else the first import rule for it. */
+async function knownCategory(
+	tx: Tx,
+	workspaceId: string,
+	payee: string,
+	type: "EXPENSE" | "INCOME",
+): Promise<string | null> {
 	const last = (by: ReturnType<typeof sql>) =>
 		tx
 			.select({ accountId: accounts.id })
@@ -77,7 +83,7 @@ async function knownCategory(tx: Tx, workspaceId: string, payee: string): Promis
 			.where(
 				and(
 					eq(transactions.workspaceId, workspaceId),
-					eq(accounts.type, "EXPENSE"),
+					eq(accounts.type, type),
 					isNull(accounts.archivedAt),
 					notLike(accounts.name, "Uncategorized%"),
 					by,
@@ -98,7 +104,7 @@ async function knownCategory(tx: Tx, workspaceId: string, payee: string): Promis
 		.where(
 			and(
 				eq(bankRules.workspaceId, workspaceId),
-				eq(accounts.type, "EXPENSE"),
+				eq(accounts.type, type),
 				isNull(accounts.archivedAt),
 			),
 		)
@@ -171,7 +177,29 @@ async function joinWalletCapture(
 	return joined;
 }
 
-/** Saves a waiting payment into its category with the bank's own figures. */
+/** The Wallet's report of a payment by a card with no account: nothing to add, so it goes. */
+async function dropWalletCapture(tx: Tx, workspaceId: string, push: BankPush, now: Date) {
+	if (push.isInflow) return;
+	const [twin] = await tx
+		.select({ id: kurojiCaptures.id })
+		.from(kurojiCaptures)
+		.where(
+			and(
+				eq(kurojiCaptures.workspaceId, workspaceId),
+				eq(kurojiCaptures.state, "pending"),
+				eq(kurojiCaptures.amount, push.amount.toFixed(4)),
+				eq(kurojiCaptures.currency, push.currency),
+				isNull(kurojiCaptures.accountId),
+				gte(kurojiCaptures.paidAt, new Date(now.getTime() - SAME_PAYMENT_MS)),
+			),
+		)
+		.orderBy(asc(kurojiCaptures.paidAt))
+		.limit(1);
+	if (!twin) return;
+	await tx.update(kurojiCaptures).set({ state: "dismissed" }).where(eq(kurojiCaptures.id, twin.id));
+}
+
+/** Saves a payment into its category with the bank's own figures. */
 async function bookCapture(
 	ws: { id: string; baseCurrency: string },
 	capture: CaptureRow,
@@ -192,7 +220,8 @@ async function bookCapture(
 		if (currency === push.cardCurrency) return push.cardAmount;
 		return push.amount * (await getExchangeRate(push.currency, currency, date));
 	};
-	const [spent, base] = await Promise.all([paidIn(category.currency), paidIn(ws.baseCurrency)]);
+	const [moved, base] = await Promise.all([paidIn(category.currency), paidIn(ws.baseCurrency)]);
+	const sign = push.isInflow ? 1 : -1;
 
 	return db.transaction(async (tx) => {
 		const [taken] = await tx
@@ -218,16 +247,16 @@ async function bookCapture(
 			{
 				transactionId: txn.id,
 				accountId,
-				amount: (-push.cardAmount).toFixed(4),
+				amount: (sign * push.cardAmount).toFixed(4),
 				currency: push.cardCurrency,
-				baseAmount: (-base).toFixed(4),
+				baseAmount: (sign * base).toFixed(4),
 			},
 			{
 				transactionId: txn.id,
 				accountId: categoryId,
-				amount: spent.toFixed(4),
+				amount: (-sign * moved).toFixed(4),
 				currency: category.currency,
-				baseAmount: base.toFixed(4),
+				baseAmount: (-sign * base).toFixed(4),
 			},
 		]);
 		return true;
@@ -236,7 +265,7 @@ async function bookCapture(
 
 export type PushResult =
 	| { status: "unread" | "off" | "duplicate" | "ignored" }
-	/** `booked` went straight into its category; `waiting` is in the inbox. */
+	/** `booked` is a transaction; `waiting` had no figure to book by, so it is in the inbox. */
 	| { status: "booked" | "waiting"; capture: CaptureRow };
 
 export async function recordPush(
@@ -271,6 +300,7 @@ export async function recordPush(
 			// The first push of a card with no account: from now on its balance tells it.
 			await tx.insert(kurojiPushCards).values({ workspaceId: ws.id, bank, ...seen });
 			await followLockedPush(tx, ws.id, bank, push, day);
+			await dropWalletCapture(tx, ws.id, push, now);
 			return { status: "ignored" as const };
 		}
 		if (pick.duplicate) return { status: "duplicate" as const };
@@ -279,6 +309,7 @@ export async function recordPush(
 		const accountId = card.accountId;
 		if (!accountId) {
 			await followLockedPush(tx, ws.id, bank, push, day);
+			await dropWalletCapture(tx, ws.id, push, now);
 			return { status: "ignored" as const };
 		}
 
@@ -306,28 +337,54 @@ export async function recordPush(
 			.from(accounts)
 			.where(eq(accounts.id, accountId))
 			.limit(1);
-		const categoryId =
-			push.isInflow || account?.currency !== push.cardCurrency
-				? null
-				: await knownCategory(tx, ws.id, capture.merchant);
-		return { status: "waiting" as const, capture, accountId, categoryId };
+		// Both sides of a move between own cards belong to one category.
+		const type = push.isInflow && !push.ownTransfer ? "INCOME" : "EXPENSE";
+		return {
+			status: "waiting" as const,
+			capture,
+			accountId,
+			sameCurrency: account?.currency === push.cardCurrency,
+			categoryId: await knownCategory(tx, ws.id, capture.merchant, type),
+		};
 	});
 
 	if (step.status !== "waiting") return step;
-	const { capture, accountId, categoryId } = step;
+	const { capture, accountId, sameCurrency } = step;
 	const { cardAmount } = push;
-	if (categoryId && cardAmount !== null) {
+	if (sameCurrency && cardAmount !== null) {
 		// No rate for the day, say: the payment stays in the inbox instead of being lost.
-		const booked = await bookCapture(
-			ws,
-			capture,
-			accountId,
-			{ ...push, cardAmount },
-			categoryId,
-		).catch(() => false);
+		const booked = await (async () => {
+			let categoryId = step.categoryId;
+			if (!categoryId) {
+				const fallback = await ensureUncategorized(ws.id, ws.baseCurrency);
+				categoryId = push.isInflow ? fallback.incomeId : fallback.expenseId;
+			}
+			return bookCapture(ws, capture, accountId, { ...push, cardAmount }, categoryId);
+		})().catch(() => false);
 		if (booked) return { status: "booked", capture };
 	}
 	return { status: "waiting", capture };
+}
+
+/** Whether a bank books payments here by itself, so the Wallet's report needs no answer. */
+export async function banksReport(workspaceId: string): Promise<boolean> {
+	const [[push], [connection]] = await Promise.all([
+		db
+			.select({ id: kurojiPushCards.id })
+			.from(kurojiPushCards)
+			.where(
+				and(eq(kurojiPushCards.workspaceId, workspaceId), isNotNull(kurojiPushCards.accountId)),
+			)
+			.limit(1),
+		db
+			.select({ id: bankConnections.id })
+			.from(bankConnections)
+			.where(
+				and(eq(bankConnections.workspaceId, workspaceId), eq(bankConnections.status, "LINKED")),
+			)
+			.limit(1),
+	]);
+	return !!push || !!connection;
 }
 
 /** The bank's push came before the Wallet's report of the same payment: that one, marked. */

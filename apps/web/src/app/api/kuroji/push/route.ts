@@ -9,8 +9,9 @@ import { sendToWorkspace } from "@/features/pwa/lib/push";
 import { revalidateShell } from "@/lib/revalidate";
 
 // An iPhone Shortcut (Settings → Kuroji → Banks & import → Bank notifications) posts the text
-// of each bank notification here, with the same key as Apple Pay. A payee seen before goes
-// straight into its category; a new one waits in the inbox and sends a push.
+// of each bank notification here, with the same key as Apple Pay. A payment books itself: a
+// payee seen before into its category, a new one into Uncategorized. Only one with no figure
+// to book by waits in the inbox and sends a push.
 
 const bodySchema = z.object({
 	bank: z.enum(PUSH_BANKS.map((b) => b.id)),
