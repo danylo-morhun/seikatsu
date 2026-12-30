@@ -21,6 +21,8 @@ export type ToolDef<S extends ZodRawShape = ZodRawShape> = {
 	write?: boolean;
 	/** Same call twice = same result (a tick, a status). */
 	idempotent?: boolean;
+	/** Removes something for good: clients may ask the user first. */
+	destructive?: boolean;
 	run: (args: z.infer<z.ZodObject<S>>, ctx: ToolContext) => Promise<unknown>;
 };
 
