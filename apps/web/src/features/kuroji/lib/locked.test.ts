@@ -118,9 +118,11 @@ describe("locked accounts", () => {
 		const push = " +5.00 ₴\nЗi своєї картки\nБаланс: -900.00 ₴";
 		await recordPush(ws, "abank", push, NOW);
 		await recordPush(ws, "abank", push, NOW); // sent twice
-		const [account] = await locked.lockedAccounts(ws.id);
-		expect(account.balance).toBe(-900);
-		expect(account.entries.map((e) => e.amount)).toEqual([5]);
+		const read = async () => (await locked.lockedAccounts(ws.id))[0];
+		expect((await read()).balance).toBe(-995); // the change, not the bank's own figure
+		await recordPush(ws, "abank", " +20.00 ₴\nЗi своєї картки\nБаланс: -880.00 ₴", NOW);
+		expect((await read()).balance).toBe(-975);
+		expect((await read()).entries.map((e) => e.amount).sort((a, b) => a - b)).toEqual([5, 20]);
 	});
 
 	it("reminds three days ahead and on the day, unless paid", async () => {
