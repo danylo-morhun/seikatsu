@@ -299,7 +299,7 @@ export async function recordPush(
 		if (!pick) {
 			// The first push of a card with no account: from now on its balance tells it.
 			await tx.insert(kurojiPushCards).values({ workspaceId: ws.id, bank, ...seen });
-			await followLockedPush(tx, ws.id, bank, push, day);
+			await followLockedPush(tx, ws.id, bank, push, null, day);
 			await dropWalletCapture(tx, ws.id, push, now);
 			return { status: "ignored" as const };
 		}
@@ -308,7 +308,8 @@ export async function recordPush(
 		await tx.update(kurojiPushCards).set(seen).where(eq(kurojiPushCards.id, card.id));
 		const accountId = card.accountId;
 		if (!accountId) {
-			await followLockedPush(tx, ws.id, bank, push, day);
+			const last = card.balance === null ? null : Number(card.balance);
+			await followLockedPush(tx, ws.id, bank, push, last, day);
 			await dropWalletCapture(tx, ws.id, push, now);
 			return { status: "ignored" as const };
 		}

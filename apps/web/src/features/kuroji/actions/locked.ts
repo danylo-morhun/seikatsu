@@ -76,13 +76,7 @@ export async function saveLockedAccount(
 	const parsed = accountSchema.safeParse(input);
 	if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid account" };
 	if (id !== null && !z.uuid().safeParse(id).success) return { error: "Account not found" };
-	const { pushBank } = parsed.data;
-	// A new follower starts from what the bank last said.
-	const known = !id && pushBank ? await locked.pushedBalance(ws.id, pushBank) : null;
-	const saved = await locked.saveLockedAccount(ws.id, id, {
-		...parsed.data,
-		balance: known ?? parsed.data.balance,
-	});
+	const saved = await locked.saveLockedAccount(ws.id, id, parsed.data);
 	return saved ? opened(ws.id, pass) : { error: "Account not found" };
 }
 

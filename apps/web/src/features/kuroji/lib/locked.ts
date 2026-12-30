@@ -16,7 +16,6 @@ import {
 	kurojiLockedAccounts,
 	kurojiLockedEntries,
 	kurojiLocks,
-	kurojiPushCards,
 	sql,
 } from "@seikatsu/db";
 import bcrypt from "bcryptjs";
@@ -273,33 +272,24 @@ export async function removeLockedEntry(workspaceId: string, id: string): Promis
 	});
 }
 
-/** The last balance a bank's pushes gave for its card with no account. */
-export async function pushedBalance(workspaceId: string, bank: string): Promise<number | null> {
-	const [card] = await db
-		.select({ balance: kurojiPushCards.balance })
-		.from(kurojiPushCards)
-		.where(
-			and(
-				eq(kurojiPushCards.workspaceId, workspaceId),
-				eq(kurojiPushCards.bank, bank),
-				sql`${kurojiPushCards.accountId} is null`,
-			),
-		)
-		.limit(1);
-	return card?.balance == null ? null : Number(card.balance);
-}
-
-/** A push about a card with no account: the locked account that follows that bank takes it. */
+/**
+ * A push about a card with no account: the locked account that follows that bank takes it.
+ * Its balance moves by the change since `lastBalance`, the one in the push before: the bank may
+ * count from another zero than the balance typed in.
+ */
 export async function followLockedPush(
 	tx: Tx,
 	workspaceId: string,
 	bank: string,
 	push: BankPush,
+	lastBalance: number | null,
 	day: string,
 ): Promise<void> {
+	const moved = push.cardAmount === null ? 0 : push.isInflow ? push.cardAmount : -push.cardAmount;
+	const change = lastBalance === null ? moved : push.balance - lastBalance;
 	const [account] = await tx
 		.update(kurojiLockedAccounts)
-		.set({ balance: push.balance.toFixed(4) })
+		.set({ balance: sql`${kurojiLockedAccounts.balance} + ${change.toFixed(4)}::numeric` })
 		.where(
 			and(
 				eq(kurojiLockedAccounts.workspaceId, workspaceId),
@@ -311,7 +301,7 @@ export async function followLockedPush(
 	await tx.insert(kurojiLockedEntries).values({
 		accountId: account.id,
 		date: day,
-		amount: (push.isInflow ? push.cardAmount : -push.cardAmount).toFixed(4),
+		amount: moved.toFixed(4),
 		description: push.description,
 	});
 }
