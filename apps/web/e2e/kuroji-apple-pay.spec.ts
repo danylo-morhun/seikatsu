@@ -142,10 +142,7 @@ test("a UAH card paying in PLN is entered in UAH, learning the bank's markup", a
 	await expect(dialog.getByLabel("Amount")).toHaveValue("102,56");
 });
 
-test("a bank notification waits with the bank's own amount, then books itself", async ({
-	page,
-	request,
-}) => {
+test("a bank notification books itself with the bank's own amount", async ({ page, request }) => {
 	await seedKey();
 	const wsId = await workspaceId();
 	const wallet = `E2E Abank ${uid()}`;
@@ -171,15 +168,14 @@ test("a bank notification waits with the bank's own amount, then books itself", 
 		});
 	expect((await notify("4 670.37")).status()).toBe(201);
 
-	await page.goto("/kuroji?capture=all");
-	const dialog = page.getByRole("dialog", { name: "New Transaction" });
-	await expect(dialog.getByRole("combobox", { name: "Paid from" })).toHaveText(wallet);
-	await expect(dialog.getByLabel("Amount")).toHaveValue("329,63");
-	await dialog.getByRole("radio", { name: "Groceries" }).click();
-	await dialog.getByRole("button", { name: "Save" }).click();
-	await expect(dialog).toBeHidden();
+	await page.goto("/kuroji?tab=transactions");
+	const row = page.getByRole("listitem").filter({ hasText: shop });
+	// By role: the row also holds a copy for the other width, hidden.
+	await expect(
+		row.getByRole("button", { name: "Category: Uncategorized Expenses, change" }),
+	).toBeVisible();
+	await expect(page.getByRole("heading", { name: /New payments/ })).toHaveCount(0);
 
-	// The payee is known now: the next one needs no tap.
 	expect((await notify("4 340.74")).status()).toBe(201);
 	const legs = await db
 		.select({ amount: transactionEntries.amount })

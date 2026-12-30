@@ -132,7 +132,7 @@ export default async function KurojiSettingsPage({
 				</SettingsSection>
 				<SettingsSection
 					title="Bank notifications"
-					description="An iPhone Shortcut sends the text of the bank's notifications here. A payee you've had before goes to its category; a new one waits in Kuroji."
+					description="An iPhone Shortcut sends the text of the bank's notifications here. A payee you've had before goes to its category; a new one goes to Uncategorized."
 				>
 					<BankPushSection
 						workspaceId={workspace.id}

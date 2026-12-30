@@ -2,7 +2,7 @@ import * as schema from "@seikatsu/db/schema";
 import { createTestDb } from "@seikatsu/db/test-utils";
 import * as ops from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { joinPushCapture, pickCard, recordPush } from "./push-intake";
+import { banksReport, joinPushCapture, pickCard, recordPush } from "./push-intake";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -99,12 +99,79 @@ describe("recordPush", () => {
 		expect((await captures())[0].state).toBe("added");
 	});
 
-	it("a new payee waits in the inbox, and the same push twice is one payment", async () => {
-		const { ws } = await seed();
-		expect(await recordPush(ws, "abank", PLAY, NOW)).toMatchObject({ status: "waiting" });
+	it("a new payee goes to Uncategorized, and the same push twice is one payment", async () => {
+		const { ws, abank } = await seed();
+		expect(await recordPush(ws, "abank", PLAY, NOW)).toMatchObject({ status: "booked" });
 		expect(await recordPush(ws, "abank", PLAY, NOW)).toEqual({ status: "duplicate" });
 		expect(await captures()).toHaveLength(1);
+		const [category] = await testDb
+			.select()
+			.from(schema.accounts)
+			.where(ops.eq(schema.accounts.name, "Uncategorized Expenses"));
+		const rows = await entries();
+		expect(rows).toHaveLength(2);
+		expect(rows.find((e) => e.accountId === abank.id)?.amount).toBe("-329.6300");
+		expect(rows.find((e) => e.accountId === category.id)?.amount).toBe("30.0000");
+	});
+
+	it("money in books as income, from the same place as last time", async () => {
+		const { ws, abank } = await seed();
+		const income = async (name: string) => {
+			const [a] = await testDb
+				.select()
+				.from(schema.accounts)
+				.where(ops.eq(schema.accounts.name, name));
+			return a;
+		};
+		const paidIn = (balance: string) => `+540.00 ₴\nФренд\nБаланс: ${balance} ₴`;
+		expect(await recordPush(ws, "abank", paidIn("540.00"), NOW)).toMatchObject({
+			status: "booked",
+		});
+		const rows = await entries();
+		expect(rows.find((e) => e.accountId === abank.id)).toMatchObject({
+			amount: "540.0000",
+			baseAmount: "48.6000",
+		});
+		const fallback = await income("Uncategorized Income");
+		expect(rows.find((e) => e.accountId === fallback.id)).toMatchObject({
+			amount: "-48.6000",
+			baseAmount: "-48.6000",
+		});
+
+		// Filed by hand since then: the next one follows it.
+		const [side] = await testDb
+			.insert(schema.accounts)
+			.values({ workspaceId: ws.id, name: "Side jobs", type: "INCOME", currency: "PLN" })
+			.returning();
+		await testDb
+			.update(schema.transactionEntries)
+			.set({ accountId: side.id })
+			.where(ops.eq(schema.transactionEntries.accountId, fallback.id));
+		await recordPush(ws, "abank", paidIn("1 080.00"), NOW);
+		expect((await entries()).filter((e) => e.accountId === side.id)).toHaveLength(2);
+	});
+
+	it("the Wallet's report of a card with no account leaves the inbox", async () => {
+		const { ws } = await seed();
+		await recordPush(ws, "abank", FROM_OWN, NOW);
+		await testDb.insert(schema.kurojiCaptures).values({
+			workspaceId: ws.id,
+			amount: "200.0000",
+			currency: "UAH",
+			merchant: "Shop",
+			paidAt: NOW,
+		});
+		const spent = "-200.00 ₴\nСільпо\nБаланс: -1 200.00 ₴";
+		expect(await recordPush(ws, "abank", spent, NOW)).toEqual({ status: "ignored" });
+		expect((await captures())[0].state).toBe("dismissed");
 		expect(await entries()).toHaveLength(0);
+	});
+
+	it("says whether a bank reports payments here", async () => {
+		const { ws } = await seed();
+		expect(await banksReport(ws.id)).toBe(true);
+		await testDb.delete(schema.kurojiPushCards);
+		expect(await banksReport(ws.id)).toBe(false);
 	});
 
 	it("a card with no account records no payment", async () => {
