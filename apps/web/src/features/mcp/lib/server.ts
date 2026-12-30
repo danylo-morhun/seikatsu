@@ -50,7 +50,7 @@ export function buildServer(caller: Caller): McpServer {
 				inputSchema: z.object(def.input),
 				annotations: {
 					readOnlyHint: !def.write,
-					destructiveHint: false,
+					destructiveHint: def.destructive ?? false,
 					idempotentHint: def.write ? (def.idempotent ?? false) : true,
 					openWorldHint: false,
 				},
