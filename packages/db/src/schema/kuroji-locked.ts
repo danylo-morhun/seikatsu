@@ -1,5 +1,5 @@
 import { date, index, integer, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { workspaces } from "./kuroji";
+import { accounts, workspaces } from "./kuroji";
 
 // Accounts behind a PIN. They live apart from `accounts`, so no balance, chart, search, export
 // or MCP tool can reach them by accident.
@@ -23,6 +23,10 @@ export const kurojiLockedAccounts = pgTable(
 			.notNull()
 			.references(() => workspaces.id, { onDelete: "cascade" }),
 		name: text("name").notNull(),
+		/** A credit (bank card, loan) or a debt to a person. */
+		kind: text("kind", { enum: ["credit", "debt"] })
+			.notNull()
+			.default("credit"),
 		currency: text("currency").notNull(),
 		balance: numeric("balance", { precision: 19, scale: 4 }).notNull().default("0"),
 		/** The bank whose pushes for a card with no account (kuroji_push_cards) belong here. */
@@ -30,6 +34,11 @@ export const kurojiLockedAccounts = pgTable(
 		/** Day of the month a payment is due, and how much. */
 		dueDay: integer("due_day"),
 		dueAmount: numeric("due_amount", { precision: 19, scale: 4 }),
+		/** Category whose transactions pay this debt off, counted when added after `linkedAt`. */
+		linkedAccountId: uuid("linked_account_id").references(() => accounts.id, {
+			onDelete: "set null",
+		}),
+		linkedAt: timestamp("linked_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	},
 	(t) => [index("kuroji_locked_accounts_workspace_idx").on(t.workspaceId)],

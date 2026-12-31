@@ -33,6 +33,8 @@ export const workspaces = pgTable(
 		onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
 		/** The home's widgets in order (id, size, hidden); null = the default: see web features/home/lib/dashboard.ts. */
 		dashboard: jsonb("dashboard").$type<{ id: string; size: string; hidden?: boolean }[]>(),
+		/** Contributions due each month there is taxed income, base currency (Kuroji's taxes). */
+		monthlyContributions: numeric("monthly_contributions", { precision: 19, scale: 4 }),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	},
@@ -53,6 +55,10 @@ export const accounts = pgTable(
 		type: accountTypeEnum("type").notNull(),
 		currency: text("currency").notNull(),
 		budget: numeric("budget", { precision: 19, scale: 4 }),
+		/** INCOME: percent of it that goes to tax. Sub-accounts without their own use it too. */
+		taxRate: numeric("tax_rate", { precision: 5, scale: 2 }),
+		/** EXPENSE: money here pays the tax or the contributions. Covers its sub-accounts. */
+		paysTax: boolean("pays_tax").notNull().default(false),
 		hiddenFromDashboard: boolean("hidden_from_dashboard").notNull().default(false),
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
