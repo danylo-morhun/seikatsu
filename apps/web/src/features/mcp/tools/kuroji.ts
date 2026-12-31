@@ -17,6 +17,8 @@ import {
 } from "@/features/kuroji/actions/data";
 import { createFund, deleteFund, updateFund } from "@/features/kuroji/actions/plan";
 import { getPlan } from "@/features/kuroji/actions/plan-data";
+import { getTaxSettings, getTaxView } from "@/features/kuroji/actions/tax-data";
+import { saveTaxes } from "@/features/kuroji/actions/taxes";
 import { createTransaction, deleteTransaction } from "@/features/kuroji/actions/transactions";
 import { getMonthlyTrends } from "@/features/kuroji/actions/trends";
 import { day } from "./shell";
@@ -126,7 +128,7 @@ export const kurojiTools = [
 		name: "kuroji_plan",
 		title: "Kuroji month plan",
 		description:
-			"The Plan tab for one month (default this one): planned vs actual per category, pace through the month, upcoming recurring payments, funds (savings goals) and totals (income plan, expense plan, free). Base currency.",
+			"The Plan tab for one month (default this one): planned vs actual per category, pace through the month, upcoming recurring payments, funds (savings goals) and totals (income plan, expense plan, free). Base currency. With taxes set up (kuroji_taxes), totals are after tax and leave tax payments out of spending; rows are not changed.",
 		input: { month: month.optional() },
 		run: async ({ month: m }, { ws, today }) => {
 			const {
@@ -140,9 +142,54 @@ export const kurojiTools = [
 	tool({
 		name: "kuroji_trends",
 		title: "Kuroji monthly flow",
-		description: "Income and expenses per month for the last `months` months (base currency).",
+		description:
+			"Income (before tax) and expenses (tax payments included) per month for the last `months` months (base currency).",
 		input: { months: z.number().int().min(1).max(36).default(6) },
 		run: ({ months }, { ws }) => getMonthlyTrends(ws.id, undefined, undefined, months),
+	}),
+	tool({
+		name: "kuroji_taxes",
+		title: "Kuroji taxes",
+		description:
+			"Tax settings (percent per income account, monthly contributions, categories that pay tax) and this month's tax: `tax` on income so far, `paid`, and `toSetAside`, still to be paid. Base currency. `thisMonth` is null when no income has a rate.",
+		input: {},
+		run: async (_a, { ws, today }) => {
+			const settings = await getTaxSettings(ws.id);
+			return {
+				monthlyContributions: settings.contributions,
+				rates: settings.accounts
+					.filter((a) => a.type === "INCOME" && a.taxRate !== null)
+					.map((a) => ({ id: a.id, name: a.name, rate: a.taxRate })),
+				paymentCategories: settings.accounts
+					.filter((a) => a.type === "EXPENSE" && a.paysTax)
+					.map((a) => ({ id: a.id, name: a.name })),
+				thisMonth: await getTaxView(settings, `${today.slice(0, 7)}-01`, today, today),
+			};
+		},
+	}),
+	tool({
+		name: "kuroji_set_taxes",
+		title: "Set up Kuroji taxes",
+		description:
+			"Change tax settings; only the fields passed change. `rates`: percent of an INCOME account that goes to tax (null = none of its own). `monthlyContributions`: a fixed amount due each month with taxed income. `paymentCategoryIds`: the full list of EXPENSE accounts whose transactions pay tax. Ids from kuroji_accounts.",
+		input: {
+			rates: z
+				.array(z.object({ accountId: z.uuid(), rate: z.number().min(0).max(100).nullable() }))
+				.max(200)
+				.optional(),
+			monthlyContributions: z.number().min(0).max(1e9).optional(),
+			paymentCategoryIds: z.array(z.uuid()).max(200).optional(),
+		},
+		write: true,
+		idempotent: true,
+		run: async ({ rates, monthlyContributions, paymentCategoryIds }, { ws }) => {
+			const now = await getTaxSettings(ws.id);
+			return saveTaxes(ws.id, {
+				rates: rates ?? [],
+				contributions: monthlyContributions ?? now.contributions,
+				paymentIds: paymentCategoryIds ?? now.accounts.filter((a) => a.paysTax).map((a) => a.id),
+			});
+		},
 	}),
 	tool({
 		name: "kuroji_tags",
