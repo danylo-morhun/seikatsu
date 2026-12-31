@@ -15,6 +15,7 @@ import {
 import { addDays, format } from "date-fns";
 import { auth } from "@/auth";
 import { getBalances } from "@/features/kuroji/actions/balances";
+import { getTaxMonths, getTaxSettings } from "@/features/kuroji/actions/tax-data";
 import { displayBalance } from "@/features/kuroji/lib/balance";
 import { parseLocal } from "@/features/kuroji/lib/dates";
 import { getRates } from "@/features/kuroji/lib/exchange-rates";
@@ -28,6 +29,7 @@ import {
 	type PlanAccount,
 	shiftMonth,
 } from "@/features/kuroji/lib/plan";
+import { plannedTax, sumTaxes, within } from "@/features/kuroji/lib/tax";
 import { getOwnedWorkspace } from "@/lib/session";
 import { getUserToday } from "@/lib/timezone";
 
@@ -56,29 +58,34 @@ export async function getPlan(workspaceId: string, month: string) {
 	const progress = monthProgress(month, today);
 	const prevMonthEnd = monthBounds(shiftMonth(month, -1)).to;
 
-	const [all, balances, balancesAtStart, overrideRows, recurring, fundRows] = await Promise.all([
-		db
-			.select()
-			.from(accounts)
-			.where(and(eq(accounts.workspaceId, ws.id), isNull(accounts.archivedAt))),
-		getBalances(ws.id, from, to),
-		getBalances(ws.id, undefined, prevMonthEnd),
-		db
-			.select({ accountId: kurojiBudgetMonths.accountId, amount: kurojiBudgetMonths.amount })
-			.from(kurojiBudgetMonths)
-			.innerJoin(accounts, eq(accounts.id, kurojiBudgetMonths.accountId))
-			.where(and(eq(accounts.workspaceId, ws.id), eq(kurojiBudgetMonths.month, from))),
-		db
-			.select()
-			.from(recurringTransactions)
-			.where(
-				and(eq(recurringTransactions.workspaceId, ws.id), eq(recurringTransactions.isActive, true)),
-			),
-		db
-			.select()
-			.from(kurojiFunds)
-			.where(and(eq(kurojiFunds.workspaceId, ws.id), gte(kurojiFunds.dueDate, from))),
-	]);
+	const [all, balances, balancesAtStart, overrideRows, recurring, fundRows, taxSettings] =
+		await Promise.all([
+			db
+				.select()
+				.from(accounts)
+				.where(and(eq(accounts.workspaceId, ws.id), isNull(accounts.archivedAt))),
+			getBalances(ws.id, from, to),
+			getBalances(ws.id, undefined, prevMonthEnd),
+			db
+				.select({ accountId: kurojiBudgetMonths.accountId, amount: kurojiBudgetMonths.amount })
+				.from(kurojiBudgetMonths)
+				.innerJoin(accounts, eq(accounts.id, kurojiBudgetMonths.accountId))
+				.where(and(eq(accounts.workspaceId, ws.id), eq(kurojiBudgetMonths.month, from))),
+			db
+				.select()
+				.from(recurringTransactions)
+				.where(
+					and(
+						eq(recurringTransactions.workspaceId, ws.id),
+						eq(recurringTransactions.isActive, true),
+					),
+				),
+			db
+				.select()
+				.from(kurojiFunds)
+				.where(and(eq(kurojiFunds.workspaceId, ws.id), gte(kurojiFunds.dueDate, from))),
+			getTaxSettings(ws.id),
+		]);
 
 	const byId = new Map(all.map((a) => [a.id, a]));
 	const planAccounts: PlanAccount[] = all.map((a) => ({
@@ -181,6 +188,30 @@ export async function getPlan(workspaceId: string, month: string) {
 		assetBalance(balancesAtStart),
 	).map((f) => ({ ...f, accountName: byId.get(f.accountId)?.name ?? "" }));
 
+	// With taxed income, the totals are after tax: the tax leaves the income, and the categories
+	// that pay it leave the spending. Rows keep their own figures.
+	const taxes = taxSettings.on
+		? {
+				planned: plannedTax(plan, taxSettings.accounts, taxSettings.contributions),
+				// The income total has only planned income, so only its tax comes off.
+				actual: sumTaxes(
+					await getTaxMonths(
+						taxSettings,
+						from,
+						to,
+						within(taxSettings.accounts, new Set(plan.income.map((r) => r.accountId))),
+					),
+					taxSettings.contributions,
+				),
+			}
+		: null;
+	const totals = {
+		incomePlan: plan.totals.incomePlan - (taxes?.planned.tax ?? 0),
+		incomeActual: plan.totals.incomeActual - (taxes?.actual.tax ?? 0),
+		expensePlan: plan.totals.expensePlan - (taxes?.planned.paid ?? 0),
+		expenseActual: plan.totals.expenseActual - (taxes?.actual.paid ?? 0),
+	};
+
 	const instalments = funds.reduce((s, f) => s + f.instalment, 0);
 
 	return {
@@ -192,10 +223,12 @@ export async function getPlan(workspaceId: string, month: string) {
 		upcoming,
 		funds,
 		totals: {
-			...plan.totals,
+			...totals,
 			instalments,
-			free: plan.totals.incomePlan - plan.totals.expensePlan - instalments,
+			free: totals.incomePlan - totals.expensePlan - instalments,
 		},
+		/** Null until some income has a tax rate; else `totals` are after tax. */
+		taxes,
 		/** For the fund form: where trip money can sit. */
 		assetAccounts: all
 			.filter((a) => a.type === "ASSET" && !a.hiddenFromDashboard)

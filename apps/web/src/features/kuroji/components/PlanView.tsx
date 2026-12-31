@@ -135,7 +135,7 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 						/>
 						<MoneyFigure
 							index={1}
-							label="Income"
+							label={data.taxes ? "Income after tax" : "Income"}
 							value={totals.incomeActual}
 							currency={currency}
 							tone="positive"
@@ -147,7 +147,7 @@ export function PlanView({ data, workspaceId, empty }: Props) {
 						/>
 						<MoneyFigure
 							index={2}
-							label="Spent"
+							label={data.taxes ? "Spent, without taxes" : "Spent"}
 							value={totals.expenseActual}
 							currency={currency}
 							tone={
