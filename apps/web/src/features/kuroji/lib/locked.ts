@@ -4,6 +4,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
+	accounts,
 	and,
 	asc,
 	db,
@@ -13,10 +14,14 @@ import {
 	gte,
 	inArray,
 	isNotNull,
+	isNull,
 	kurojiLockedAccounts,
 	kurojiLockedEntries,
 	kurojiLocks,
 	sql,
+	transactionEntries,
+	transactions,
+	workspaces,
 } from "@seikatsu/db";
 import bcrypt from "bcryptjs";
 import type { BankPush } from "./bank-push";
@@ -125,16 +130,61 @@ export async function enterPin(
 	});
 }
 
+/** "credit" = a card or a loan, "debt" = owed to a person. */
+export type LockedKind = "credit" | "debt";
+
 export type LockedAccount = {
 	id: string;
+	kind: LockedKind;
 	name: string;
 	currency: string;
 	balance: number;
 	pushBank: string | null;
 	dueDay: number | null;
 	dueAmount: number | null;
-	entries: { id: string; date: string; amount: number; description: string }[];
+	/** The category whose transactions pay it off by themselves. */
+	linkedAccountId: string | null;
+	/** `linked` ones are ordinary transactions: they change in Kuroji, not here. */
+	entries: { id: string; date: string; amount: number; description: string; linked: boolean }[];
 };
+
+/**
+ * Transactions in a debt's category added after it was linked, newest first. Read from the
+ * ledger each time, so an edited or deleted one is right here too. The ledger never reads back.
+ */
+async function linkedPayments(
+	workspaceId: string,
+	accountId: string,
+	linkedAt: Date,
+	source: Pick<Tx, "select"> = db,
+) {
+	const rows = await source
+		.select({
+			id: transactionEntries.id,
+			date: transactions.date,
+			amount: transactionEntries.baseAmount,
+			description: transactions.description,
+		})
+		.from(transactionEntries)
+		.innerJoin(transactions, eq(transactions.id, transactionEntries.transactionId))
+		.where(
+			and(
+				eq(transactions.workspaceId, workspaceId),
+				eq(transactionEntries.accountId, accountId),
+				gt(transactions.createdAt, linkedAt),
+			),
+		)
+		.orderBy(desc(transactions.date), desc(transactions.createdAt));
+	return rows.map((r) => ({
+		id: r.id,
+		date: r.date,
+		amount: Number(r.amount),
+		description: r.description ?? "",
+		linked: true,
+	}));
+}
+
+const sumOf = (rows: { amount: number }[]) => rows.reduce((s, r) => s + r.amount, 0);
 
 export async function lockedAccounts(workspaceId: string): Promise<LockedAccount[]> {
 	const rows = await db
@@ -143,51 +193,119 @@ export async function lockedAccounts(workspaceId: string): Promise<LockedAccount
 		.where(eq(kurojiLockedAccounts.workspaceId, workspaceId))
 		.orderBy(asc(kurojiLockedAccounts.createdAt));
 	return Promise.all(
-		rows.map(async (a) => ({
-			id: a.id,
-			name: a.name,
-			currency: a.currency,
-			balance: Number(a.balance),
-			pushBank: a.pushBank,
-			dueDay: a.dueDay,
-			dueAmount: a.dueAmount === null ? null : Number(a.dueAmount),
-			entries: (
-				await db
-					.select()
-					.from(kurojiLockedEntries)
-					.where(eq(kurojiLockedEntries.accountId, a.id))
-					.orderBy(desc(kurojiLockedEntries.date), desc(kurojiLockedEntries.createdAt))
-					.limit(ENTRIES_SHOWN)
-			).map((e) => ({
-				id: e.id,
-				date: e.date,
-				amount: Number(e.amount),
-				description: e.description,
-			})),
-		})),
+		rows.map(async (a) => {
+			const linked =
+				a.linkedAccountId && a.linkedAt
+					? await linkedPayments(workspaceId, a.linkedAccountId, a.linkedAt)
+					: [];
+			const own = await db
+				.select()
+				.from(kurojiLockedEntries)
+				.where(eq(kurojiLockedEntries.accountId, a.id))
+				.orderBy(desc(kurojiLockedEntries.date), desc(kurojiLockedEntries.createdAt))
+				.limit(ENTRIES_SHOWN);
+			return {
+				id: a.id,
+				kind: a.kind,
+				name: a.name,
+				currency: a.currency,
+				balance: Number(a.balance) + sumOf(linked),
+				linkedAccountId: a.linkedAccountId,
+				pushBank: a.pushBank,
+				dueDay: a.dueDay,
+				dueAmount: a.dueAmount === null ? null : Number(a.dueAmount),
+				entries: [
+					...linked,
+					...own.map((e) => ({
+						id: e.id,
+						date: e.date,
+						amount: Number(e.amount),
+						description: e.description,
+						linked: false,
+					})),
+				]
+					.sort((x, y) => y.date.localeCompare(x.date))
+					.slice(0, ENTRIES_SHOWN),
+			};
+		}),
 	);
 }
 
+/** Categories a debt can follow: they are counted in the base currency. */
+export async function linkChoices(workspaceId: string): Promise<{ id: string; name: string }[]> {
+	return db
+		.select({ id: accounts.id, name: accounts.name })
+		.from(accounts)
+		.where(
+			and(
+				eq(accounts.workspaceId, workspaceId),
+				eq(accounts.type, "EXPENSE"),
+				isNull(accounts.archivedAt),
+			),
+		)
+		.orderBy(asc(accounts.name));
+}
+
 export type LockedAccountInput = {
+	kind: LockedKind;
 	name: string;
 	currency: string;
 	balance: number;
 	pushBank: string | null;
 	dueDay: number | null;
 	dueAmount: number | null;
+	linkedAccountId: string | null;
 };
 
-/** `id` null = a new one. False when the account isn't this workspace's. */
+/** `id` null = a new one. False when the account or its category isn't this workspace's. */
 export async function saveLockedAccount(
 	workspaceId: string,
 	id: string | null,
 	input: LockedAccountInput,
 ): Promise<boolean> {
 	return db.transaction(async (tx) => {
+		const link = input.linkedAccountId;
+		if (link) {
+			const [category] = await tx
+				.select({ id: accounts.id })
+				.from(accounts)
+				.innerJoin(workspaces, eq(workspaces.id, accounts.workspaceId))
+				.where(
+					and(
+						eq(accounts.id, link),
+						eq(accounts.workspaceId, workspaceId),
+						eq(accounts.type, "EXPENSE"),
+						eq(workspaces.baseCurrency, input.currency),
+					),
+				);
+			if (!category) return false;
+		}
+		const [before] = id
+			? await tx
+					.select()
+					.from(kurojiLockedAccounts)
+					.where(
+						and(eq(kurojiLockedAccounts.id, id), eq(kurojiLockedAccounts.workspaceId, workspaceId)),
+					)
+					.for("update")
+			: [];
+		// The balance typed in already has the payments made so far, so counting starts anew. With
+		// neither the balance nor the category changed, the old start stays.
+		const paid =
+			before?.linkedAccountId && before.linkedAt
+				? sumOf(await linkedPayments(workspaceId, before.linkedAccountId, before.linkedAt, tx))
+				: 0;
+		const same =
+			before &&
+			before.linkedAccountId === link &&
+			Math.abs(Number(before.balance) + paid - input.balance) < 0.005;
 		const values = {
+			kind: input.kind,
+			linkedAccountId: link,
+			linkedAt: same ? before.linkedAt : link ? new Date() : null,
 			name: input.name,
 			currency: input.currency,
-			balance: input.balance.toFixed(4),
+			balance: same ? before.balance : input.balance.toFixed(4),
 			pushBank: input.pushBank,
 			dueDay: input.dueDay,
 			dueAmount: input.dueAmount?.toFixed(4) ?? null,
@@ -322,8 +440,13 @@ export async function lockedDue(
 	workspaceId: string,
 	today: string,
 ): Promise<{ key: string; daysLeft: 0 | 3 }[]> {
-	const accounts = await db
-		.select({ id: kurojiLockedAccounts.id, dueDay: kurojiLockedAccounts.dueDay })
+	const withDueDay = await db
+		.select({
+			id: kurojiLockedAccounts.id,
+			dueDay: kurojiLockedAccounts.dueDay,
+			linkedAccountId: kurojiLockedAccounts.linkedAccountId,
+			linkedAt: kurojiLockedAccounts.linkedAt,
+		})
 		.from(kurojiLockedAccounts)
 		.where(
 			and(
@@ -331,7 +454,7 @@ export async function lockedDue(
 				isNotNull(kurojiLockedAccounts.dueDay),
 			),
 		);
-	const due = accounts.flatMap((a) =>
+	const due = withDueDay.flatMap((a) =>
 		([0, 3] as const).flatMap((daysLeft) => {
 			const day = plusDays(today, daysLeft);
 			return a.dueDay && dueDate(day, a.dueDay) === day ? [{ id: a.id, day, daysLeft }] : [];
@@ -351,6 +474,11 @@ export async function lockedDue(
 				gte(kurojiLockedEntries.date, plusDays(today, -31)),
 			),
 		);
+	for (const a of withDueDay) {
+		if (!a.linkedAccountId || !a.linkedAt || !due.some((d) => d.id === a.id)) continue;
+		const linked = await linkedPayments(workspaceId, a.linkedAccountId, a.linkedAt);
+		for (const p of linked) if (p.amount > 0) paid.push({ accountId: a.id, date: p.date });
+	}
 	return due
 		.filter((d) => !paid.some((p) => p.accountId === d.id && p.date > plusDays(d.day, -25)))
 		.map((d) => ({ key: `kuroji:reminder:${d.id}:${d.day}:${d.daysLeft}`, daysLeft: d.daysLeft }));

@@ -21,6 +21,8 @@ const PIN = "280461";
 const NOW = new Date("2026-10-10T12:00:00Z");
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 const CARD = {
+	kind: "credit" as const,
+	linkedAccountId: null,
 	name: "Card",
 	currency: "UAH",
 	balance: -1000,
@@ -46,6 +48,7 @@ describe("locked accounts", () => {
 		testDb = await createTestDb();
 	}, 30_000);
 	beforeEach(async () => {
+		await testDb.delete(schema.transactions);
 		await testDb.delete(schema.workspaces);
 		ws = await makeWorkspace("user-1");
 	});
@@ -123,6 +126,58 @@ describe("locked accounts", () => {
 		await recordPush(ws, "abank", " +20.00 ₴\nЗi своєї картки\nБаланс: -880.00 ₴", NOW);
 		expect((await read()).balance).toBe(-975);
 		expect((await read()).entries.map((e) => e.amount).sort((a, b) => a - b)).toEqual([5, 20]);
+	});
+
+	it("transactions in the linked category pay a debt off, and only later ones", async () => {
+		const [category, wallet] = await testDb
+			.insert(schema.accounts)
+			.values([
+				{ workspaceId: ws.id, name: "Friend", type: "EXPENSE", currency: "PLN" },
+				{ workspaceId: ws.id, name: "Wallet", type: "ASSET", currency: "PLN" },
+			])
+			.returning();
+		const pay = async (amount: number, createdAt: Date) => {
+			const [t] = await testDb
+				.insert(schema.transactions)
+				.values({ workspaceId: ws.id, date: "2026-11-28", createdAt })
+				.returning();
+			const entry = { transactionId: t.id, currency: "PLN" };
+			await testDb.insert(schema.transactionEntries).values([
+				{ ...entry, accountId: category.id, amount: `${amount}`, baseAmount: `${amount}` },
+				{ ...entry, accountId: wallet.id, amount: `${-amount}`, baseAmount: `${-amount}` },
+			]);
+			return t.id;
+		};
+		const debt = {
+			...CARD,
+			kind: "debt" as const,
+			currency: "PLN",
+			linkedAccountId: category.id,
+		};
+		const read = async () => (await locked.lockedAccounts(ws.id))[0];
+		const soon = () => new Date(Date.now() + 60_000);
+
+		await pay(70, new Date(Date.now() - 60_000));
+		expect(await locked.saveLockedAccount(ws.id, null, debt)).toBe(true);
+		expect((await read()).balance).toBe(-1000);
+		const paid = await pay(300, soon());
+		expect(await read()).toMatchObject({ balance: -700, entries: [{ amount: 300, linked: true }] });
+		expect(await locked.lockedDue(ws.id, "2026-11-30")).toEqual([]);
+
+		// A new name keeps the count; deleting the transaction takes its payment back.
+		await locked.saveLockedAccount(ws.id, (await read()).id, {
+			...debt,
+			name: "New",
+			balance: -700,
+		});
+		expect((await read()).balance).toBe(-700);
+		await testDb.delete(schema.transactions).where(ops.eq(schema.transactions.id, paid));
+		expect((await read()).balance).toBe(-1000);
+
+		// Another user's category, or one counted in another currency, can't be linked.
+		const other = await makeWorkspace("user-2");
+		expect(await locked.saveLockedAccount(other.id, null, debt)).toBe(false);
+		expect(await locked.saveLockedAccount(ws.id, null, { ...debt, currency: "UAH" })).toBe(false);
 	});
 
 	it("reminds three days ahead and on the day, unless paid", async () => {

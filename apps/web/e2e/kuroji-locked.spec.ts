@@ -29,7 +29,7 @@ test("locked accounts open with the PIN only and stay out of the page", async ({
 	await expect(dialog).toContainText("Repeat the PIN");
 	await dialog.getByLabel("PIN").fill(PIN);
 
-	await dialog.getByRole("button", { name: "Add account" }).click();
+	await dialog.getByRole("button", { name: "Add credit" }).click();
 	await dialog.getByLabel("Name").fill("E2E locked");
 	await dialog.getByLabel("Balance").fill("-1 000");
 	await dialog.getByRole("button", { name: "Save" }).click();
@@ -37,6 +37,13 @@ test("locked accounts open with the PIN only and stay out of the page", async ({
 	await dialog.getByLabel(/^Amount/).fill("250");
 	await dialog.getByRole("button", { name: "Save" }).click();
 	await expect(dialog.getByRole("region", { name: "E2E locked" })).toContainText("-750,00");
+
+	await dialog.getByRole("button", { name: "Add debt" }).click();
+	await dialog.getByLabel("Name").fill("E2E debt");
+	await dialog.getByLabel("Left to pay").fill("600");
+	await dialog.getByLabel("Monthly payment").fill("100");
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await expect(dialog.getByRole("region", { name: "E2E debt" })).toContainText("Paid off around");
 
 	// Closed, it is locked again.
 	await page.keyboard.press("Escape");
