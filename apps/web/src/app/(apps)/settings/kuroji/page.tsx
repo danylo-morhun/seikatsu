@@ -12,6 +12,7 @@ import {
 	getRecurringTransactions,
 	initializeWorkspace,
 } from "@/features/kuroji/actions/data";
+import { getTaxSettings } from "@/features/kuroji/actions/tax-data";
 import { AccountsOverview } from "@/features/kuroji/components/AccountsOverview";
 import { AddAccountModal } from "@/features/kuroji/components/AddAccountModal";
 import { AddRecurringModal } from "@/features/kuroji/components/AddRecurringModal";
@@ -26,11 +27,13 @@ import { BankRulesManager } from "@/features/kuroji/components/BankRulesManager"
 import { BinanceSection } from "@/features/kuroji/components/BinanceSection";
 import { Privat24ImportSection } from "@/features/kuroji/components/Privat24ImportSection";
 import { RecurringTransactionsList } from "@/features/kuroji/components/RecurringTransactionsList";
+import { TaxSettingsForm } from "@/features/kuroji/components/TaxSettingsForm";
 import { WorkspaceSettingsForm } from "@/features/kuroji/components/WorkspaceSettingsForm";
 
 const SECTIONS = [
 	{ id: "general", label: "General" },
 	{ id: "accounts", label: "Accounts" },
+	{ id: "taxes", label: "Taxes" },
 	{ id: "recurring", label: "Recurring" },
 	{ id: "banks", label: "Banks & import" },
 ] as const;
@@ -90,6 +93,23 @@ export default async function KurojiSettingsPage({
 				</SettingsSection>
 				<ArchivedAccountsList accounts={allAccounts.filter((a) => a.archivedAt !== null)} />
 			</>
+		);
+	} else if (section === "taxes") {
+		const taxes = await getTaxSettings(workspace.id);
+		const named = (type: "INCOME" | "EXPENSE") =>
+			taxes.accounts
+				.filter((a) => a.type === type && !a.hidden)
+				.sort((a, b) => a.name.localeCompare(b.name));
+		body = (
+			<SettingsSection description="With a rate on some income, Kuroji shows income after tax and how much to set aside until it is paid.">
+				<TaxSettingsForm
+					workspaceId={workspace.id}
+					currency={workspace.baseCurrency}
+					contributions={taxes.contributions}
+					income={named("INCOME").map(({ id, name, taxRate }) => ({ id, name, taxRate }))}
+					expense={named("EXPENSE").map(({ id, name, paysTax }) => ({ id, name, paysTax }))}
+				/>
+			</SettingsSection>
 		);
 	} else if (section === "recurring") {
 		const recurringItems = await getRecurringTransactions(workspace.id);
