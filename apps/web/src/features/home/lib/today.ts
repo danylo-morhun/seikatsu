@@ -26,6 +26,7 @@ import { getHabits as getAllHabits } from "@/features/keizoku/actions/habits";
 import { getDueToday } from "@/features/keizoku/actions/logs";
 import { getBalances } from "@/features/kuroji/actions/balances";
 import { hasAnyTransactions } from "@/features/kuroji/actions/data";
+import { getTaxMonths, getTaxSettings } from "@/features/kuroji/actions/tax-data";
 import { displayBalance, rollupRoots } from "@/features/kuroji/lib/balance";
 import { getGhostDue, getViewCounts } from "@/features/kyuu/actions/applications";
 import { getProjects } from "@/features/seiryu/actions/projects";
@@ -59,16 +60,21 @@ function totalOf(balances: Balances, type: string, skipOpening = false) {
 
 /** Net worth today and what the month and the day have cost, as Kuroji's overview counts them. */
 async function getMoney(ws: Workspace, today: string): Promise<MoneyToday> {
-	const [month, day] = await Promise.all([
+	const [month, day, taxSettings] = await Promise.all([
 		getBalances(ws.id, `${today.slice(0, 7)}-01`, today),
 		getBalances(ws.id, today, today),
+		getTaxSettings(ws.id),
 	]);
+	// Paying tax isn't spending there either.
+	const taxes = await getTaxMonths(taxSettings, `${today.slice(0, 7)}-01`, today);
+	const taxesToday = taxes.length > 0 ? await getTaxMonths(taxSettings, today, today) : [];
+	const paid = (months: typeof taxes) => months.reduce((s, m) => s + m.paid, 0);
 	return {
 		currency: ws.baseCurrency,
 		netWorth:
 			totalOf(month, "ASSET") - displayBalance("LIABILITY", totalOf(month, "LIABILITY", true)),
-		spentThisMonth: displayBalance("EXPENSE", totalOf(month, "EXPENSE")),
-		spentToday: displayBalance("EXPENSE", totalOf(day, "EXPENSE")),
+		spentThisMonth: displayBalance("EXPENSE", totalOf(month, "EXPENSE")) - paid(taxes),
+		spentToday: displayBalance("EXPENSE", totalOf(day, "EXPENSE")) - paid(taxesToday),
 	};
 }
 

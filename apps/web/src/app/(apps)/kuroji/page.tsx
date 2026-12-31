@@ -17,6 +17,7 @@ import {
 	initializeWorkspace,
 } from "@/features/kuroji/actions/data";
 import { getPlan, getPlanSuggestions } from "@/features/kuroji/actions/plan-data";
+import { getTaxMonths, getTaxSettings, getTaxView } from "@/features/kuroji/actions/tax-data";
 import { getMonthlyTrends } from "@/features/kuroji/actions/trends";
 import { AccountsOverview } from "@/features/kuroji/components/AccountsOverview";
 import { BankSyncNotice } from "@/features/kuroji/components/BankSyncNotice";
@@ -35,6 +36,7 @@ import { periodAfterSync } from "@/features/kuroji/lib/bank-health";
 import { parseLocal } from "@/features/kuroji/lib/dates";
 import { asOfLabel, periodQuery, resolvePeriod } from "@/features/kuroji/lib/period";
 import { generateDueForWorkspace } from "@/features/kuroji/lib/recurring-runner";
+import { flowAfterTax } from "@/features/kuroji/lib/tax";
 import type { TransactionFilters } from "@/features/kuroji/lib/transaction-filters";
 import { getUserToday } from "@/lib/timezone";
 
@@ -116,7 +118,7 @@ export default async function KurojiPage({
 		const trendParam = rawTrend === "3m" || rawTrend === "1y" ? rawTrend : "6m";
 		const trendMonths = trendParam === "3m" ? 3 : trendParam === "1y" ? 12 : 6;
 
-		const [balances, trendData, started, bankProblem] = await Promise.all([
+		const [balances, trends, started, bankProblem, taxSettings] = await Promise.all([
 			getBalances(workspace.id, from, to),
 			getMonthlyTrends(
 				workspace.id,
@@ -126,7 +128,16 @@ export default async function KurojiPage({
 			),
 			hasAnyTransactions(workspace.id),
 			getBankProblem(workspace.id),
+			getTaxSettings(workspace.id),
 		]);
+		const firstTrend = trends[0]?.month;
+		const [taxes, taxMonths] = await Promise.all([
+			getTaxView(taxSettings, from, to, today),
+			firstTrend
+				? getTaxMonths(taxSettings, `${firstTrend}-01`, hasDateFilter ? to : undefined)
+				: [],
+		]);
+		const trendData = flowAfterTax(trends, taxMonths, taxSettings.contributions);
 
 		// Each entry counted once: rollup roots only (a child under a same-type parent is
 		// already in the parent's balance; one under another type's parent is not).
@@ -173,6 +184,7 @@ export default async function KurojiPage({
 								liabilities={liabilities}
 								income={income}
 								expenses={expenses}
+								taxes={taxes}
 							/>
 						</div>
 

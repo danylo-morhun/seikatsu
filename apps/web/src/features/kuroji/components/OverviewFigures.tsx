@@ -1,4 +1,5 @@
 import { Figure, type FigureProps, Figures } from "@/components/Figures";
+import type { TaxView } from "@/features/kuroji/actions/tax-data";
 import { AnimatedAmount } from "@/features/kuroji/components/AnimatedAmount";
 import { LockedAccounts } from "@/features/kuroji/components/LockedAccounts";
 import { formatCurrency } from "@/features/kuroji/lib/format";
@@ -10,6 +11,8 @@ interface Props {
 	liabilities: number;
 	income: number;
 	expenses: number;
+	/** Set once some income is taxed: income is shown after tax, and paying it isn't spending. */
+	taxes: TaxView | null;
 }
 
 /** A figure in money: counts up in the workspace's currency. */
@@ -32,9 +35,19 @@ export function OverviewFigures({
 	liabilities,
 	income,
 	expenses,
+	taxes,
 }: Props) {
 	const netWorth = assets - liabilities;
-	const net = income - expenses;
+	const incomeAfterTax = income - (taxes?.tax ?? 0);
+	const spent = expenses - (taxes?.paid ?? 0);
+	const net = incomeAfterTax - spent;
+	const setAside = taxes?.toSetAside ?? 0;
+	const notes = [
+		setAside >= 0.5 && `${formatCurrency(setAside, currency)} to set aside for taxes`,
+		// Debts only earn a mention when there are any.
+		liabilities !== 0 &&
+			`${formatCurrency(assets, currency)} assets · ${formatCurrency(liabilities, currency)} debts`,
+	].filter(Boolean);
 
 	return (
 		<LockedAccounts>
@@ -46,25 +59,28 @@ export function OverviewFigures({
 					value={netWorth}
 					currency={currency}
 					tone={netWorth < 0 ? "negative" : undefined}
-					note={
-						// Debts only earn a mention when there are any.
-						liabilities !== 0
-							? `${formatCurrency(assets, currency)} assets · ${formatCurrency(liabilities, currency)} debts`
-							: undefined
-					}
+					note={notes.length > 0 ? notes.join(" · ") : undefined}
 				/>
 				<MoneyFigure
 					index={1}
 					label={`Income · ${periodLabel}`}
-					value={income}
+					value={incomeAfterTax}
 					currency={currency}
-					tone="positive"
+					tone={incomeAfterTax < 0 ? "negative" : "positive"}
+					note={
+						taxes && taxes.tax > 0 ? `${formatCurrency(income, currency)} before tax` : undefined
+					}
 				/>
 				<MoneyFigure
 					index={2}
 					label={`Expenses · ${periodLabel}`}
-					value={expenses}
+					value={spent}
 					currency={currency}
+					note={
+						taxes && taxes.paid !== 0
+							? `+ ${formatCurrency(taxes.paid, currency)} taxes`
+							: undefined
+					}
 				/>
 				<MoneyFigure
 					index={3}
