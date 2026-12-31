@@ -13,6 +13,8 @@ test("a taxed income shows after tax, until the tax is paid", async ({ page }) =
 				name: `Tax ${type.toLowerCase()} ${uid()}`,
 				type,
 				currency: ws.baseCurrency,
+				// Something planned, or the Plan tab shows its empty state.
+				budget: type === "EXPENSE" ? "100" : null,
 			})),
 		)
 		.returning();
