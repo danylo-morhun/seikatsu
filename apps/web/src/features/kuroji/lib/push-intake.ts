@@ -24,6 +24,7 @@ import {
 	transactions,
 } from "@seikatsu/db";
 import { dayIn, isValidZone } from "@/lib/timezone";
+import { readKnownNames, spellName } from "./bank-name";
 import { type BankPush, PUSH_BANKS, type PushBank, parseBankPush } from "./bank-push";
 import { CAPTURE_EXTERNAL_PREFIX } from "./capture-intake";
 import { getExchangeRate } from "./exchange-rates";
@@ -222,6 +223,7 @@ async function bookCapture(
 	};
 	const [moved, base] = await Promise.all([paidIn(category.currency), paidIn(ws.baseCurrency)]);
 	const sign = push.isInflow ? 1 : -1;
+	const description = capture.merchant && spellName(capture.merchant, await readKnownNames(ws.id));
 
 	return db.transaction(async (tx) => {
 		const [taken] = await tx
@@ -235,7 +237,7 @@ async function bookCapture(
 			.values({
 				workspaceId: ws.id,
 				date,
-				description: capture.merchant,
+				description,
 				externalId: `${CAPTURE_EXTERNAL_PREFIX}${capture.id}`,
 			})
 			.returning({ id: transactions.id });
