@@ -13,6 +13,7 @@ import {
 	transactionTags,
 } from "@seikatsu/db";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { auth } from "@/auth";
 import { CAPTURE_EXTERNAL_PREFIX } from "@/features/kuroji/lib/capture-intake";
 import { getExchangeRate } from "@/features/kuroji/lib/exchange-rates";
@@ -400,6 +401,33 @@ export async function recategorizeTransactions(
 		success: true,
 		data: { moved: movable.length, skipped: transactionIds.length - movable.length },
 	};
+}
+
+/** Changes only what a transaction is called. */
+export async function renameTransaction(
+	transactionId: string,
+	description: string,
+): Promise<{ error: string } | { success: true }> {
+	const session = await auth();
+	if (!session?.user?.id) return { error: "Unauthorized" };
+	const parsed = z.string().trim().min(1).max(500).safeParse(description);
+	if (!parsed.success) return { error: "Enter a name" };
+
+	const [txn] = await db
+		.select({ workspaceId: transactions.workspaceId })
+		.from(transactions)
+		.where(eq(transactions.id, transactionId))
+		.limit(1);
+	if (!txn) return { error: "Transaction not found" };
+	if (!(await getOwnedWorkspace(txn.workspaceId))) return { error: "Forbidden" };
+
+	await db
+		.update(transactions)
+		.set({ description: parsed.data })
+		.where(eq(transactions.id, transactionId));
+	revalidatePath("/kuroji");
+	revalidateShell();
+	return { success: true };
 }
 
 /** Rewrites a transaction's entries from the form: every leg, splits included, is rebuilt. */

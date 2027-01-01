@@ -75,6 +75,17 @@ describe("clearing up over MCP", () => {
 		expect(await testDb.select().from(schema.transactionEntries)).toEqual([]);
 	});
 
+	it("renames a transaction and leaves its entries", async () => {
+		const { txn, run } = await seed();
+		const before = await testDb.select().from(schema.transactionEntries);
+		expect(
+			await run("kuroji_rename_transaction", { transactionId: txn.id, description: "Żabka" }),
+		).toEqual({ success: true });
+		const [row] = await testDb.select().from(schema.transactions);
+		expect(row.description).toBe("Żabka");
+		expect(await testDb.select().from(schema.transactionEntries)).toEqual(before);
+	});
+
 	it("lists a waiting payment and dismisses it, transactions untouched", async () => {
 		const { payment, run } = await seed();
 		expect(await run("kuroji_inbox")).toMatchObject([
@@ -93,6 +104,9 @@ describe("clearing up over MCP", () => {
 		expect(await run("kuroji_delete_transaction", { transactionId: txn.id })).toHaveProperty(
 			"error",
 		);
+		expect(
+			await run("kuroji_rename_transaction", { transactionId: txn.id, description: "Mine" }),
+		).toHaveProperty("error");
 		expect(await run("kuroji_dismiss_payment", { paymentId: payment.id })).toHaveProperty("error");
 		expect(await testDb.select().from(schema.transactions)).toHaveLength(1);
 		const [row] = await testDb.select().from(schema.kurojiCaptures);

@@ -19,7 +19,11 @@ import { createFund, deleteFund, updateFund } from "@/features/kuroji/actions/pl
 import { getPlan } from "@/features/kuroji/actions/plan-data";
 import { getTaxSettings, getTaxView } from "@/features/kuroji/actions/tax-data";
 import { saveTaxes } from "@/features/kuroji/actions/taxes";
-import { createTransaction, deleteTransaction } from "@/features/kuroji/actions/transactions";
+import {
+	createTransaction,
+	deleteTransaction,
+	renameTransaction,
+} from "@/features/kuroji/actions/transactions";
 import { getMonthlyTrends } from "@/features/kuroji/actions/trends";
 import { day } from "./shell";
 import { tool } from "./types";
@@ -226,6 +230,16 @@ export const kurojiTools = [
 		idempotent: true,
 		run: ({ requestId, date, ...input }, { ws, today }) =>
 			createTransaction({ workspaceId: ws.id, id: requestId, date: date ?? today, ...input }),
+	}),
+	tool({
+		name: "kuroji_rename_transaction",
+		title: "Rename a Kuroji transaction",
+		description:
+			"Change one transaction's description (id from kuroji_transactions). Amounts, accounts, date and the link to the bank stay. Later payments to the same payee take its spelling.",
+		input: { transactionId: z.uuid(), description: z.string().trim().min(1).max(500) },
+		write: true,
+		idempotent: true,
+		run: ({ transactionId, description }) => renameTransaction(transactionId, description),
 	}),
 	tool({
 		name: "kuroji_delete_transaction",
