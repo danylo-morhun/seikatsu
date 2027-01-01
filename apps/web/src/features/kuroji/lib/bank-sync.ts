@@ -14,6 +14,7 @@ import {
 	transactionEntries,
 	workspaces,
 } from "@seikatsu/db";
+import { bankName, readKnownNames } from "./bank-name";
 import {
 	type EbTransaction,
 	ebTransactionCounterpartyIban,
@@ -30,8 +31,8 @@ import {
 	ensureUncategorized,
 	insertImported,
 	isoDate,
+	matchRule,
 	postOpeningBalance,
-	resolveCounterpart,
 } from "./import-core";
 
 type ConnectionRow = typeof bankConnections.$inferSelect;
@@ -115,7 +116,10 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 		.where(eq(bankRules.workspaceId, connection.workspaceId))
 		.orderBy(asc(bankRules.priority), asc(bankRules.createdAt));
 
-	const uncategorized = await ensureUncategorized(connection.workspaceId, baseCurrency);
+	const [uncategorized, names] = await Promise.all([
+		ensureUncategorized(connection.workspaceId, baseCurrency),
+		readKnownNames(connection.workspaceId),
+	]);
 
 	let dateFrom: string | undefined;
 	if (connection.lastSyncedAt) {
@@ -181,10 +185,14 @@ export async function syncConnection(connection: ConnectionRow): Promise<SyncRes
 				if (date < flow.earliest) flow.earliest = date;
 				flowByAccount.set(link.accountId, flow);
 
-				const description = ebTransactionDescription(t);
-				const counterpartId = resolveCounterpart(description, isInflow, rules, uncategorized);
+				const bankText = ebTransactionDescription(t);
 				const iban = ebTransactionCounterpartyIban(t);
 				const ownAccountId = iban ? ownByIban.get(iban) : undefined;
+				const description = bankName(bankText, names, !!ownAccountId);
+				// Rules may be written on the bank's text or on the name shown in Kuroji.
+				const counterpartId =
+					matchRule(`${bankText}\n${description}`, rules) ??
+					(isInflow ? uncategorized.incomeId : uncategorized.expenseId);
 				const created = await insertImported({
 					workspaceId: connection.workspaceId,
 					externalId,
