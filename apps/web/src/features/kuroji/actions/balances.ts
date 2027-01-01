@@ -127,6 +127,9 @@ export async function readBalances(
 		}
 	}
 
+	// By name, so a bank's accounts stand together and nothing moves between visits.
+	mutable.sort((a, b) => a.name.localeCompare(b.name, "en"));
+
 	return mutable.map((r) => ({
 		...r,
 		balance: String(r.balance),
